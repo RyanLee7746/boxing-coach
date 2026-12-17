@@ -1,5 +1,5 @@
 // 오프라인용: 인터넷이 되면 항상 최신 버전을 받고, 안 되면 저장해 둔 걸 엽니다.
-const CACHE = 'boxing-coach-v4';
+const CACHE = 'boxing-coach-v5';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE.map(u => new Request(u, {cache: 'reload'})))));

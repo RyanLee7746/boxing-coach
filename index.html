@@ -8,7 +8,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>솔로 스파링 코치</title>
-<meta name="claude:search" content="A Korean-language, audio-first boxing training app for practising alone on a heavy bag. A coach voice calls the incoming punch and the defense to make, stereo sounds show which side the punch comes from, and you finish with the called counter. Rounds, rest bells, coach reminders, feints, a final flurry and levels that get faster and add moves, with a daily training log, like a solo sparring partner or mitt coach. A combo repetition mode gives a fight situation, builds one combination punch by punch, drills it to a metronome and then speeds it up. A reaction mode plays known punches at random moments and times the counter with the microphone, and a daily menu mixes defense, combo and reaction rounds. Dark boxing-ring look with a large round timer.">
+<meta name="claude:search" content="A Korean-language, audio-first boxing training app for practising alone on a heavy bag. A coach voice calls the incoming punch and the defense to make, stereo sounds show which side the punch comes from, and you finish with the called counter. Rounds, rest bells, coach reminders, feints, a final flurry and levels that get faster and add moves, with a daily training log, like a solo sparring partner or mitt coach. A combo repetition mode gives a fight situation, builds one combination punch by punch, drills it to a metronome and then speeds it up. A reaction mode plays known punches at random moments and times the counter with the microphone, and a daily menu mixes defense, combo and reaction rounds. Boxing days alternate with gym strength days that count sets and rest, log weights and reps with progression, and cardio days of non-stop bag rounds with power-shot calls followed by a timed run. Dark boxing-ring look with a large round timer.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -150,6 +150,16 @@ select{font:inherit;font-size:16px;min-height:48px;width:100%;border-radius:14px
 .small{font-size:13px;color:var(--mute)}
 .lv{height:8px;border-radius:4px;background:var(--sf2);overflow:hidden}.lv i{display:block;height:100%;width:0;background:var(--red)}
 .mt{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.lift{margin-top:12px;display:grid;gap:10px}
+.lcue{font-size:14px;color:rgba(255,255,255,.65);line-height:1.55}
+.stps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.stp{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:4px 6px;background:rgba(255,255,255,.06);border-radius:14px;padding:8px}
+.stp span{grid-column:1/-1;font-size:12px;color:rgba(255,255,255,.6)}
+.stp button{min-height:44px;border:0;border-radius:12px;background:rgba(255,255,255,.12);color:#fff;font-size:22px;font-weight:700}
+.stp b{text-align:center;font-family:var(--num);font-size:28px;font-weight:800}
+.wk{display:flex;flex-wrap:wrap;gap:8px}
+.wk button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dn{color:var(--blue);font-weight:700;font-size:14px}
 .tag.mic{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.14)}.tag.mic.hit{background:var(--red)}
 .help{margin-top:20px;display:grid;gap:8px;color:var(--mute);font-size:14px}
 
@@ -185,6 +195,13 @@ select{font:inherit;font-size:16px;min-height:48px;width:100%;border-radius:14px
         <div class="who"><i></i>코치</div>
         <p class="call" id="call">이어폰 끼고 시작을 누르면 코치가 단계를 알려주고 공이 울려요.</p>
         <p class="post" id="post"></p>
+        <div class="lift" id="lift" hidden>
+          <p class="lcue" id="lcue"></p>
+          <div class="stps">
+            <div class="stp" id="stpW"><span>무게 (kg)</span><button data-k="w" data-d="-2.5" aria-label="무게 줄이기">−</button><b id="lw">0</b><button data-k="w" data-d="2.5" aria-label="무게 올리기">+</button></div>
+            <div class="stp"><span>횟수</span><button data-k="r" data-d="-1" aria-label="횟수 줄이기">−</button><b id="lr">10</b><button data-k="r" data-d="1" aria-label="횟수 늘리기">+</button></div>
+          </div>
+        </div>
         <div class="dir" aria-label="펀치 방향"><span id="dL"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M9 2L4 7l5 5" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>왼쪽</span><span id="dC">정면</span><span id="dR">오른쪽<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M5 2l5 5-5 5" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg></span></div>
       </div>
       <div class="ctl">
@@ -243,7 +260,7 @@ select{font:inherit;font-size:16px;min-height:48px;width:100%;border-radius:14px
     <p>안드로이드 크롬 메뉴에서 홈 화면에 추가하면 앱처럼 열 수 있어요.</p>
     <p>코치 목소리가 안 나오면 폰 설정 → 텍스트 음성 변환에서 Google 한국어 음성을 설치해 주세요.</p>
     <p>화면 꺼짐 방지가 막혀 있으면 폰 화면 자동 꺼짐을 10분으로 늘려 두세요.</p>
-    <p class="small">앱 버전 1.3 · 오늘 메뉴, 리액션 모드</p>
+    <p class="small">앱 버전 1.4 · 근력 데이, 카디오 데이</p>
   </div>
 </div></section>
 
@@ -357,13 +374,16 @@ const RX=[
 const RXA={jabSlip:'잽! 슬립, 크로스.',crossSlip:'크로스! 슬립, 훅.',hookR:'훅! 롤, 레프트 훅.',hookL:'훅! 롤, 크로스.',body:'바디! 막고, 원투.',bodyL:'바디! 막고, 훅.',upper:'어퍼! 가드, 훅.',feint:'페인트. 가드 그대로.'};
 const SDESC={jab:'오른쪽 가까이서 짧게 휙',cross:'왼쪽 가까이서 휙',hookR:'오른쪽 멀리서 크게 휙',hookL:'왼쪽 멀리서 크게 휙',bodyR:'오른쪽 아래 묵직하게',bodyL:'왼쪽 아래 묵직하게',upper:'정면 아래서 위로',feint:'쿵 발소리만, 휙 소리 없음'};
 const WIN=[[3000,7000],[2000,5500],[1200,4000]];
-const TN=['디펜스','콤보 반복','리액션'];
+const TN=['디펜스','콤보 반복','리액션','연타','러닝'];
+const PW=['파워 잽!','파워 크로스!','원투, 파워!','파워 훅!','파워 바디!','바디, 바디!','훅, 크로스, 파워!','파워 어퍼!','더블 훅!','바디 훅, 헤드 훅!','원투, 원투!','크로스, 훅, 파워!'];
+const PWAIT=[[14000,24000],[9000,16000],[6000,11000]];
 const PAN={jab:.35,cross:-.35,hookR:.95,hookL:-.95,upper:0,bodyR:.6,steps:0,breath:0};
 
 let S={mic:0,sens:5,lv:0,tp:0,easy:0,hard:0,total:0,len:180,rest:60,n:3,vol:.8,rate:1,pitch:.7,voice:'',hist:{},mode:3,cb:0,rx:0};
 try{Object.assign(S,JSON.parse(localStorage.getItem('soloSpar')||'{}'))}catch(e){}
 if(!(S.lv>=0&&S.lv<LV.length))S.lv=0;
 if(!Array.isArray(S.tps))S.tps=[S.tp||0,0,0];if(!Array.isArray(S.ez))S.ez=[S.easy||0,0,0];if(!Array.isArray(S.hd))S.hd=[S.hard||0,0,0];
+for(const a of [S.tps,S.ez,S.hd])while(a.length<5)a.push(0);
 if(!(S.cb>=0&&S.cb<CB.length))S.cb=0;if(!(S.rx>=0&&S.rx<RX.length))S.rx=0;
 if(!S.v13){S.v13=1;S.mode=3}
 const save=()=>{try{localStorage.setItem('soloSpar',JSON.stringify(S))}catch(e){}};
@@ -587,14 +607,47 @@ async function reactLoop(tk,ep){
     }
   }catch(e){}
 }
+async function burstLoop(tk,ep){
+  const ok=()=>alive(tk)&&run.ep===ep,T=TP[X.tp],[lo,hi]=PWAIT[X.tp];
+  const sp=async(t,r)=>{await say(t,r);if(!ok())throw 0};
+  const show=(a,b)=>{if(a!=null)$('#call').textContent=a;$('#post').textContent=b||''};
+  try{
+    show('쉬지 말고 계속 쳐.','');await sp('연타. 쉬지 말고 계속 쳐. 파워 콜이 나오면 그 한 방은 전력으로.',T.r);
+    let fin=false;
+    while(true){
+      if(!fin&&run.left<=30){fin=true;show('마지막 30초. 전부 쏟아.','');await sp('마지막 30초! 전부 쏟아!',1.15)}
+      const w=fin?2500+Math.random()*2500:lo+Math.random()*(hi-lo);
+      await wait(w*.5,ok);
+      if(!fin&&Math.random()<.55){const c=pick(['계속! 손 멈추지 마.','가볍게, 빠르게.','숨 쉬어. 계속.','발도 움직여.','가드 올리고 계속.','어깨 힘 빼고.']);show(null,c);await sp(c,T.r+.1)}
+      await wait(w*.5,ok);
+      audio();const t=ac.currentTime+.02;tn(t,2600,.07,.45);tn(t+.11,2600,.07,.45);
+      const c=pick(PW);show(fin?'마지막 30초. 전부 쏟아.':'파워!',c);await sp(c,1.2);
+      await wait(900,ok);
+      if(!fin&&Math.random()<.5){show('다시 연타.','계속!');await sp('계속!',1.1)}else show('계속 쳐.','');
+    }
+  }catch(e){}
+}
+async function runLoop(tk,ep){
+  const ok=()=>alive(tk)&&run.ep===ep,tot=run.total;
+  try{
+    $('#call').textContent='편하게 말할 수 있는 속도로. 5분마다 알려줘요.';$('#post').textContent='러닝 '+S.runMin+'분';
+    await say('러닝 '+S.runMin+'분. 편하게 말할 수 있는 속도로.');if(!ok())throw 0;
+    let lastM=0,half=false;
+    while(true){await wait(1000,ok);const el=tot-run.left,m=Math.floor(el/60),rem=Math.ceil(run.left/60);
+      if(!half&&el>=tot/2){half=true;$('#post').textContent='반 왔어';await say('반 왔어. '+rem+'분 남았어.');if(!ok())throw 0;continue}
+      if(m>lastM){lastM=m;if(rem===1){$('#post').textContent='마지막 1분';await say('마지막 1분.')}else if(m%5===0){$('#post').textContent=m+'분';await say(m+'분. '+rem+'분 남았어.')}if(!ok())throw 0}}
+  }catch(e){}
+}
+function cardioPlan(){return [...Array.from({length:S.n},()=>({t:3})),{t:4}]}
+const planNow=()=>S.mode===3?(todayType()==='C'?cardioPlan():menuPlan()):Array.from({length:S.n},()=>({t:S.mode}));
 async function count(tk,secs,onTick){
-  run.total=secs;run.left=secs;tick();
-  while(run.left>0){await wait(250,()=>alive(tk));run.left=Math.max(0,run.left-.25);onTick&&onTick();tick()}
+  run.total=secs;run.left=secs;tick();let last=performance.now();
+  while(run.left>0){await new Promise(r=>setTimeout(r,200));if(!alive(tk))throw 0;const now=performance.now();if(!run.paused)run.left=Math.max(0,run.left-(now-last)/1000);last=now;onTick&&onTick();tick()}
 }
 let X=null;
 const ctxFor=t=>({t,lv:S.lv,cb:S.cb,rx:S.rx,tp:S.tps[t]});
 const resolve=p=>p.review?{...p}:ctxFor(p.t);
-function labelOf(c){return c.t===1?'콤보 '+(c.cb+1)+' '+CB[c.cb].name+', '+TP[c.tp].n:c.t===2?'리액션 '+(c.rx+1)+' '+RX[c.rx].name+', '+TP[c.tp].n:(c.review?'복습, ':'')+'레벨 '+(c.lv+1)+' '+LV[c.lv].name+', '+TP[c.tp].n}
+function labelOf(c){return c.t===3?'연타, '+TP[c.tp].n:c.t===4?'러닝 '+S.runMin+'분':c.t===1?'콤보 '+(c.cb+1)+' '+CB[c.cb].name+', '+TP[c.tp].n:c.t===2?'리액션 '+(c.rx+1)+' '+RX[c.rx].name+', '+TP[c.tp].n:(c.review?'복습, ':'')+'레벨 '+(c.lv+1)+' '+LV[c.lv].name+', '+TP[c.tp].n}
 function rng(a){return()=>{a=(a*1103515245+12345)%2147483648;return a/2147483648}}
 function menuPlan(){
   const day=ymd(new Date())+'#'+(S.salt||0);let a=7;for(const ch of day)a=(a*31+ch.charCodeAt(0))%2147483647;const rnd=rng(a);
@@ -607,30 +660,30 @@ function menuPlan(){
   return [{t:0},...pool,{t:2}];
 }
 const avg=a=>(a.reduce((x,y)=>x+y,0)/a.length/1000).toFixed(2);
-function setTags(c){$('#lvTag').textContent=c.t===1?'콤보 '+(c.cb+1)+' · '+CB[c.cb].name:c.t===2?'리액션 '+(c.rx+1)+' · '+RX[c.rx].name:(c.review?'복습 · ':'')+'레벨 '+(c.lv+1)+' · '+LV[c.lv].name;$('#tpTag').textContent=TP[c.tp].n;$('.dir').hidden=c.t===1}
+function setTags(c){if(c.t>=3){$('#lvTag').textContent=c.t===3?'카디오 · 연타':'카디오 · 러닝';$('#tpTag').textContent=c.t===3?TP[c.tp].n:S.runMin+'분';$('.dir').hidden=true;return}$('#lvTag').textContent=c.t===1?'콤보 '+(c.cb+1)+' · '+CB[c.cb].name:c.t===2?'리액션 '+(c.rx+1)+' · '+RX[c.rx].name:(c.review?'복습 · ':'')+'레벨 '+(c.lv+1)+' · '+LV[c.lv].name;$('#tpTag').textContent=TP[c.tp].n;$('.dir').hidden=c.t===1}
 async function start(){
   audio();awake();speechSynthesis&&speechSynthesis.cancel();
-  const menu=S.mode===3,plan=menu?menuPlan():Array.from({length:S.n},()=>({t:S.mode}));
+  const menu=S.mode===3,cardio=menu&&todayType()==='C',plan=planNow();
   const tk=++tok;run={tk,ep:0,round:0,n:plan.length,phase:'intro',paused:false,left:S.len,total:S.len,rated:true};
   X=resolve(plan[0]);
   $('#fb').hidden=true;ui();
   try{
     if(S.mic)await micStart();
-    const intro=menu?'오늘 메뉴, '+plan.length+'라운드. 뭐가 나올지는 라운드마다 알려줄게요. 준비.':labelOf(X)+'. 준비.';
+    const intro=cardio?'카디오 데이. 연타 '+(plan.length-1)+'라운드, 그리고 러닝 '+S.runMin+'분. 준비.':menu?'오늘 메뉴, '+plan.length+'라운드. 뭐가 나올지는 라운드마다 알려줄게요. 준비.':labelOf(X)+'. 준비.';
     $('#call').textContent=intro;$('#post').textContent='';
     await say(intro);
     await wait(600,()=>alive(tk));
     for(let r=1;r<=plan.length;r++){
       X=resolve(plan[r-1]);setTags(X);
-      run.round=r;run.phase='round';run.rated=true;run.left=S.len;run.total=S.len;RS={p:0,rt:[],miss:0,fool:0};$('#pc').textContent=0;$('#fb').hidden=true;ui();
-      if(menu){const a='라운드 '+r+'. '+TN[X.t]+'. '+labelOf(X)+'.';$('#call').textContent=a;$('#post').textContent='';await say(a);if(!alive(tk))throw 0}
-      run.ep++;bell(1);[drillLoop,comboLoop,reactLoop][X.t](tk,run.ep,r);
+      const secs=X.t===4?S.runMin*60:S.len;run.round=r;run.phase='round';run.rated=true;run.left=secs;run.total=secs;RS={p:0,rt:[],miss:0,fool:0};$('#pc').textContent=0;$('#fb').hidden=true;ui();
+      if(menu){const a=X.t===4?'이제 러닝 '+S.runMin+'분.':X.t===3?'라운드 '+r+'. 연타.':'라운드 '+r+'. '+TN[X.t]+'. '+labelOf(X)+'.';$('#call').textContent=a;$('#post').textContent='';await say(a);if(!alive(tk))throw 0}
+      run.ep++;bell(1);[drillLoop,comboLoop,reactLoop,burstLoop,runLoop][X.t](tk,run.ep,r);
       let warned=false;
-      await count(tk,S.len,()=>{if(!warned&&run.left<=10){warned=true;clap()}});
-      run.ep++;speechSynthesis&&speechSynthesis.cancel();bell(3);S.total++;
+      await count(tk,secs,()=>{if(!warned&&run.left<=10&&X.t!==4){warned=true;clap()}});
+      run.ep++;speechSynthesis&&speechSynthesis.cancel();bell(3);if(X.t!==4)S.total++;
       const x=X;
-      logDay(h=>{h.r++;h.p=(h.p||0)+RS.p;if(menu)h.m=(h.m||0)+1;
-        if(x.t===1)h.cb=x.cb;
+      logDay(h=>{if(x.t!==4)h.r++;h.p=(h.p||0)+RS.p;if(menu)h.m=(h.m||0)+1;
+        if(x.t===4)h.run=(h.run||0)+S.runMin;else if(x.t===3)h.burst=(h.burst||0)+1;else if(x.t===1)h.cb=x.cb;
         else if(x.t===2){h.rx=x.rx;h.rtS=(h.rtS||0)+RS.rt.reduce((a,b)=>a+b,0);h.rtN=(h.rtN||0)+RS.rt.length}
         else if(!x.review){h.d=(h.d||0)+1;if(x.lv*3+x.tp>=h.lv*3+h.tp){h.lv=x.lv;h.tp=x.tp}}});
       $('#post').textContent='';
@@ -642,7 +695,7 @@ async function start(){
         await count(tk,S.rest,()=>{if(!said&&run.left<=10){said=true;const nx=menu?'':' '+labelOf(resolve(plan[r]))+'.';$('#call').textContent='곧 라운드 '+(r+1)+'.'+nx;say('10초 뒤 라운드 '+(r+1)+'.'+nx)}});
       }
     }
-    run.phase='done';run.rated=false;ui();openFb('오늘 훈련 끝. 마지막 라운드 어땠어요?');
+    run.phase='done';run.rated=false;markDone(cardio?'C':'box');ui();openFb('오늘 훈련 끝. 마지막 라운드 어땠어요?');
     $('#call').textContent='수고했어요. 오늘 훈련 끝.';
     micStop();
     await say('수고했어요. 오늘 훈련 끝. 마지막 라운드 어땠는지 눌러주세요.');
@@ -656,16 +709,17 @@ function go(){
   if(run.paused){speechSynthesis&&speechSynthesis.cancel();$('#post').textContent='일시정지'}else{$('#post').textContent=''}
   ui();
 }
-function stats(){if(!RS.p&&!RS.rt.length)return '';const t=X?X.t:0;let s='펀치 '+RS.p+'개';
+function stats(){if(!RS.p&&!RS.rt.length)return '';const t=X?X.t:0;let s='펀치 '+RS.p+'개';if(t===3)return s+' · 분당 '+Math.round(RS.p/(S.len/60))+'개';if(t===4)return '';
   if(RS.rt.length)s+=(t===2?' · 반응 평균 ':' · 반격 반응 평균 ')+avg(RS.rt)+'초'+(t===2?' · 최고 '+(Math.min(...RS.rt)/1000).toFixed(2)+'초':'');
   if(t!==1&&RS.rt.length+RS.miss)s+=' · 놓침 '+RS.miss+'번';if(RS.fool)s+=' · 페인트에 속음 '+RS.fool+'번';return s}
 function openFb(t){$('#fbTitle').textContent=t;$('#fbStat').textContent=stats();$('#fb').hidden=false;fbMeter()}
-function fbMeter(m){const t=X?X.t:0;$('#fbMsg').textContent=m||(X&&X.review?'복습 라운드예요. 단계는 그대로 가요.':'지금 단계: '+labelOf(ctxFor(t))+' · 쉬웠다 '+S.ez[t]+'/2')}
-function up(t){if(S.tps[t]<2){S.tps[t]++;return}const k=['lv','cb','rx'][t],mx=[LV.length,CB.length,RX.length][t]-1;if(S[k]<mx){S[k]++;S.tps[t]=0}}
+function fbMeter(m){const t=X?X.t:0;$('#fbMsg').textContent=m||(t===4?'러닝 끝.':X&&X.review?'복습 라운드예요. 단계는 그대로 가요.':'지금 단계: '+labelOf(ctxFor(t))+' · 쉬웠다 '+S.ez[t]+'/2')}
+function up(t){if(S.tps[t]<2){S.tps[t]++;return}if(t>=3)return;const k=['lv','cb','rx'][t],mx=[LV.length,CB.length,RX.length][t]-1;if(S[k]<mx){S[k]++;S.tps[t]=0}}
 function rate(k){
   if(!run||run.rated)return;run.rated=true;let m;logDay(h=>h[{easy:'e',ok:'o',hard:'h'}[k]]++);
   const t=X?X.t:0;
-  if(X&&X.review)m='복습 라운드라 단계는 그대로예요.';
+  if(X&&X.t===4)m='러닝 기록했어요.';
+  else if(X&&X.review)m='복습 라운드라 단계는 그대로예요.';
   else if(k==='easy'){S.ez[t]++;S.hd[t]=0;if(S.ez[t]>=2){S.ez[t]=0;up(t);m='좋아요. 다음 단계로 올라갑니다. '+labelOf(ctxFor(t))+'.'}else m='좋아요. 한 번 더 쉬우면 다음 단계로 올라갑니다.'}
   else if(k==='ok'){S.hd[t]=0;m='좋아요. 이 단계 그대로 갑니다.'}
   else{S.ez[t]=0;S.hd[t]++;if(S.hd[t]>=2&&S.tps[t]>0){S.tps[t]--;S.hd[t]=0;m='속도를 한 단계 낮춥니다. '+labelOf(ctxFor(t))+'.'}else m='괜찮아요. 이 단계를 더 반복합니다.'}
@@ -674,10 +728,10 @@ function rate(k){
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 function logDay(f){const k=ymd(new Date()),h=S.hist[k]||(S.hist[k]={r:0,d:0,lv:0,tp:0,e:0,o:0,h:0});f(h);const ks=Object.keys(S.hist).sort();while(ks.length>120)delete S.hist[ks.shift()];save();renderHist()}
 function renderHist(){
-  const ks=Object.keys(S.hist).sort().reverse().slice(0,14),mx=Math.max(1,...ks.map(k=>S.hist[k].r)),W='일월화수목금토';
-  $('#hist').innerHTML=ks.length?ks.map(k=>{const h=S.hist[k],d=new Date(k+'T12:00');return`<div class="hr"><span class="hd">${d.getMonth()+1}/${d.getDate()} <em>${W[d.getDay()]}</em></span><div class="hb"><i style="width:${h.r/mx*100}%"></i></div><span class="hm">${h.r}R</span><span class="hs">${h.d!==0?'레벨 '+(h.lv+1)+' '+TP[h.tp].n+' · ':''}${h.cb!=null?'콤보 '+(h.cb+1)+' · ':''}${h.rx!=null?'리액션 '+(h.rx+1)+(h.rtN?' 반응 '+(h.rtS/h.rtN/1000).toFixed(2)+'초':'')+' · ':''}${h.m?'메뉴 · ':''}쉬움 ${h.e} · 딱 ${h.o} · 힘듦 ${h.h}</span></div>`}).join(''):'<p class="lead">아직 기록이 없어요. 첫 라운드를 끝내면 여기에 쌓여요.</p>';
+  const ks=Object.keys(S.hist).sort().reverse().slice(0,14),mx=Math.max(1,...ks.map(k=>S.hist[k].r||((S.hist[k].sets||0)/6))),W='일월화수목금토';
+  $('#hist').innerHTML=ks.length?ks.map(k=>{const h=S.hist[k],d=new Date(k+'T12:00');return`<div class="hr"><span class="hd">${d.getMonth()+1}/${d.getDate()} <em>${W[d.getDay()]}</em></span><div class="hb"><i style="width:${Math.min(100,(h.r||(h.sets||0)/6)/mx*100)}%"></i></div><span class="hm">${h.r?h.r+'R':h.lift?'근력':''}</span><span class="hs">${h.d!==0?'레벨 '+(h.lv+1)+' '+TP[h.tp].n+' · ':''}${h.cb!=null?'콤보 '+(h.cb+1)+' · ':''}${h.rx!=null?'리액션 '+(h.rx+1)+(h.rtN?' 반응 '+(h.rtS/h.rtN/1000).toFixed(2)+'초':'')+' · ':''}${h.m?'메뉴 · ':''}${h.lift?'근력 '+h.lift+' '+(h.sets||0)+'세트 · ':''}${h.burst?'연타 '+h.burst+'R · ':''}${h.run?'러닝 '+h.run+'분 · ':''}쉬움 ${h.e} · 딱 ${h.o} · 힘듦 ${h.h}</span></div>`}).join(''):'<p class="lead">아직 기록이 없어요. 첫 라운드를 끝내면 여기에 쌓여요.</p>';
   let st=0;const dd=new Date();if(!S.hist[ymd(dd)])dd.setDate(dd.getDate()-1);
-  while(S.hist[ymd(dd)]&&S.hist[ymd(dd)].r){st++;dd.setDate(dd.getDate()-1)}
+  while(S.hist[ymd(dd)]&&(S.hist[ymd(dd)].r||S.hist[ymd(dd)].sets||S.hist[ymd(dd)].run)){st++;dd.setDate(dd.getDate()-1)}
   $('#kTot').textContent=S.total;$('#kSt').textContent=st;$('#kDay').textContent=(S.hist[ymd(new Date())]||{r:0}).r;
   $('#hSum').textContent=st?'오늘까지 '+st+'일 연속이에요. 최근 2주 기록.':'오늘 첫 라운드를 시작해 볼까요.';
 }
@@ -686,6 +740,114 @@ async function preview(id){if(run&&run.phase!=='done')return;audio();speechSynth
 async function previewReact(id){if(run&&run.phase!=='done')return;audio();speechSynthesis&&speechSynthesis.cancel();const tk=++tok;run={tk,ep:0,paused:false,phase:'preview',rated:true,left:0,total:1};ui();const ok=()=>alive(tk),d=D[id];try{let ms=0;const t=ac.currentTime+.05;d.hits.forEach(h=>{SND[h](t+ms/1000);setTimeout(()=>lit(h),ms+50);ms+=HD[h]||480});await wait(ms+100,ok);$('#call').textContent=RXA[id];await say(RXA[id])}catch(e){}if(alive(tk))run=null;ui()}
 async function previewCombo(){if(run&&run.phase!=='done')return;audio();speechSynthesis&&speechSynthesis.cancel();const tk=++tok;run={tk,ep:0,paused:false,phase:'preview',rated:true,left:0,total:1};ui();const C=CB[S.cb],ok=()=>alive(tk);try{$('#call').textContent=C.sit;$('#post').textContent='';await say(C.sit);if(!ok())throw 0;const c=C.p.join(', ')+'!';$('#post').textContent=c;await say(c);if(!ok())throw 0;await say('박자는 이렇게.');if(!ok())throw 0;const b=[650,520,420][S.tps[1]],t=ac.currentTime+.08;click(t,false);for(let i=1;i<=C.p.length;i++)click(t+i*b/1000,true);await wait((C.p.length+2)*b,ok)}catch(e){}if(alive(tk))run=null;ui()}
 async function test(){if(run&&run.phase!=='done')return;audio();const tk=++tok;run={tk,ep:0,paused:false,phase:'preview',rated:true,left:0,total:1};ui();const ok=()=>alive(tk);try{await say('왼쪽.');SND.hookL(ac.currentTime+.05);lit('hookL');await wait(900,ok);await say('오른쪽.');SND.hookR(ac.currentTime+.05);lit('hookR');await wait(900,ok);await say('정면.');SND.upper(ac.currentTime+.05);lit('upper');await wait(900,ok);await say('라운드 시작 공.');bell(1);await wait(1600,ok)}catch(e){}if(alive(tk))run=null;ui()}
+
+
+/* ---------- strength days ---------- */
+const EX={
+ squat:{n:'스쿼트',s:3,r:8,rest:120,cue:'발은 어깨너비, 무릎은 발끝 방향. 엉덩이를 뒤로 빼며 앉고 발바닥 전체로 밀어 올린다.'},
+ chest:{n:'체스트 프레스',s:3,r:10,rest:90,cue:'어깨를 뒤로 모아 등받이에 붙이고 가슴으로 민다. 팔꿈치는 끝까지 잠그지 않는다.'},
+ shoulder:{n:'숄더 프레스',s:3,r:10,rest:90,cue:'허리를 젖히지 말고 배에 힘. 귀 옆에서 머리 위로 똑바로 민다.'},
+ dips:{n:'딥스',s:3,r:8,rest:90,bw:1,cue:'상체를 살짝 숙이고 팔꿈치 90도까지만. 어깨가 귀 쪽으로 올라가지 않게.'},
+ fly:{n:'버터플라이',s:3,r:12,rest:60,cue:'팔꿈치를 살짝 굽혀 고정하고 가슴으로 모은다. 돌아갈 땐 천천히.'},
+ lateral:{n:'사이드 레터럴 레이즈',s:3,r:15,rest:60,cue:'가벼운 무게로. 팔꿈치가 먼저 올라가고 어깨 높이에서 멈춘다. 반동 없이.'},
+ legext:{n:'레그 익스텐션',s:3,r:12,rest:60,cue:'위에서 1초 멈추고, 내려올 땐 천천히.'},
+ crunch:{n:'앱 크런치',s:3,r:15,rest:45,cue:'목이 아니라 배로 말아 올린다. 숨 내쉬면서 올라간다.'},
+ pullup:{n:'풀업',s:3,r:6,rest:120,bw:1,cue:'가슴을 바에 가져간다는 느낌으로. 내려올 땐 팔을 거의 다 펴고, 반동 없이.'},
+ lat:{n:'랫 풀다운',s:3,r:10,rest:90,cue:'가슴을 펴고 바를 쇄골 쪽으로. 팔이 아니라 등으로 당긴다.'},
+ row:{n:'시티드 로우',s:3,r:10,rest:90,cue:'등을 곧게 세우고 손잡이를 배꼽 쪽으로. 견갑골을 모았다가 천천히 푼다.'},
+ cablerow:{n:'원암 케이블 로우',s:3,r:12,rest:60,side:1,cue:'한쪽씩. 몸통이 돌아가지 않게 버티고 팔꿈치를 뒤로 끝까지.'},
+ pullover:{n:'풀오버',s:3,r:12,rest:60,cue:'팔을 살짝 굽혀 고정하고, 등 넓은 근육으로 당겨 내린다.'},
+ legcurl:{n:'레그 컬',s:3,r:12,rest:60,cue:'엉덩이가 들리지 않게. 끝까지 당기고 천천히 편다.'},
+ curl:{n:'덤벨 암컬',s:3,r:12,rest:60,cue:'팔꿈치를 옆구리에 고정. 몸을 흔들지 않는다.'},
+ forearm:{n:'포암',s:3,r:15,rest:45,cue:'손목만 움직인다. 끝까지 말아 올리고 천천히 내린다. 펀치를 버티는 손목이 된다.'},
+ hlr:{n:'행잉 레그 레이즈',s:3,r:10,rest:60,bw:1,cue:'몸이 흔들리지 않게 배에 힘을 주고 다리를 올린다. 내릴 땐 천천히.'}
+};
+const DAYS={A:{name:'근력 A · 밀기와 다리',short:'근력 A',ex:['squat','chest','shoulder','dips','fly','lateral','legext','crunch']},B:{name:'근력 B · 당기기와 팔',short:'근력 B',ex:['pullup','lat','row','cablerow','pullover','legcurl','curl','forearm','hlr']}};
+const DN={box:'복싱',A:'근력 A',B:'근력 B',C:'카디오'};
+S.plan=S.plan||{};S.done=S.done||{};S.lift=S.lift||{};S.runMin=S.runMin||20;
+function todayType(){const k=ymd(new Date());if(S.plan[k])return S.plan[k];if(S.done[k])return S.done[k];
+  const ds=Object.keys(S.done).filter(d=>d<k).sort(),last=ds.length?S.done[ds[ds.length-1]]:null;
+  return last==='box'?(S.lastLift==='A'?'B':'A'):(last==='A'||last==='B')?'C':'box'}
+function markDone(t){const k=ymd(new Date());S.done[k]=t;if(t!=='box')S.lastLift=t;const ks=Object.keys(S.done).sort();while(ks.length>60)delete S.done[ks.shift()];save()}
+function strDay(){const t=todayType();return S.mode===4?(S.sday||'A'):S.mode===3&&(t==='A'||t==='B')?t:null}
+const fmtW=w=>(Math.round(w*10)/10).toString();
+let SS=null,STK=null;
+const sTot=d=>DAYS[d].ex.reduce((a,id)=>a+EX[id].s*(EX[id].r*4+EX[id].rest),0)/60;
+function strNew(d,i=0){SS={day:d,i,set:1,ph:'idle',left:0,total:1,paused:false,sets:{}};prefill()}
+function prefill(){const id=DAYS[SS.day].ex[SS.i];if(!id)return;const e=EX[id],L=S.lift[id];SS.w=L?(L.next!=null?L.next:L.w):0;SS.r=L&&e.bw&&L.r?Math.max(...L.r):e.r}
+function exLine(id){const e=EX[id],L=S.lift[id];return e.s+'세트 × '+e.r+'회'+(e.side?' (한쪽씩)':'')+' · 휴식 '+e.rest+'초'+(L?' · 지난번 '+(e.bw?'':fmtW(L.w)+'kg × ')+L.r.join(', '):'')}
+function announce(){const id=DAYS[SS.day].ex[SS.i],e=EX[id],L=S.lift[id];
+  let t=e.n+'. '+e.s+'세트 '+e.r+'회'+(e.side?', 한쪽씩':'')+'.';
+  if(L&&!e.bw)t+=L.next>L.w?' 오늘은 '+fmtW(L.next)+'킬로로 올려봐.':' 지난번 '+fmtW(L.w)+'킬로.';
+  say(t)}
+function strTimer(){clearInterval(STK);STK=setInterval(()=>{
+  if(!SS||SS.paused||(SS.ph!=='rest'&&SS.ph!=='run'))return;
+  const before=SS.left;SS.left=Math.max(0,SS.left-.25);
+  if(SS.ph==='rest'){if(before>10&&SS.left<=10)say('10초. 준비.');if(SS.left<=0){bell(1);SS.ph='work';const cb=SS.cb;SS.cb=null;cb&&cb()}}
+  else{const el=SS.total-SS.left,m=Math.floor(el/60),pm=Math.floor((SS.total-before)/60);
+    if(m>pm&&m>0&&SS.left>0){const rem=Math.ceil(SS.left/60);if(Math.abs(el-SS.total/2)<1)say('반 왔어. '+rem+'분 남았어.');else if(m%5===0)say(m+'분. '+rem+'분 남았어.');else if(rem===1)say('마지막 1분.')}
+    if(SS.left<=0){bell(3);finishDay('러닝 끝. 오늘 근력 데이 끝. 수고했어.')}}
+  strUI()},250)}
+function rest(sec,cb){SS.ph='rest';SS.total=sec;SS.left=sec;SS.cb=cb;strTimer()}
+function saveLift(id){const st=SS.sets[id];if(!st||!st.length)return;const e=EX[id],w=st[st.length-1].w,r=st.map(x=>x.r),hit=st.length>=e.s&&r.every(x=>x>=e.r);
+  const inc=['squat','legext','legcurl','row','lat','chest'].includes(id)?5:2.5;
+  S.lift[id]={w,r,d:ymd(new Date()),next:hit&&!e.bw?w+inc:w};save();return hit?(e.bw?'전 세트 성공. 다음엔 한 개씩 더.':'전 세트 성공. 다음엔 '+fmtW(w+inc)+'킬로.'):''}
+function nextEx(msgPrefix){const list=DAYS[SS.day].ex,e=EX[list[SS.i]];
+  if(SS.i<list.length-1){SS.i++;SS.set=1;prefill();const nx=EX[list[SS.i]];say((msgPrefix||'')+' 다음은 '+nx.n+'. 휴식 '+e.rest+'초.');rest(e.rest,announce)}
+  else{SS.ph='work';finishDay((msgPrefix||'')+' 근력 끝. 오늘 근력 데이 끝. 수고했어.');return}
+  strUI()}
+function finishDay(msg){clearInterval(STK);const n=Object.values(SS.sets).reduce((a,x)=>a+x.length,0),run=SS.ph==='run'?Math.round((SS.total-SS.left)/60):0;
+  SS.ph='done';markDone(SS.day);logDay(h=>{h.lift=SS.day;h.sets=(h.sets||0)+n;h.run=(h.run||0)+run});sleepOK();say(msg);strUI();render()}
+function strGo(){
+  const d=strDay();audio();
+  if(!SS||SS.day!==d||SS.ph==='done'){strNew(d);awake();SS.ph='work';say(DAYS[d].name+'. 시작.').then(announce);strUI();return}
+  if(SS.ph==='idle'){awake();SS.ph='work';announce()}
+  else if(SS.ph==='work'){const id=DAYS[SS.day].ex[SS.i],e=EX[id];(SS.sets[id]=SS.sets[id]||[]).push({w:SS.w,r:SS.r});
+    if(SS.set<e.s){SS.set++;say('좋아. 휴식 '+e.rest+'초.');rest(e.rest,()=>say('세트 '+SS.set+'. 시작.'))}
+    else nextEx(saveLift(id)||'좋아.')}
+  else if(SS.ph==='rest'){SS.left=0;bell(1);SS.ph='work';const cb=SS.cb;SS.cb=null;cb&&cb()}
+  else if(SS.ph==='runReady'){awake();SS.ph='run';SS.total=S.runMin*60;SS.left=SS.total;SS.paused=false;say('러닝 시작. 편하게 말할 수 있는 속도로.');strTimer()}
+  else if(SS.ph==='run'){SS.paused=!SS.paused;say(SS.paused?'잠깐 멈춤.':'다시 달려.')}
+  strUI()}
+function strStop(){if(!SS)return;speechSynthesis&&speechSynthesis.cancel();
+  if(SS.ph==='run'||Object.keys(SS.sets).length){const id=DAYS[SS.day].ex[SS.i];if(SS.ph!=='run'&&SS.ph!=='runReady'&&id)saveLift(id);finishDay('오늘은 여기까지. 수고했어.')}
+  else{clearInterval(STK);SS=null;sleepOK();strUI()}}
+function strSkip(){if(!SS||!(SS.ph==='work'||SS.ph==='rest'))return;clearInterval(STK);const id=DAYS[SS.day].ex[SS.i];saveLift(id);SS.cb=null;nextEx('건너뛸게.')}
+function strJump(i){const d=strDay();if(!SS||SS.day!==d||SS.ph==='done')strNew(d,i);else{clearInterval(STK);SS.i=i;SS.set=1;prefill()}audio();awake();SS.ph='work';announce();strUI()}
+const TESTHTML=$('#test').innerHTML;
+function strUI(){
+  const d=strDay();if(!d)return;
+  const list=DAYS[d].ex,s=SS&&SS.day===d?SS:null,ph=s?s.ph:'idle',id=s&&(ph==='work'||ph==='rest'||ph==='idle')?list[s.i]:null,e=id&&EX[id];
+  document.body.dataset.ph=ph==='rest'?'rest':(ph==='work'||ph==='run')?'round':'idle';document.body.dataset.paused=s&&s.paused&&ph==='run'?'1':'';
+  $('#lvTag').textContent=DAYS[d].name;$('#tpTag').textContent=s&&ph!=='done'&&ph!=='run'&&ph!=='runReady'?(s.i+1)+' / '+list.length:ph==='run'||ph==='runReady'?'러닝':list.length+'개 운동';
+  $('.dir').hidden=true;$('#micTag').hidden=true;
+  const T=(ph==='rest'||ph==='run')?fmt(s.left):ph==='runReady'?S.runMin+':00':ph==='work'?'×'+s.r:ph==='done'?'끝':Math.round(sTot(d))+'분';
+  $('#time').textContent=T;
+  $('#phase').textContent=ph==='work'?'세트 '+s.set+' / '+e.s:ph==='rest'?'휴식':ph==='run'?(s.paused?'일시정지':'러닝'):ph==='runReady'?'러닝 준비':ph==='done'?'오늘 끝':'예상 시간';
+  const o=(ph==='rest'||ph==='run')?C*(1-s.left/s.total):C*(1-(s?(ph==='done'||ph==='run'||ph==='runReady'?1:s.i/list.length):0));
+  $('#pr').style.strokeDashoffset=o;$('#prg').style.strokeDashoffset=o;
+  const cur=!s?-1:ph==='run'||ph==='runReady'?list.length:ph==='done'?list.length+1:s.i;
+  $('#pips').innerHTML=Array.from({length:list.length},(_,i)=>`<i class="${i<cur?'d':i===cur?'c':''}"></i>`).join('');
+  $('#lift').hidden=!e||ph==='idle';
+  if(e){$('#post').textContent=e.n;$('#call').textContent=exLine(id);$('#lcue').textContent=e.cue;$('#stpW').hidden=!!e.bw;$('#lw').textContent=fmtW(s.w);$('#lr').textContent=s.r}
+  else if(ph==='run'||ph==='runReady'){$('#post').textContent='러닝 '+S.runMin+'분';$('#call').textContent='편하게 말할 수 있는 속도로. 5분마다 알려줘요.'}
+  else if(ph==='done'){$('#post').textContent='수고했어요';$('#call').textContent='오늘 근력 데이 끝. 다음은 카디오 데이예요.'}
+  else{$('#post').textContent=DAYS[d].short;$('#call').textContent=list.map(x=>EX[x].n).join(' · ')}
+  const lab=!s||ph==='done'?(ph==='done'?'다시 하기':'근력 시작'):ph==='work'?'세트 완료':ph==='rest'?'바로 다음 세트':ph==='runReady'?'러닝 시작':s.paused?'계속':'일시정지';
+  $('#goT').textContent=lab;$('#go').dataset.s=ph==='run'&&!s.paused?'pause':'play';$('#go').disabled=false;
+  $('#stop').disabled=!s||ph==='done';
+  $('#test').innerHTML='다음 운동';$('#test').disabled=!s||!(ph==='work'||ph==='rest');
+}
+function renderStrength(d,inMenu){
+  const list=DAYS[d].ex,s=SS&&SS.day===d?SS:null;
+  $('#drTitle').textContent=(inMenu?'오늘은 ':'')+DAYS[d].name;
+  $('#drDesc').textContent='근력 데이엔 링 타이머 대신 세트와 휴식을 세어줘요. 한 세트 끝나면 세트 완료를 누르세요. 무게와 횟수는 코치 카드에서 바꿀 수 있고, 다음 번 무게를 알려줘요.';
+  const sw=inMenu?`<article class="card wide"><h3>오늘 할 운동</h3><div class="wk">${['box','A','B','C'].map(t=>`<button class="play${todayType()===t?' on':''}" data-today="${t}">${DN[t]}</button>`).join('')}</div><p class="tip">복싱, 근력, 카디오 순서로 돌아가요. 근력은 A와 B를 번갈아 해요.</p></article>`:'';
+  $('#cards').innerHTML=sw+list.map((id,i)=>{const e=EX[id],L=S.lift[id],dn=s&&s.sets[id]&&s.sets[id].length>=e.s;return`<article class="card"><div class="ch"><span class="no">${i+1}</span><h3>${e.n}</h3></div><p class="tip">${exLine(id)}${L&&!e.bw&&L.next>L.w?'<br><b>다음엔 '+fmtW(L.next)+'kg</b>':''}</p>${dn?'<p class="dn">완료</p>':''}<button class="play" data-x="${i}">${PLAY}여기부터</button></article>`}).join('');
+  $('#ladT').textContent='주간 흐름';$('#ladL').textContent='복싱, 근력, 카디오 순서로 돌아가요. 하루 쉬면 순서는 그대로 기다려요.';
+  const seq=['box','A','C','box','B','C'],tt=todayType();
+  $('#lad').innerHTML=seq.map((t,i)=>`<button data-today="${t}" class="${t===tt&&(t==='A'||t==='B'||i===(t==='box'?(S.lastLift==='A'?3:0):(S.lastLift==='B'?5:2)))?'cur':''}"><span class="n">${i+1}</span><span class="t">${DN[t]}${t===tt?'<em>오늘</em>':''}</span><span class="d">${t==='box'?'디펜스, 콤보, 리액션':t==='C'?'쉬지 않고 연타, 파워샷, 러닝':DAYS[t].ex.map(x=>EX[x].n).join(', ')}</span></button>`).join('');
+}
 
 /* ---------- ui ---------- */
 const C=2*Math.PI*84;['#pr','#prg'].forEach(s=>$(s).style.strokeDasharray=C);
@@ -697,6 +859,8 @@ function tick(){
   $('#time').textContent=fmt(left);$('#pr').style.strokeDashoffset=o;$('#prg').style.strokeDashoffset=o;
 }
 function ui(){
+  if(strDay()){strUI();return}
+  $('#lift').hidden=true;$('#test').innerHTML=TESTHTML;
   const r=run,busy=r&&r.phase!=='done';
   document.body.dataset.ph=r?r.phase:'idle';document.body.dataset.paused=r&&r.paused?'1':'';
   $('#phase').textContent=!r||r.phase==='done'?'준비':r.paused?'일시정지':r.phase==='round'?'라운드 '+r.round+' / '+r.n:r.phase==='rest'?'휴식':r.phase==='preview'?'미리 듣기':'곧 시작';
@@ -706,7 +870,7 @@ function ui(){
   $('#stop').disabled=!busy;$('#test').disabled=!!busy;
   document.querySelectorAll('.card button,.lad button,#tpSeg button,#modeSeg button,#micTest,.list .seg button').forEach(b=>b.disabled=!!busy&&r.phase!=='rest'||(r&&r.phase==='preview'));
   const dn=!r?0:r.phase==='round'?r.round-1:r.phase==='rest'?r.round:r.phase==='done'&&r.round?r.n:0,cur=r&&r.phase==='round'?r.round:0;
-  $('#pips').innerHTML=Array.from({length:r&&r.n||(S.mode===3?menuPlan().length:S.n)},(_,i)=>`<i class="${i<dn?'d':i+1===cur?'c':''}"></i>`).join('');
+  $('#pips').innerHTML=Array.from({length:r&&r.n||planNow().length},(_,i)=>`<i class="${i<dn?'d':i+1===cur?'c':''}"></i>`).join('');
   $('#micTag').hidden=!M.on;
   tick();
 }
@@ -736,23 +900,35 @@ function renderReact(){
   $('#ladT').textContent='리액션';$('#ladL').textContent='단계마다 동작이 하나씩 늘어요. 속도 세 단계는 펀치가 오는 간격이에요. 빠르게일수록 자주, 예고 없이 와요.';
   $('#lad').innerHTML=RX.map((l,i)=>step(i,S.rx,l.name,l.ids.map(x=>D[x].n.split(' →')[0]).join(', '))).join('');
 }
+function renderCardio(){
+  const n=S.n,mins=Math.round((n*S.len+n*S.rest)/60+S.runMin);
+  $('#drTitle').textContent='오늘은 카디오';
+  $('#drDesc').textContent='연타 '+n+'라운드, 그리고 러닝 '+S.runMin+'분. 약 '+mins+'분. 기술 콜 없이 쉬지 않고 백을 치다가, 파워 콜이 나오면 그 한 방만 전력으로.';
+  $('#cards').innerHTML=`<article class="card wide"><h3>오늘 할 운동</h3><div class="wk">${['box','A','B','C'].map(t=>`<button class="play${todayType()===t?' on':''}" data-today="${t}">${DN[t]}</button>`).join('')}</div><p class="tip">복싱, 근력, 카디오 순서로 돌아가요. 근력은 A와 B를 번갈아 해요.</p></article>`+
+  `<article class="card"><div class="ch"><span class="no">1</span><h3>연타 ${n}라운드</h3></div><p class="tip">라운드 내내 가볍고 빠르게 계속 친다. 삑삑 소리와 함께 파워 콜이 나오면 그 한 방은 전력으로. 바디, 훅, 원투, 어퍼가 섞여 나와요. 마지막 30초는 파워 콜이 몰아서 와요. 마이크를 켜면 분당 펀치 수를 세요.</p></article>`+
+  `<article class="card"><div class="ch"><span class="no">2</span><h3>러닝</h3></div><p class="tip">연타가 끝나면 바로. 5분마다, 반 지점, 마지막 1분에 알려줘요.</p><div class="wk">${[10,15,20,30,40].map(m=>`<button class="play${S.runMin===m?' on':''}" data-run="${m}">${m}분</button>`).join('')}</div></article>`;
+  $('#ladT').textContent='주간 흐름';$('#ladL').textContent='복싱, 근력, 카디오 순서로 돌아가요. 하루 쉬면 순서는 그대로 기다려요.';
+  $('#lad').innerHTML=['box','A','C','box','B','C'].map((t,i)=>`<button data-today="${t}" class="${t==='C'&&i===(S.lastLift==='B'?5:2)?'cur':''}"><span class="n">${i+1}</span><span class="t">${DN[t]}${t==='C'&&i===(S.lastLift==='B'?5:2)?'<em>오늘</em>':''}</span><span class="d">${t==='box'?'디펜스, 콤보, 리액션':t==='C'?'쉬지 않고 연타, 파워샷, 러닝':DAYS[t].ex.map(x=>EX[x].n).join(', ')}</span></button>`).join('');
+}
 function renderMenu(){
+  if(todayType()==='C')return renderCardio();
   const plan=menuPlan(),mins=Math.round((plan.length*S.len+(plan.length-1)*S.rest)/60);
   $('#drTitle').textContent='오늘 메뉴';
   $('#drDesc').textContent=plan.length+'라운드 · 약 '+mins+'분. 첫 라운드는 디펜스, 마지막은 리액션, 그 사이는 날마다 달라져요. 뭐가 나올지는 라운드가 시작될 때 코치가 알려줘요.';
-  $('#cards').innerHTML=`<article class="card wide"><div class="mt"><button class="play" id="peek">${S.peek?'메뉴 숨기기':'메뉴 미리 보기'}</button><button class="play" id="reroll">메뉴 다시 짜기</button></div></article>`+plan.map((p,i)=>{const c=resolve(p);return`<article class="card"><div class="ch"><span class="no">${i+1}</span><h3>${S.peek?TN[c.t]+(c.review?' 복습':''):'라운드 '+(i+1)}</h3></div><p class="tip">${S.peek?labelOf(c):'시작하면 알려줘요.'}</p></article>`}).join('');
+  $('#cards').innerHTML=`<article class="card wide"><h3>오늘 할 운동</h3><div class="wk">${['box','A','B','C'].map(t=>`<button class="play${todayType()===t?' on':''}" data-today="${t}">${DN[t]}</button>`).join('')}</div><p class="tip">복싱, 근력, 카디오 순서로 돌아가요. 근력은 A와 B를 번갈아 해요.</p></article><article class="card wide"><div class="mt"><button class="play" id="peek">${S.peek?'메뉴 숨기기':'메뉴 미리 보기'}</button><button class="play" id="reroll">메뉴 다시 짜기</button></div></article>`+plan.map((p,i)=>{const c=resolve(p);return`<article class="card"><div class="ch"><span class="no">${i+1}</span><h3>${S.peek?TN[c.t]+(c.review?' 복습':''):'라운드 '+(i+1)}</h3></div><p class="tip">${S.peek?labelOf(c):'시작하면 알려줘요.'}</p></article>`}).join('');
   $('#ladT').textContent='내 진도';$('#ladL').textContent='오늘 메뉴는 이 진도에 맞춰 짜여요. 누르면 그 모드로 가요.';
   $('#lad').innerHTML=[0,1,2].map(t=>{const c=ctxFor(t);return`<button data-m="${t}"><span class="n">${[c.lv,c.cb,c.rx][t]+1}</span><span class="t">${TN[t]}</span><span class="d">${labelOf(c)} · 쉬웠다 ${S.ez[t]}/2</span></button>`}).join('');
 }
 function setTab(t){S.tab=t;save();document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!=='p-'+t)}
 function render(){
-  seg('#modeSeg',[[3,'오늘 메뉴'],[0,'디펜스'],[1,'콤보'],[2,'리액션']],'mode');
+  seg('#modeSeg',[[3,'오늘'],[0,'디펜스'],[1,'콤보'],[2,'리액션'],[4,'근력']],'mode');
   const m=S.mode;
-  $('#tabs [data-t=moves]').textContent=['동작','콤보','리액션','메뉴'][m];
-  [renderDef,renderCombo,renderReact,renderMenu][m]();
-  if(!run||run.phase==='done'){if(m===3){$('#lvTag').textContent='오늘 메뉴 · '+menuPlan().length+'라운드';$('#tpTag').textContent='섞어서';$('.dir').hidden=false}else setTags(ctxFor(m))}
+  $('#tabs [data-t=moves]').textContent=['동작','콤보','리액션','오늘','근력'][m];
+  const sd=strDay();
+  if(sd)renderStrength(sd,m===3);else [renderDef,renderCombo,renderReact,renderMenu][m]();
+  if(sd){}else if(!run||run.phase==='done'){if(m===3&&todayType()==='C'){$('#lvTag').textContent='카디오 · 연타 '+S.n+'라운드';$('#tpTag').textContent='러닝 '+S.runMin+'분';$('.dir').hidden=true}else if(m===3){$('#lvTag').textContent='오늘 메뉴 · '+menuPlan().length+'라운드';$('#tpTag').textContent='섞어서';$('.dir').hidden=false}else setTags(ctxFor(m))}
   $('#tpSeg').hidden=m===3;
-  $('#tpSeg').innerHTML=m===3?'':TP.map((t,i)=>`<button data-v="${i}" class="${S.tps[m]===i?'on':''}">${t.n}</button>`).join('');
+  $('#tpSeg').innerHTML=m===3?'':m===4?['A','B'].map(x=>`<button data-v="${x}" class="${(S.sday||'A')===x?'on':''}">${DN[x]}</button>`).join(''):TP.map((t,i)=>`<button data-v="${i}" class="${S.tps[m]===i?'on':''}">${t.n}</button>`).join('');
   seg('#sLen',[[120,'2분'],[180,'3분']],'len');
   seg('#sRest',[[30,'30초'],[60,'1분']],'rest');
   seg('#sMic',[[0,'끄기'],[1,'켜기']],'mic');
@@ -764,8 +940,13 @@ function render(){
   renderHist();
   ui();
 }
-$('#tpSeg').onclick=e=>{const b=e.target.closest('button');if(!b||S.mode===3)return;S.tps[S.mode]=+b.dataset.v;S.ez[S.mode]=0;S.hd[S.mode]=0;save();render()};
-$('#go').onclick=go;$('#stop').onclick=stop;$('#test').onclick=test;
+$('#tpSeg').onclick=e=>{const b=e.target.closest('button');if(!b||S.mode===3)return;if(S.mode===4){S.sday=b.dataset.v;save();render();return}S.tps[S.mode]=+b.dataset.v;S.ez[S.mode]=0;S.hd[S.mode]=0;save();render()};
+$('#go').onclick=()=>strDay()?strGo():go();$('#stop').onclick=()=>strDay()?strStop():stop();$('#test').onclick=()=>strDay()?strSkip():test();
+$('#lift').onclick=e=>{const b=e.target.closest('button');if(!b||!SS)return;const d=+b.dataset.d;if(b.dataset.k==='w')SS.w=Math.max(0,Math.round((SS.w+d)*10)/10);else SS.r=Math.max(0,SS.r+d);strUI()};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-today],[data-x],[data-run]');if(!b||b.disabled)return;e.stopPropagation();
+  if(b.dataset.today){S.plan[ymd(new Date())]=b.dataset.today;if(S.mode!==3&&S.mode!==4)S.mode=3;save();render()}
+  else if(b.dataset.run){S.runMin=+b.dataset.run;save();render()}
+  else strJump(+b.dataset.x)},true);
 $('#tabs').onclick=e=>{const b=e.target.closest('button');if(b)setTab(b.dataset.t)};
 $('#cards').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='peek'){S.peek=!S.peek;save();render();return}if(b.id==='reroll'){S.salt=(S.salt||0)+1;save();render();return}if(b.dataset.c)previewCombo();else if(b.dataset.r)previewReact(b.dataset.r);else preview(b.dataset.id)};
 $('#lad').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.m!=null){S.mode=+b.dataset.m;save();render();return}const i=+b.dataset.i,m=S.mode;if(m===0)S.lv=i;else if(m===1)S.cb=i;else S.rx=i;S.tps[m]=0;S.ez[m]=0;S.hd[m]=0;save();render();setTab('moves');window.scrollTo({top:0,behavior:'smooth'})};
