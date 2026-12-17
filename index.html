@@ -1,0 +1,679 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#140d10">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>솔로 스파링 코치</title>
+<meta name="claude:search" content="A Korean-language, audio-first boxing training app for practising alone on a heavy bag. A coach voice calls the incoming punch and the defense to make, stereo sounds show which side the punch comes from, and you finish with the called counter. Rounds, rest bells, coach reminders, feints, a final flurry and levels that get faster and add moves, with a daily training log, like a solo sparring partner or mitt coach. A combo repetition mode gives a fight situation, builds one combination punch by punch, drills it to a metronome and then speeds it up. Dark boxing-ring look with a large round timer.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f1ef,#0c0a0c);--sf:light-dark(#ffffff,#171418);--sf2:light-dark(#ebe7e4,#221e23);--ink:light-dark(#141115,#f4f0f2);--mute:light-dark(#69626b,#a49ca6);--line:light-dark(#e2dcd8,#2b262d);--red:#e0182f;--blue:light-dark(#2350e6,#7092ff);--num:"Barlow Condensed","Noto Sans KR",sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;margin:0}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:6}
+.pad{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1100px;margin:0 auto}
+p{margin:0}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+svg{display:block}
+[hidden]{display:none!important}
+
+/* stage */
+.stage{position:relative;color:#fff;background:radial-gradient(80% 60% at 50% -8%,rgba(224,24,47,.5),rgba(224,24,47,0) 62%),linear-gradient(#1b1317,#0a0709);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 14px);padding-bottom:40px;overflow:hidden}
+.stage::after{content:"";position:absolute;left:0;right:0;bottom:0;height:14px;background:linear-gradient(var(--red) 0 2px,transparent 2px 6px,rgba(255,255,255,.85) 6px 8px,transparent 8px 12px,#3d63ff 12px 14px)}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:clamp(12px,3vw,28px)}
+.brand{font-weight:900;font-size:18px;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
+.brand svg{width:26px;height:26px}
+.sg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,56px);align-items:center}
+@media(max-width:780px){.sg{grid-template-columns:minmax(0,1fr)}}
+.clock{position:relative;width:min(100%,330px);aspect-ratio:1;margin:0 auto}
+@media(max-width:780px){.clock{width:min(78vw,290px)}}
+.clock svg{width:100%;height:100%}
+#ticks line{stroke:rgba(255,255,255,.2);stroke-width:1.2}
+#ticks line.m{stroke:rgba(255,255,255,.55);stroke-width:2.2}
+.rg{transform:rotate(-90deg);transform-origin:100px 100px}
+.tr{fill:none;stroke:rgba(255,255,255,.08);stroke-width:8}
+.pr,.prg{fill:none;stroke:var(--red);stroke-linecap:round;transition:stroke-dashoffset .25s linear,stroke .3s}
+.pr{stroke-width:8}.prg{stroke-width:20;opacity:.16}
+body[data-ph=rest] .pr,body[data-ph=rest] .prg{stroke:#4d74ff}
+.face{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;gap:2px}
+.phase{font-size:14px;font-weight:700;color:rgba(255,255,255,.7)}
+.time{font-family:var(--num);font-weight:800;font-size:clamp(68px,15vw,96px);line-height:1;font-variant-numeric:tabular-nums}
+.pips{display:flex;gap:6px;margin-top:8px}
+.pips i{width:18px;height:5px;border-radius:3px;background:rgba(255,255,255,.18)}
+.pips i.d{background:rgba(255,255,255,.85)}.pips i.c{background:var(--red)}
+body[data-paused="1"] .time{opacity:.45}
+
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.tag{border-radius:999px;padding:5px 12px;font-weight:700;font-size:13px;background:rgba(255,255,255,.1)}
+.tag.b{background:#3d63ff}
+.coach{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:22px;padding:18px 20px}
+.who{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:500;color:rgba(255,255,255,.6)}
+.who i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.35)}
+body[data-ph=round] .who i{background:var(--red);animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.25}}
+.call{font-size:clamp(18px,2.4vw,22px);font-weight:700;line-height:1.45;margin-top:8px;min-height:2.9em}
+.post{font-weight:900;font-size:clamp(24px,3.6vw,32px);line-height:1.25;color:#ff5a6b;min-height:1.3em;margin-top:4px}
+.dir{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.dir span{display:flex;align-items:center;justify-content:center;gap:6px;padding:10px 4px;border-radius:14px;background:rgba(255,255,255,.06);font-weight:700;font-size:14px;color:rgba(255,255,255,.7);transition:background .1s,color .1s}
+.dir span.on{background:var(--red);color:#fff}
+.ctl{display:flex;gap:10px;margin-top:14px}
+#go{flex:1 1 auto;display:flex;align-items:center;justify-content:center;gap:10px;min-height:60px;border:0;border-radius:999px;background:var(--red);color:#fff;font-weight:700;font-size:18px;box-shadow:0 10px 30px rgba(224,24,47,.35)}
+#go .ip{display:none}#go[data-s=pause] .ip{display:block}#go[data-s=pause] .iy{display:none}
+.ib{flex:none;display:flex;align-items:center;justify-content:center;gap:8px;min-width:60px;min-height:60px;padding:0 16px;border:0;border-radius:999px;background:rgba(255,255,255,.1);color:#fff;font-weight:700;font-size:14px}
+.stat{margin-top:12px;font-size:13px;color:rgba(255,255,255,.55);line-height:1.5}
+.stage .seg{background:rgba(255,255,255,.08)}
+.stage .seg button{color:rgba(255,255,255,.7)}
+.stage .seg button.on{background:#fff;color:#141115}
+
+/* segmented */
+.seg{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;background:var(--sf2);border-radius:999px}
+.seg button{border:0;min-height:44px;padding:0 16px;border-radius:999px;background:none;color:var(--mute);font-weight:700;font-size:14px}
+.seg button.on{background:var(--sf);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.14)}
+
+/* tabs */
+.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabs .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.tabs button{border:0;background:none;min-height:54px;color:var(--mute);font-weight:700;font-size:15px;position:relative}
+.tabs button.on{color:var(--ink)}
+.tabs button.on::after{content:"";position:absolute;left:30%;right:30%;bottom:-1px;height:3px;border-radius:3px 3px 0 0;background:var(--red)}
+.panel{padding-block:clamp(24px,4vw,44px) 56px}
+.ph{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px}
+.ph h2{font-size:clamp(24px,3.4vw,32px);font-weight:900;line-height:1.15;margin:0 0 6px;letter-spacing:-.02em}
+.lead{color:var(--mute);max-width:62ch;font-size:15px}
+
+/* cards */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:14px;margin-top:20px}
+.card{background:var(--sf);border:1px solid var(--line);border-radius:22px;padding:18px 18px 16px;display:flex;flex-direction:column;gap:12px}
+.card.wide{grid-column:1/-1}
+.ch{display:flex;gap:12px;align-items:flex-start}
+.no{flex:none;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:var(--sf2);font-family:var(--num);font-weight:800;font-size:17px;color:var(--mute)}
+.card h3{margin:0;font-size:17px;font-weight:700;line-height:1.4;padding-top:2px}
+.flow{display:grid;gap:8px}
+.flow div{display:grid;grid-template-columns:3.4em minmax(0,1fr);gap:10px;align-items:baseline;font-size:15px;line-height:1.5}
+.chip{justify-self:start;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.chip.op{background:color-mix(in srgb,var(--blue) 14%,transparent);color:var(--blue)}
+.chip.me{background:color-mix(in srgb,var(--red) 13%,transparent);color:var(--red)}
+.tip{color:var(--mute);font-size:14.5px;line-height:1.65}
+.play{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--sf2);font-weight:700;font-size:14px;margin-top:auto}
+.seq{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seq b{background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:12px;font-size:17px;font-weight:700}
+.seq i{color:var(--mute);font-style:normal}
+
+/* ladder */
+.lad{display:grid;margin-top:16px}
+.lad button{display:grid;grid-template-columns:40px minmax(0,1fr);gap:0 14px;text-align:left;border:0;background:none;padding:10px 8px 10px 0;position:relative;align-items:start;border-radius:16px}
+.lad button::before{content:"";position:absolute;left:19px;top:0;bottom:0;width:2px;background:var(--line)}
+.lad button:first-child::before{top:28px}.lad button:last-child::before{bottom:calc(100% - 28px)}
+.lad .n{grid-row:span 2;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-family:var(--num);font-weight:800;font-size:19px;border:2px solid var(--line);color:var(--mute);background:var(--bg);position:relative}
+.lad .done .n{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.lad .cur .n{background:var(--red);border-color:var(--red);color:#fff;box-shadow:0 0 0 6px color-mix(in srgb,var(--red) 18%,transparent)}
+.lad .t{font-weight:700;font-size:16px;padding-top:7px}
+.lad .cur .t{color:var(--red)}
+.lad .d{color:var(--mute);font-size:14px;line-height:1.5}
+.lad em{font-style:normal;font-size:12px;font-weight:700;background:var(--red);color:#fff;border-radius:999px;padding:2px 8px;margin-left:8px;vertical-align:2px}
+
+/* history */
+.kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px}
+.kpi div{background:var(--sf);border:1px solid var(--line);border-radius:20px;padding:16px}
+.kpi b{display:block;font-family:var(--num);font-weight:800;font-size:clamp(38px,6vw,52px);line-height:1}
+.kpi div:nth-child(2) b{color:var(--red)}
+.kpi span{color:var(--mute);font-size:14px}
+.hist{display:grid;gap:10px;margin-top:20px;background:var(--sf);border:1px solid var(--line);border-radius:20px;padding:18px}
+.hr{display:grid;grid-template-columns:4.4em minmax(0,1fr) auto;gap:2px 12px;align-items:center;font-size:15px}
+.hd{font-weight:700}.hd em{font-style:normal;color:var(--mute);font-weight:400}
+.hb{height:12px;background:var(--sf2);border-radius:6px;overflow:hidden}
+.hb i{display:block;height:100%;background:var(--red);border-radius:6px}
+.hm{font-family:var(--num);font-weight:800;font-size:18px}
+.hs{grid-column:2/-1;color:var(--mute);font-size:13px}
+
+/* settings */
+.list{background:var(--sf);border:1px solid var(--line);border-radius:22px;margin-top:20px}
+.row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;padding:14px 18px;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row.col{display:grid;align-items:stretch}
+.row>label,.row>span{font-weight:700;font-size:15px}
+.row label em{font-style:normal;color:var(--mute);font-weight:500;margin-left:6px}
+input[type=range]{width:100%;accent-color:var(--red);height:32px}
+select{font:inherit;font-size:16px;min-height:48px;width:100%;border-radius:14px;border:1px solid var(--line);background:var(--sf2);color:var(--ink);padding:0 12px}
+.small{font-size:13px;color:var(--mute)}
+.lv{height:8px;border-radius:4px;background:var(--sf2);overflow:hidden}.lv i{display:block;height:100%;width:0;background:var(--red)}
+.mt{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.tag.mic{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.14)}.tag.mic.hit{background:var(--red)}
+.help{margin-top:20px;display:grid;gap:8px;color:var(--mute);font-size:14px}
+
+/* feedback sheet */
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:center;pointer-events:none}
+.sheet>div{pointer-events:auto;width:min(100%,640px);background:var(--sf);color:var(--ink);border:1px solid var(--line);border-bottom:0;border-radius:26px 26px 0 0;box-shadow:0 -12px 40px rgba(0,0,0,.25);padding:10px 18px calc(18px + env(safe-area-inset-bottom,0px));padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
+.grab{width:40px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 12px}
+.sh{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.sh h2{margin:0;font-size:19px;font-weight:900}
+.x{border:0;background:var(--sf2);border-radius:999px;min-height:40px;min-width:40px;padding:0 14px;font-weight:700;font-size:14px;color:var(--mute)}
+.fbb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 10px}
+.fbb button{display:grid;gap:2px;min-height:76px;border-radius:18px;border:0;background:var(--sf2);padding:10px 6px}
+.fbb b{font-size:17px}.fbb span{font-size:13px;color:var(--mute)}
+.fbb [data-k=easy]{background:var(--blue);color:#fff}.fbb [data-k=easy] span{color:rgba(255,255,255,.8)}
+.fbb [data-k=hard]{background:var(--red);color:#fff}.fbb [data-k=hard] span{color:rgba(255,255,255,.8)}
+.meter{font-size:14px;color:var(--mute);min-height:1.5em}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<section class="stage pad"><div class="wrap">
+  <div class="top">
+    <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 6h11a7 7 0 0 1 7 7v4a8 8 0 0 1-8 8h-7a6 6 0 0 1-6-6V9a3 3 0 0 1 3-3z" fill="#e0182f"/><path d="M8 13h12M8 19h6" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".55"/><rect x="7" y="24" width="15" height="5" rx="2" fill="#fff"/></svg>솔로 스파링 코치</div>
+    <div class="seg" id="modeSeg"></div>
+  </div>
+  <div class="sg">
+    <div class="clock">
+      <svg viewBox="0 0 200 200" aria-hidden="true"><g id="ticks"></g><g class="rg"><circle class="tr" cx="100" cy="100" r="84"/><circle class="prg" id="prg" cx="100" cy="100" r="84"/><circle class="pr" id="pr" cx="100" cy="100" r="84"/></g></svg>
+      <div class="face"><div class="phase" id="phase">준비</div><div class="time" id="time">3:00</div><div class="pips" id="pips"></div></div>
+    </div>
+    <div>
+      <div class="meta"><span class="tag" id="lvTag">레벨 1</span><span class="tag b" id="tpTag">느리게</span><span class="tag mic" id="micTag" hidden><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><rect x="4" y="1" width="4" height="7" rx="2" fill="currentColor"/><path d="M2.5 6a3.5 3.5 0 0 0 7 0M6 9.5V11" stroke="currentColor" stroke-width="1.4" fill="none"/></svg>펀치 <b id="pc">0</b></span></div>
+      <div class="coach">
+        <div class="who"><i></i>코치</div>
+        <p class="call" id="call">이어폰 끼고 시작을 누르면 코치가 단계를 알려주고 공이 울려요.</p>
+        <p class="post" id="post"></p>
+        <div class="dir" aria-label="펀치 방향"><span id="dL"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M9 2L4 7l5 5" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>왼쪽</span><span id="dC">정면</span><span id="dR">오른쪽<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M5 2l5 5-5 5" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg></span></div>
+      </div>
+      <div class="ctl">
+        <button id="go" data-s="play"><svg class="iy" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 2.5l12 6.5-12 6.5z" fill="currentColor"/></svg><svg class="ip" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><rect x="3" y="2" width="4.5" height="14" rx="1.5" fill="currentColor"/><rect x="10.5" y="2" width="4.5" height="14" rx="1.5" fill="currentColor"/></svg><span id="goT">시작</span></button>
+        <button id="stop" class="ib" aria-label="그만" title="그만" disabled><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="12" height="12" rx="2.5" fill="currentColor"/></svg></button>
+        <button id="test" class="ib" title="이어폰 테스트"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 12V10a7 7 0 0 1 14 0v2" stroke="currentColor" stroke-width="2" fill="none"/><rect x="2" y="11" width="4.5" height="7" rx="2" fill="currentColor"/><rect x="13.5" y="11" width="4.5" height="7" rx="2" fill="currentColor"/></svg>테스트</button>
+      </div>
+      <p class="stat" id="awake">시작하면 화면이 꺼지지 않게 잡아둡니다. 오소독스(왼발 앞) 기준.</p>
+      <p class="stat" id="voiceStat"></p>
+    </div>
+  </div>
+</div></section>
+
+<nav class="tabs pad" id="tabs"><div class="wrap">
+  <button data-t="moves" class="on">동작</button>
+  <button data-t="steps">단계</button>
+  <button data-t="log">기록</button>
+  <button data-t="set">설정</button>
+</div></nav>
+
+<section class="panel pad" id="p-moves"><div class="wrap">
+  <div class="ph"><div><h2 id="drTitle">이번 레벨 동작</h2><p class="lead" id="drDesc"></p></div></div>
+  <div class="cards" id="cards"></div>
+</div></section>
+
+<section class="panel pad" id="p-steps" hidden><div class="wrap">
+  <div class="ph"><div><h2 id="ladT">레벨</h2><p class="lead" id="ladL"></p></div><div class="seg" id="tpSeg"></div></div>
+  <div class="lad" id="lad"></div>
+</div></section>
+
+<section class="panel pad" id="p-log" hidden><div class="wrap">
+  <div class="ph"><div><h2>훈련 기록</h2><p class="lead" id="hSum"></p></div></div>
+  <div class="kpi"><div><b id="kTot">0</b><span>총 라운드</span></div><div><b id="kSt">0</b><span>연속 일수</span></div><div><b id="kDay">0</b><span>오늘 라운드</span></div></div>
+  <div class="hist" id="hist"></div>
+  <p class="small" style="margin-top:12px">기록은 이 폰의 이 브라우저에만 저장돼요.</p>
+</div></section>
+
+<section class="panel pad" id="p-set" hidden><div class="wrap">
+  <div class="ph"><div><h2>설정</h2></div></div>
+  <div class="list">
+    <div class="row"><span>라운드 시간</span><div class="seg" id="sLen"></div></div>
+    <div class="row"><span>휴식 시간</span><div class="seg" id="sRest"></div></div>
+    <div class="row"><span>라운드 수</span><div class="seg" id="sN"></div></div>
+  </div>
+  <div class="list">
+    <div class="row"><span>펀치 소리 듣기</span><div class="seg" id="sMic"></div></div>
+    <div class="row col"><label for="sens">감도<em id="sensV"></em></label><input type="range" id="sens" min="1" max="9" step="1"><div class="lv"><i id="mLv"></i></div><div class="mt"><button class="play" id="micTest">마이크 테스트</button><span class="small" id="mTest">테스트를 누르고 백을 몇 번 쳐보세요.</span></div><p class="small" id="micStat">폰 마이크로 백 치는 소리를 들어요. 반격이 없으면 코치가 같은 동작을 다시 시키고, 반응 속도와 펀치 수를 기록해요. 이어폰을 끼면 더 정확해요. Claude 안에서는 마이크가 막혀 있어서, 따로 올린 주소에서 열어야 돼요.</p></div>
+  </div>
+  <div class="list">
+    <div class="row col"><label for="vSel">코치 목소리</label><select id="vSel"></select><p class="small">남자 목소리가 목록에 없으면 아래 톤을 낮추면 남자 코치처럼 들려요.</p></div>
+    <div class="row col"><label for="pitch">목소리 톤<em id="pitchV"></em></label><input type="range" id="pitch" min="0.5" max="1.2" step="0.05"></div>
+    <div class="row col"><label for="rate">코치 말 속도<em id="rateV"></em></label><input type="range" id="rate" min="0.8" max="1.4" step="0.05"></div>
+    <div class="row col"><label for="vol">펀치 소리 크기<em id="volV"></em></label><input type="range" id="vol" min="0.2" max="1" step="0.05"></div>
+  </div>
+  <div class="help">
+    <p>안드로이드 크롬 메뉴에서 홈 화면에 추가하면 앱처럼 열 수 있어요.</p>
+    <p>코치 목소리가 안 나오면 폰 설정 → 텍스트 음성 변환에서 Google 한국어 음성을 설치해 주세요.</p>
+    <p>화면 꺼짐 방지가 막혀 있으면 폰 화면 자동 꺼짐을 10분으로 늘려 두세요.</p>
+  </div>
+</div></section>
+
+<div class="sheet" id="fb" hidden><div>
+  <div class="grab"></div>
+  <div class="sh"><h2 id="fbTitle">이번 라운드 어땠어요?</h2><button class="x" id="fbX">닫기</button></div>
+  <div class="fbb">
+    <button data-k="easy"><b>쉬웠다</b><span>다음 단계로</span></button>
+    <button data-k="ok"><b>딱 좋았다</b><span>이대로</span></button>
+    <button data-k="hard"><b>힘들었다</b><span>더 반복</span></button>
+  </div>
+  <p class="meter" id="fbStat"></p>
+  <p class="meter" id="fbMsg"></p>
+</div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const D={
+ jabSlip:{n:'잽 → 오른쪽 슬립 → 크로스',pre:'잽 온다. 오른쪽으로 슬립.',hits:['jab'],post:'크로스!',tip:'무릎을 살짝 굽히고 머리를 오른쪽 앞으로 한 뼘. 오른발에 실린 체중을 그대로 크로스로.'},
+ pull:{n:'잽 → 풀백 → 크로스',pre:'잽 온다. 뒤로 빼.',hits:['jab'],post:'크로스!',tip:'발은 그대로, 상체만 뒷발 쪽으로 살짝. 돌아오는 반동으로 크로스.'},
+ crossSlip:{n:'크로스 → 왼쪽 슬립 → 레프트 훅',pre:'크로스 온다. 왼쪽으로 슬립.',hits:['cross'],post:'레프트 훅!',tip:'머리를 왼쪽 앞으로. 왼발에 실린 체중을 허리로 돌려 훅.'},
+ hookR:{n:'오른쪽 훅 → 왼쪽으로 롤 → 레프트 훅',pre:'오른쪽에서 훅 온다. 숙이면서 왼쪽으로 롤.',hits:['hookR'],post:'레프트 훅!',tip:'허리 말고 무릎으로 내려가 U자를 그리며 왼쪽으로. 시선은 계속 앞.'},
+ hookL:{n:'왼쪽 훅 → 오른쪽으로 롤 → 크로스',pre:'왼쪽에서 훅 온다. 숙이면서 오른쪽으로 롤.',hits:['hookL'],post:'크로스!',tip:'무릎으로 U자. 오른쪽으로 올라오면 뒷발에 힘이 실리니 바로 크로스.'},
+ body:{n:'바디 → 팔꿈치 블록 → 원투',pre:'오른쪽 바디 온다. 팔꿈치 내려 막아.',hits:['bodyR'],post:'원, 투!',tip:'오른 팔꿈치를 옆구리에 붙이고 몸을 살짝 틀어 받는다. 주먹은 얼굴 옆에 그대로.'},
+ upper:{n:'어퍼컷 → 가드 닫기 → 훅, 크로스',pre:'어퍼컷 온다. 턱 당기고 가드 닫아.',hits:['upper'],post:'레프트 훅, 크로스!',tip:'양 팔뚝을 붙여 앞을 막고 턱은 가슴 쪽으로. 막자마자 짧게 반격.'},
+ press:{n:'압박 → 왼쪽 사이드스텝 → 원투',pre:'밀고 들어온다. 왼쪽으로 사이드스텝.',hits:['steps'],post:'원, 투!',tip:'왼발 먼저, 오른발이 따라온다. 발을 모으지 말고 각도를 잡자마자 친다.'},
+ pivot:{n:'코너 압박 → 피벗 → 훅, 크로스',pre:'코너로 몰린다. 왼발 축으로 피벗.',hits:['steps'],post:'레프트 훅, 크로스!',tip:'왼발 앞꿈치를 축으로 몸을 왼쪽으로 돌려 빠져나온다. 돌고 나면 상대 옆이 보인다.'},
+ open:{n:'상대 빈틈 → 내가 먼저',pre:'상대 숨 고른다.',hits:['breath'],post:'지금! 원, 투, 훅!',tip:'숨소리가 들리면 기다리지 말고 들어간다. 치고 나서 바로 가드.'},
+ feint:{n:'페인트 → 속지 않기 → 잽',pre:'',hits:['feint'],post:'페인트야. 가드 그대로, 잽!',tip:'발 구르는 소리와 숨소리만 나고 휙 소리가 없으면 페인트. 움찔해서 가드 내리지 말고, 그대로 잽으로 거리를 잰다.'},
+ jc:{n:'잽, 크로스 → 슬립 두 번 → 훅, 크로스',pre:'잽, 크로스 온다. 오른쪽, 왼쪽 슬립.',hits:['jab','cross'],post:'레프트 훅, 크로스!',tip:'머리로 오른쪽, 왼쪽. 왼쪽에서 끝나니 훅이 먼저 나간다.'},
+ jHook:{n:'잽, 훅 → 슬립, 롤 → 훅, 크로스',pre:'잽, 그리고 오른쪽 훅. 오른쪽 슬립, 왼쪽으로 롤.',hits:['jab','hookR'],post:'레프트 훅, 크로스!',tip:'슬립으로 오른쪽에 간 머리를 그대로 숙여 왼쪽으로 빠져나온다.'},
+ dbl:{n:'양쪽 훅 → 롤 두 번 → 원투',pre:'왼쪽 훅, 오른쪽 훅. 오른쪽, 왼쪽으로 롤.',hits:['hookL','hookR'],post:'원, 투!',tip:'무릎 높이를 유지한 채 U자를 두 번. 일어설 때 가드가 먼저.'},
+ bodyHead:{n:'바디, 훅 → 블록, 롤 → 크로스, 훅',pre:'바디, 그리고 왼쪽 훅. 팔꿈치 막고, 오른쪽으로 롤.',hits:['bodyR','hookL'],post:'크로스, 레프트 훅!',tip:'아래를 막고 바로 숙인다. 막은 자리에 멈춰 있으면 훅을 맞는다.'},
+ three:{n:'잽, 크로스, 훅 → 슬립, 슬립, 롤 → 훅, 크로스, 훅',pre:'잽, 크로스, 오른쪽 훅. 슬립, 슬립, 롤.',hits:['jab','cross','hookR'],post:'레프트 훅, 크로스, 레프트 훅!',tip:'오른쪽, 왼쪽, 숙여서 왼쪽으로. 세 번 피하고 세 번 돌려준다.'},
+ jabCatch:{n:'잽 → 오른손으로 잡기 → 잽, 크로스',pre:'잽 온다. 오른손으로 잡아.',hits:['jab'],post:'잽, 크로스!',tip:'오른 글러브를 얼굴 앞에서 살짝만 내밀어 잽을 받는다. 손을 뻗어 쫓아가지 말 것.'},
+ jabIn:{n:'잽 → 안쪽 슬립 → 크로스, 훅',pre:'잽 온다. 안쪽으로, 왼쪽 슬립.',hits:['jab'],post:'크로스, 레프트 훅!',tip:'잽 안쪽으로 머리를 넣는다. 상대 크로스가 가까운 자리라 피하자마자 바로 친다.'},
+ crossRoll:{n:'크로스 → 어깨 롤 → 크로스',pre:'크로스 온다. 왼쪽 어깨로 굴려.',hits:['cross'],post:'크로스!',tip:'왼 어깨를 올리고 턱을 숨긴 채 상체를 오른쪽으로 돌려 흘린다. 돌아오는 힘으로 크로스.'},
+ crossBody:{n:'크로스 → 왼쪽 슬립 → 바디 훅, 헤드 훅',pre:'크로스 온다. 왼쪽으로 슬립.',hits:['cross'],post:'레프트 훅 바디, 레프트 훅 헤드!',tip:'슬립하면서 무릎을 더 굽혀 바디를 노린다. 같은 손으로 바로 위로.'},
+ blockR:{n:'오른쪽 훅 → 막기 → 크로스, 훅',pre:'오른쪽에서 훅 온다. 오른 글러브로 막아.',hits:['hookR'],post:'크로스, 레프트 훅!',tip:'오른 글러브를 귀에 붙이고 팔꿈치를 세운다. 고개 숙이고 몸을 살짝 틀어 받는다.'},
+ blockL:{n:'왼쪽 훅 → 막기 → 훅, 크로스',pre:'왼쪽에서 훅 온다. 왼 글러브로 막아.',hits:['hookL'],post:'레프트 훅, 크로스!',tip:'왼 글러브를 귀에 붙이고 받는다. 막은 왼손이 그대로 훅으로 나간다.'},
+ bodyL:{n:'왼쪽 바디 → 팔꿈치 블록 → 훅, 크로스',pre:'왼쪽 바디 온다. 왼 팔꿈치로 막아.',hits:['bodyL'],post:'레프트 훅, 크로스!',tip:'왼 팔꿈치를 옆구리로 내리고 몸을 살짝 왼쪽으로 튼다. 그 꼬임으로 훅.'},
+ upperBack:{n:'어퍼컷 → 뒤로 빼기 → 원투',pre:'어퍼컷 온다. 뒤로 빼.',hits:['upper'],post:'원, 투!',tip:'턱을 당긴 채 상체만 뒤로. 어퍼컷이 지나가면 바로 앞으로.'},
+ retreat:{n:'압박 → 뒤로 두 스텝 → 잽, 크로스',pre:'밀고 들어온다. 뒤로 두 스텝.',hits:['steps'],post:'잽, 크로스!',tip:'뒷발 먼저, 앞발이 따라온다. 두 번 빠지고 들어오는 상대를 잽으로 멈춘다.'},
+ chase:{n:'상대 후퇴 → 따라가기 → 더블 잽, 크로스',pre:'상대 뒤로 빠진다. 따라 들어가.',hits:['away'],post:'잽, 잽, 크로스!',tip:'앞발 먼저 미끄러지듯 두 번. 잽으로 거리를 잡고 크로스.'},
+ gap:{n:'가드 내림 → 4연타',pre:'상대 가드 내렸다.',hits:['breath'],post:'잽, 크로스, 레프트 훅, 크로스!',tip:'빈틈은 오래 안 간다. 네 번 쭉 치고 바로 빠진다.'},
+ jj:{n:'더블 잽 → 잡기 두 번 → 원투, 훅',pre:'잽, 잽 온다. 잡고, 잡고.',hits:['jab','jab'],post:'원, 투, 훅!',tip:'오른손은 짧게 두 번만. 두 번째 잽이 끝나는 순간 들어간다.'},
+ jcPull:{n:'잽, 크로스 → 뒤로 빼기 → 크로스, 훅, 크로스',pre:'잽, 크로스 온다. 뒤로 빼.',hits:['jab','cross'],post:'크로스, 레프트 훅, 크로스!',tip:'발은 그대로, 상체만 두 번 뒤로. 상대 손이 돌아갈 때 들어간다.'},
+ bodyBody:{n:'양쪽 바디 → 팔꿈치 두 번 → 원투, 훅',pre:'바디, 바디 온다. 오른쪽, 왼쪽 팔꿈치.',hits:['bodyR','bodyL'],post:'원, 투, 훅!',tip:'팔꿈치만 내리고 글러브는 얼굴에. 바디 뒤에 머리가 비면 안 된다.'},
+ upperHook:{n:'어퍼컷, 훅 → 가드, 롤 → 크로스, 훅',pre:'어퍼컷, 그리고 왼쪽 훅. 가드 닫고, 오른쪽으로 롤.',hits:['upper','hookL'],post:'크로스, 레프트 훅!',tip:'어퍼를 막은 자세에서 그대로 숙여 오른쪽으로 빠진다.'},
+ four:{n:'4연타 → 슬립, 슬립, 롤, 블록 → 훅, 크로스, 훅',pre:'잽, 크로스, 오른쪽 훅, 바디. 슬립, 슬립, 롤, 팔꿈치.',hits:['jab','cross','hookR','bodyR'],post:'레프트 훅, 크로스, 레프트 훅!',tip:'머리는 오른쪽, 왼쪽, 숙여서 왼쪽. 마지막 바디는 오른 팔꿈치로. 네 번 버티고 세 번 돌려준다.'},
+ parry:{n:'잽 → 오른손 패리 → 잽, 크로스',pre:'잽 온다. 오른손으로 쳐내.',hits:['jab'],post:'잽, 크로스!',tip:'오른 글러브를 손목만 살짝 안쪽으로 비틀어 잽을 옆으로 흘린다. 손이 얼굴에서 한 뼘 이상 나가면 안 된다. 흘리자마자 잽.'},
+ jcParry:{n:'잽, 크로스 → 패리, 슬립 → 훅, 크로스',pre:'잽, 크로스 온다. 오른손으로 쳐내고, 왼쪽 슬립.',hits:['jab','cross'],post:'레프트 훅, 크로스!',tip:'잽은 손으로 흘리고 크로스는 머리로 피한다. 왼쪽에서 끝나니 훅부터.'}
+};
+const LV=[
+ {name:'잽 막기',desc:'가장 많이 오는 펀치. 슬립, 풀백, 잡기, 패리 네 가지로 받고 돌려준다.',drills:['jabSlip','pull','jabCatch','parry'],mode:'block',reps:4},
+ {name:'스트레이트',desc:'잽은 바깥으로, 크로스는 왼쪽으로. 어깨로 흘리는 법과 안쪽 슬립까지.',drills:['jabSlip','crossSlip','crossRoll','jabIn'],mode:'block',reps:5},
+ {name:'훅 롤링',desc:'훅은 숙여서 U자로. 빠져나온 쪽 손으로 반격.',drills:['hookR','hookL'],mode:'block',reps:5},
+ {name:'훅 막기',desc:'숙일 틈이 없으면 글러브로 막고 바로 돌려준다. 바디 카운터도.',drills:['blockR','blockL','crossBody'],mode:'block',reps:5},
+ {name:'막고 치기',desc:'바디는 팔꿈치로, 어퍼컷은 가드를 닫거나 뒤로.',drills:['body','bodyL','upper','upperBack'],mode:'block',reps:4},
+ {name:'발 쓰기',desc:'밀리면 각도와 스텝, 빠지면 따라가고, 빈틈엔 먼저, 페인트엔 속지 않기.',drills:['press','retreat','pivot','chase','open','gap','feint'],mode:'block',reps:3},
+ {name:'두 번 연속',desc:'두 펀치를 이어서 피하고 막고 반격한다.',drills:['jc','jj','jcParry','jHook','jcPull','dbl','bodyBody'],mode:'block',reps:3},
+ {name:'세 번 이상',desc:'긴 콤보를 버티고 길게 돌려준다.',drills:['three','bodyHead','upperHook','four'],mode:'block',reps:3},
+ {name:'섞어서',desc:'배운 동작이 섞여 나온다. 같은 동작은 두 번씩 이어서.',drills:['jabSlip','pull','jabCatch','parry','crossSlip','crossRoll','hookR','hookL','blockR','blockL','body','upper','press','retreat','chase','open','feint','jc','jj','dbl'],mode:'mix',reps:2},
+ {name:'스파링',desc:'모든 동작이 무작위로. 네 번 연속 공격도 온다.',drills:Object.keys(D),mode:'random',reps:1}
+];
+const TP=[{n:'느리게',r:.95,gap:4200,hit:650},{n:'보통',r:1.05,gap:2800,hit:480},{n:'빠르게',r:1.2,gap:1600,hit:360}];
+const HD={steps:1500,breath:1300,feint:900,away:1200};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const RESET=['빠지고, 가드.','빠져. 가드 올리고.','좋아, 빠져.','리셋, 가드.'];
+const CHAT=['턱 당겨.','치고 나서 손 바로 돌려놔.','숨 쉬어.','발 멈추지 마.','가드 올려.','어깨 힘 빼.','무릎 살짝 굽혀.','좋아, 그거야.','시선은 앞에.','그렇지, 계속.'];
+const FIN=['원, 투!','원, 투, 훅!','잽, 잽, 크로스!','훅, 크로스, 훅!','바디, 바디, 헤드!','원, 투, 원, 투!','어퍼, 훅!','크로스, 훅, 크로스!','잽, 크로스, 훅, 크로스!','더블 잽, 크로스!','바디 훅, 헤드 훅!','크로스, 훅, 크로스, 훅!','원, 투, 슬립, 원, 투!','어퍼, 어퍼, 훅!','잽, 크로스, 바디, 헤드!','훅, 훅, 크로스!'];
+const CB=[
+ {name:'원투 훅',sit:'상대 가드가 가운데로 모였다. 원투로 열고 옆으로 훅.',p:['잽','크로스','레프트 훅'],why:'원투를 막느라 가드가 가운데로 모이면 옆이 빈다. 크로스로 돈 허리가 그대로 훅이 된다.'},
+ {name:'더블 잽 크로스',sit:'상대가 거리를 둔다. 잽 두 번으로 들어가.',p:['잽','잽','크로스'],why:'첫 잽으로 거리를 재고 두 번째 잽으로 들어간다. 크로스가 닿는 거리를 만드는 콤보.'},
+ {name:'원투 훅 크로스',sit:'상대가 훅을 막고 버틴다. 끝까지 크로스로 마무리.',p:['잽','크로스','레프트 훅','크로스'],why:'훅을 막으려고 가드가 옆으로 가면 가운데가 다시 빈다. 왼손 오른손이 번갈아 나가서 끊기지 않는다.'},
+ {name:'바디 먼저',sit:'가드 높은 상대야. 바디부터.',p:['잽','크로스 바디','레프트 훅'],why:'배를 맞으면 가드가 내려온다. 내려온 순간 머리에 훅.'},
+ {name:'잽 바디, 잽 헤드',sit:'상대가 잽을 잘 막는다. 높이를 바꿔.',p:['잽 바디','잽','크로스'],why:'눈높이만 보는 상대에게 아래를 한 번 보여주면 위 가드가 흔들린다.'},
+ {name:'훅 바디, 훅 헤드',sit:'상대가 머리만 지킨다. 같은 손으로 아래, 위.',p:['레프트 훅 바디','레프트 훅 헤드','크로스'],why:'아래를 막으려고 팔꿈치가 내려가면 위가 빈다. 같은 손 두 번은 상대가 읽기 어렵다.'},
+ {name:'훅 크로스 훅',sit:'붙은 거리. 짧게 끊어 쳐.',p:['레프트 훅','크로스','레프트 훅'],why:'붙으면 스트레이트가 안 펴진다. 짧은 훅으로 시작해 좌우로 흔든다.'},
+ {name:'크로스 어퍼 훅 크로스',sit:'상대가 가드 올리고 숙여 들어온다.',p:['크로스','레프트 어퍼','레프트 훅','크로스'],why:'숙인 머리는 어퍼로 세운다. 세워지면 훅과 크로스가 들어간다.'},
+ {name:'원투, 롤, 훅 크로스',sit:'원투 치면 상대가 훅으로 받아친다. 숙이고 돌려줘.',p:['잽','크로스','롤','레프트 훅','크로스'],why:'치고 나서 서 있으면 맞는다. 숙이는 동작이 다음 훅에 힘을 싣는다.'},
+ {name:'위아래 흔들기',sit:'긴 콤보. 위, 아래, 위로 흔들어.',p:['잽','크로스','레프트 훅 바디','레프트 훅 헤드','크로스'],why:'시선을 위아래로 흔들면 가드가 따라가다 비는 곳이 생긴다.'},
+ {name:'코너 몰아치기',sit:'상대가 코너에 몰렸다. 짧게 몰아쳐.',p:['잽','크로스','레프트 훅','오른 어퍼','레프트 훅'],why:'좌우와 위아래를 섞어 가드를 계속 움직이게 만든다.'},
+ {name:'원투 훅 크로스 훅',sit:'상대가 버틴다. 다섯 번 끊기지 않게.',p:['잽','크로스','레프트 훅','크로스','레프트 훅'],why:'가장 기본 연결을 다섯 번까지 늘린다. 여기서 끊기지 않으면 어떤 콤보든 이어진다.'}
+];
+const SW={'레프트 훅':'훅','레프트 훅 바디':'바디 훅','레프트 훅 헤드':'헤드 훅','오른 어퍼':'어퍼','레프트 어퍼':'어퍼','크로스 바디':'바디 크로스'};
+const FORM=['가드 유지.','치고 손 돌려놔.','폼 무너지지 마.','턱 당겨.','발로 밀어.','숨 내쉬면서.'];
+const TTIP=['마지막 펀치도 같은 속도.','박자 놓치지 마.','펀치 사이 틈 없이.'];
+const PH=[['1. 쌓기','처음 두 펀치부터. 몇 번 반복하면 한 펀치씩 붙인다. 펀치 사이에 생각하는 틈을 없앤다.'],['2. 박자','낮은 틱은 준비, 높은 틱 한 번에 펀치 하나. 마지막 펀치까지 같은 속도. 박자는 조금씩 빨라진다.'],['3. 속도','같은 콤보를 점점 빠르게 부른다. 빨라져도 가드와 자세는 그대로.'],['4. 마지막 20초','같은 콤보를 최대 속도로. 폼이 무너지면 조금 늦춰도 된다.']];
+const PAN={jab:.35,cross:-.35,hookR:.95,hookL:-.95,upper:0,bodyR:.6,steps:0,breath:0};
+
+let S={mic:0,sens:5,lv:0,tp:0,easy:0,hard:0,total:0,len:180,rest:60,n:3,vol:.8,rate:1,pitch:.7,voice:'',hist:{},mode:0,cb:0};
+try{Object.assign(S,JSON.parse(localStorage.getItem('soloSpar')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('soloSpar',JSON.stringify(S))}catch(e){}};
+
+/* ---------- sound ---------- */
+let ac,master,nb;
+function audio(){
+  if(!ac){
+    ac=new (window.AudioContext||window.webkitAudioContext)();
+    master=ac.createGain();master.gain.value=S.vol;master.connect(ac.destination);
+    nb=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);
+    const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  }
+  if(ac.state==='suspended')ac.resume();
+}
+function nz(t,dur,o={}){
+  const {type='bandpass',f0=800,f1=f0,q=1,pan=0,pk=.6,att=.02}=o;
+  const s=ac.createBufferSource();s.buffer=nb;
+  const f=ac.createBiquadFilter();f.type=type;f.Q.value=q;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+dur);
+  const g=ac.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(pk,t+att);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  const p=ac.createStereoPanner();p.pan.value=pan;
+  s.connect(f).connect(g).connect(p).connect(master);s.start(t,Math.random());s.stop(t+dur+.05);
+}
+function tn(t,f,dur,pk=.3,pan=0,f1=f){
+  const o=ac.createOscillator();o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);
+  const g=ac.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(pk,t+.005);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  const p=ac.createStereoPanner();p.pan.value=pan;o.connect(g).connect(p).connect(master);o.start(t);o.stop(t+dur+.05);
+}
+const exhale=(t,pan)=>nz(t,.09,{type:'highpass',f0:3000,pk:.18,pan});
+const swish=(t,pan,dur,a,b,pk=.75)=>nz(t,dur,{f0:a,f1:b,q:1.6,pan,pk,att:dur*.55});
+const thud=(t,pk,pan)=>{tn(t,110,.16,pk,pan,45);nz(t,.1,{type:'lowpass',f0:500,pk:pk*.5,pan})};
+const SND={
+  jab:t=>{exhale(t,.35);swish(t+.03,.35,.2,600,2400)},
+  cross:t=>{exhale(t,-.35);swish(t+.03,-.35,.26,450,2000,.85)},
+  hookR:t=>{exhale(t,.9);swish(t+.03,.95,.38,300,1700,.85)},
+  hookL:t=>{exhale(t,-.9);swish(t+.03,-.95,.38,300,1700,.85)},
+  upper:t=>{exhale(t,0);swish(t+.03,0,.32,200,1500,.8)},
+  bodyR:t=>{exhale(t,.6);nz(t+.03,.3,{type:'lowpass',f0:1400,f1:250,pan:.6,pk:.9,att:.18})},
+  bodyL:t=>{exhale(t,-.6);nz(t+.03,.3,{type:'lowpass',f0:1400,f1:250,pan:-.6,pk:.9,att:.18})},
+  away:t=>{[0,.4,.75].forEach((d,i)=>thud(t+d,.8-i*.25,0))},
+  steps:t=>{[0,.38,.72,1.02].forEach((d,i)=>thud(t+d,.25+i*.2,0))},
+  breath:t=>{nz(t,.5,{f0:900,f1:1400,q:.7,pk:.35,att:.25});nz(t+.65,.45,{f0:1300,f1:800,q:.7,pk:.3,att:.1})},
+  feint:t=>{thud(t,.7,0);exhale(t+.05,.2)}
+};
+function bell(n=3){audio();const t=ac.currentTime+.05;for(let i=0;i<n;i++){const s=t+i*.4;[[880,.3],[1330,.14],[2120,.08],[2790,.05]].forEach(([f,a])=>tn(s,f,1.6,a))}}
+function clap(){audio();const t=ac.currentTime+.05;[0,.17,.34].forEach(d=>nz(t+d,.05,{f0:2200,q:3,pk:.9,att:.003}))}
+const click=(t,hi)=>tn(t,hi?1700:950,.05,hi?.55:.4);
+
+/* ---------- voice ---------- */
+let voice=null;
+function pickVoice(){
+  if(!('speechSynthesis' in window)){$('#voiceStat').textContent='이 브라우저는 음성을 지원하지 않아요. 크롬에서 열어주세요.';return}
+  const vs=speechSynthesis.getVoices(),ko=vs.filter(v=>/^ko/i.test(v.lang));
+  voice=ko.find(v=>v.name===S.voice)||ko.find(v=>/male|남성|남자|koc|kod/i.test(v.name)&&!/female|여성|여자/i.test(v.name))||ko[0]||null;
+  const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+  $('#vSel').innerHTML=ko.map(v=>`<option${v===voice?' selected':''}>${esc(v.name)}</option>`).join('')||'<option>한국어 음성 없음</option>';
+  $('#voiceStat').textContent=voice?'코치 목소리: '+voice.name:(vs.length?'한국어 음성이 없어요. 폰 설정 → 텍스트 음성 변환에서 한국어를 설치해 주세요.':'');
+}
+if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+function say(text,rate=1){
+  return new Promise(res=>{
+    if(!('speechSynthesis' in window)){setTimeout(res,700);return}
+    const u=new SpeechSynthesisUtterance(text);u.lang='ko-KR';if(voice)u.voice=voice;u.rate=Math.min(2,rate*S.rate);u.pitch=S.pitch;
+    let done=false;const fin=()=>{if(!done){done=true;clearTimeout(to);res()}};
+    u.onend=fin;u.onerror=fin;const to=setTimeout(fin,1500+text.length*190/u.rate);
+    speechSynthesis.speak(u);
+  });
+}
+
+/* ---------- keep screen on ---------- */
+let wl=null,vid=null;
+async function awake(){
+  try{if('wakeLock' in navigator){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null});$('#awake').textContent='화면 켜짐 유지 중이에요.';return}}catch(e){}
+  try{
+    if(!vid){const c=document.createElement('canvas');c.width=c.height=2;c.getContext('2d').fillRect(0,0,2,2);vid=document.createElement('video');vid.muted=true;vid.playsInline=true;vid.srcObject=c.captureStream(1);vid.style.cssText='position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:.01;pointer-events:none';document.body.append(vid)}
+    await vid.play();
+  }catch(e){}
+  $('#awake').textContent='화면 꺼짐 방지가 여기선 막혀 있어요. 폰 화면 자동 꺼짐을 10분으로 늘려두면 안전해요.';
+}
+function sleepOK(){try{wl&&wl.release()}catch(e){}wl=null;try{vid&&vid.pause()}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&run&&!wl)awake()});
+
+/* ---------- session ---------- */
+let run=null,tok=0;
+const alive=tk=>run&&run.tk===tk;
+async function wait(ms,ok){let e=0;while(e<ms){await new Promise(r=>setTimeout(r,100));if(!ok())throw 0;if(!run.paused)e+=100}}
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function queue(L,round){
+  let list=[],i=0;
+  const fill=()=>{
+    if(L.mode==='block'){const k=(round-1)%L.drills.length;const ids=[...L.drills.slice(k),...L.drills.slice(0,k)];list=ids.flatMap(id=>Array(L.reps).fill(id))}
+    else if(L.mode==='mix')list=shuffle(L.drills).flatMap(id=>Array(L.reps).fill(id));
+    else list=shuffle([...L.drills,...L.drills]);
+    i=0;
+  };
+  fill();return()=>{if(i>=list.length)fill();return D[list[i++]]};
+}
+function lit(h){const el={jab:'dR',hookR:'dR',bodyR:'dR',cross:'dL',hookL:'dL',bodyL:'dL'}[h]||'dC';const x=$('#'+el);x.classList.add('on');setTimeout(()=>x.classList.remove('on'),420)}
+/* ---------- mic: hear the bag ---------- */
+const M={on:false,stream:null,an:null,buf:null,floor:.01,last:0,armed:true,hits:[],timer:null,test:null};
+let RS={p:0,rt:[],miss:0};
+const micMsg=t=>{$('#micStat').textContent=t};
+async function micStart(){
+  if(M.on)return true;
+  try{
+    audio();
+    M.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:false,autoGainControl:false}});
+    const src=ac.createMediaStreamSource(M.stream),hp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=50;
+    M.an=ac.createAnalyser();M.an.fftSize=1024;M.buf=new Float32Array(M.an.fftSize);
+    src.connect(hp).connect(M.an);M.on=true;M.floor=.01;M.armed=true;M.timer=setInterval(micTick,16);
+    micMsg('마이크 켜짐. 백 치는 소리를 듣고 있어요.');ui();return true;
+  }catch(e){micMsg('마이크를 켤 수 없어요. Claude 안에서 열었거나 마이크 권한이 꺼져 있어요.');return false}
+}
+function micStop(){clearInterval(M.timer);if(M.test!==null){M.test=null;$('#micTest').textContent='마이크 테스트'}if(M.stream)M.stream.getTracks().forEach(t=>t.stop());M.on=false;M.stream=null;$('#mLv').style.width='0';ui()}
+function micTick(){
+  M.an.getFloatTimeDomainData(M.buf);let s=0;for(let i=0;i<M.buf.length;i++)s+=M.buf[i]*M.buf[i];
+  const rms=Math.sqrt(s/M.buf.length),k=10-S.sens,thr=Math.max(M.floor*(4+k*.9),.012+k*.011),now=performance.now();
+  $('#mLv').style.width=Math.min(100,rms/thr*60)+'%';
+  if(rms>thr&&M.armed&&now-M.last>120){M.armed=false;M.last=now;M.hits.push(now);if(M.hits.length>300)M.hits.shift();RS.p++;
+    $('#pc').textContent=RS.p;const x=$('#micTag');x.classList.add('hit');setTimeout(()=>x.classList.remove('hit'),120);
+    if(M.test!==null){M.test++;$('#mTest').textContent='감지된 펀치: '+M.test}}
+  else if(rms<thr*.5){M.armed=true;M.floor=M.floor*.99+Math.max(rms,.002)*.01}
+}
+const hitsSince=t=>M.hits.filter(h=>h>=t);
+async function drill(d,T,ok){
+  $('#call').textContent=d.pre||'…';$('#post').textContent='';
+  if(d.pre){await say(d.pre,T.r);if(!ok())throw 0;await wait(250,ok)}else await wait(400+Math.random()*900,ok);
+  audio();let t=ac.currentTime+.05,ms=0;
+  d.hits.forEach(h=>{SND[h](t+ms/1000);setTimeout(()=>lit(h),ms+50);ms+=HD[h]||T.hit});
+  await wait(ms+120,ok);
+  $('#post').textContent=d.post;const t0=performance.now(),np=d.post.split(',').length;
+  await say(d.post,T.r+.1);if(!ok())throw 0;
+  if(M.on&&run&&run.phase==='round'){
+    await wait(450+np*220,ok);const hs=hitsSince(t0);
+    if(!hs.length){RS.miss++;const c=pick(['늦었어. 다시!','손 나가야지. 다시!','반격 없었어. 한 번 더!']);$('#call').textContent=c;await say(c,T.r+.1);if(!ok())throw 0;return 'again'}
+    RS.rt.push(hs[0]-t0);
+    if(np>1&&hs.length<np&&Math.random()<.5){$('#call').textContent='끝까지 다 쳐.';await say('끝까지 다 쳐.',T.r+.1);if(!ok())throw 0}
+    else if(hs[0]-t0<900&&Math.random()<.35){const c=pick(['좋아!','빠르다!','그렇지!','좋아, 그거야!']);$('#call').textContent=c;await say(c,T.r+.1);if(!ok())throw 0}
+  }
+  if(Math.random()<.45){await wait(250,ok);const c=pick(RESET);$('#call').textContent=c;await say(c,T.r+.1);if(!ok())throw 0}
+}
+async function finisher(ok){
+  $('#call').textContent='마지막! 몰아쳐!';$('#post').textContent='';
+  await say('마지막 20초! 몰아쳐! 끝까지!',1.15);if(!ok())throw 0;
+  while(true){const c=pick(FIN);$('#post').textContent=c;await say(c,1.25);if(!ok())throw 0;await wait(500,ok)}
+}
+async function drillLoop(tk,ep,round){
+  const ok=()=>alive(tk)&&run.ep===ep;
+  const L=LV[S.lv],T=TP[S.tp],next=queue(L,round);
+  try{await wait(1200,ok);while(true){
+    if(run.left<=20&&S.len>40){await finisher(ok);break}
+    const d=next();if(await drill(d,T,ok)==='again'){await wait(900,ok);await drill(d,T,ok)}
+    if(run.left>23&&Math.random()<.35){await wait(T.gap*.4,ok);const c=pick(CHAT);$('#post').textContent=c;await say(c,T.r+.05);if(!ok())throw 0;await wait(T.gap*.6,ok)}
+    else await wait(T.gap,ok);
+  }}catch(e){}
+}
+async function comboLoop(tk,ep){
+  const ok=()=>alive(tk)&&run.ep===ep,C=CB[S.cb],T=TP[S.tp],ti=S.tp;
+  const sp=async(t,r)=>{await say(t,r);if(!ok())throw 0};
+  const fr=()=>1-run.left/run.total,full=k=>C.p.slice(0,k).join(', ')+'!',fast=()=>C.p.map(w=>SW[w]||w).join(', ')+'!';
+  const show=(a,b)=>{if(a!=null)$('#call').textContent=a;$('#post').textContent=b||''};
+  try{
+    await wait(1000,ok);
+    show(C.sit);await sp(C.sit,T.r);
+    const steps=[];for(let k=Math.min(2,C.p.length);k<=C.p.length;k++)steps.push(k);
+    const per=steps.length>3?4:6;let si=0,rep=0,miss=0,late=0;
+    show('쌓기 · '+C.sit);await sp('처음 두 개부터 쌓는다.',T.r);
+    while(fr()<.4){
+      const k=steps[si],c=full(k),t0=performance.now();show(null,c);await sp(c,T.r);await wait(500+k*T.hit,ok);
+      if(M.on){const n=hitsSince(t0).length;if(n===0){miss++;if(miss>=2){miss=0;show(null,'손 나가야지!');await sp('손 나가야지! 다시.',T.r)}}else if(n<k&&Math.random()<.3){show(null,'끝까지 다 쳐');await sp('끝까지 다 쳐.',T.r)}else miss=0}
+      if(++rep>=per&&si<steps.length-1){si++;rep=0;const w=C.p[steps[si]-1];show(null,w+' 붙인다');await sp(w+' 붙인다.',T.r)}
+    }
+    const b0=[650,520,420][ti];let b=b0,n=0;
+    show('박자 · 높은 틱 한 번에 펀치 하나',full(C.p.length));await sp('이제 박자. 틱 소리 한 번에 펀치 하나. 마지막 펀치도 같은 속도.',T.r);
+    while(fr()<.7){
+      audio();const t=ac.currentTime+.08;click(t,false);for(let i=1;i<=C.p.length;i++)click(t+i*b/1000,true);
+      const tw=performance.now()+80;
+      await wait((C.p.length+3)*b,ok);
+      if(M.on){const hs=hitsSince(tw);if(hs.length>=3){const iv=hs.slice(1).map((h,i)=>h-hs[i]),av=iv.slice(0,-1).reduce((a,x)=>a+x,0)/(iv.length-1);if(iv[iv.length-1]>av*1.35)late++}}
+      if(++n%4===0){b=Math.max(b0*.7,b*.94);
+        if(late>=2){late=0;show(null,'마지막 펀치가 늦어');await sp('마지막 펀치가 늦어. 같은 속도로.',T.r)}
+        else if(n%8===0){late=0;const tip=M.on?'좋아, 박자 일정해.':pick(TTIP);show(null,tip);await sp(tip,T.r)}}
+    }
+    let g=[1800,1400,1100][ti],r=T.r,m=0;
+    show('속도 · 폼은 그대로');await sp('속도 올린다. 폼은 그대로.',T.r);
+    while(run.left>20){
+      const c=fast();show(null,c);await sp(c,r+.1);await wait(g,ok);
+      if(++m%4===0){g=Math.max(450,g*.85);r=Math.min(1.5,r+.05)}
+      if(m%7===0){const tip=pick(FORM);show(null,tip);await sp(tip,r)}
+      if(m%10===0){show(C.sit);await sp(C.sit,r)}
+    }
+    show('마지막 20초 · 최대 속도');await sp('마지막 20초! 같은 콤보, 최대 속도! 가드 유지!',1.15);
+    while(true){const c=fast();show(null,c);await sp(c,1.4);await wait(250,ok)}
+  }catch(e){}
+}
+async function count(tk,secs,onTick){
+  run.total=secs;run.left=secs;tick();
+  while(run.left>0){await wait(250,()=>alive(tk));run.left=Math.max(0,run.left-.25);onTick&&onTick();tick()}
+}
+async function start(){
+  audio();awake();speechSynthesis&&speechSynthesis.cancel();
+  const tk=++tok;run={tk,ep:0,round:0,phase:'intro',paused:false,left:S.len,total:S.len,rated:true};
+  $('#fb').hidden=true;ui();
+  try{
+    if(S.mic)await micStart();
+    $('#call').textContent=label()+'. 준비.';$('#post').textContent='';
+    await say(label()+'. 준비.');
+    await wait(800,()=>alive(tk));
+    for(let r=1;r<=S.n;r++){
+      run.round=r;run.phase='round';run.ep++;run.rated=true;RS={p:0,rt:[],miss:0};$('#pc').textContent=0;$('#fb').hidden=true;ui();
+      bell(1);(S.mode===1?comboLoop:drillLoop)(tk,run.ep,r);
+      let warned=false;
+      await count(tk,S.len,()=>{if(!warned&&run.left<=10){warned=true;clap()}});
+      run.ep++;speechSynthesis&&speechSynthesis.cancel();bell(3);S.total++;logDay(h=>{h.r++;h.p=(h.p||0)+RS.p;if(S.mode===1){h.cb=S.cb}else{h.d=(h.d||0)+1;if(S.lv*3+S.tp>=h.lv*3+h.tp){h.lv=S.lv;h.tp=S.tp}}});
+      $('#post').textContent='';
+      if(r<S.n){
+        run.phase='rest';run.rated=false;openFb('라운드 '+r+' 끝. 어땠어요?');ui();
+        $('#call').textContent='휴식. 숨 고르고 아래에서 하나 눌러주세요.';
+        say('라운드 끝. '+(M.on?'펀치 '+RS.p+'개. ':'')+'숨 고르고, 이번 라운드 어땠는지 눌러주세요.');
+        let said=false;
+        await count(tk,S.rest,()=>{if(!said&&run.left<=10){said=true;$('#call').textContent='곧 라운드 '+(r+1)+'. '+label();say('10초 뒤 라운드 '+(r+1)+'. '+label()+'.')}});
+      }
+    }
+    run.phase='done';run.rated=false;ui();openFb('오늘 훈련 끝. 마지막 라운드 어땠어요?');
+    $('#call').textContent='수고했어요. 오늘 훈련 끝.';
+    micStop();
+    await say('수고했어요. 오늘 훈련 끝. 마지막 라운드 어땠는지 눌러주세요.');
+    sleepOK();
+  }catch(e){}
+}
+function stop(){tok++;const keep=run&&!run.rated&&run.phase!=='intro';run=keep?{tk:-1,phase:'done',rated:false,paused:false,left:0,total:1}:null;speechSynthesis&&speechSynthesis.cancel();sleepOK();micStop();if(!keep)$('#fb').hidden=true;$('#call').textContent='멈췄어요. 다시 시작하면 1라운드부터.';$('#post').textContent='';ui()}
+function go(){
+  if(!run||run.phase==='done'){start();return}
+  run.paused=!run.paused;
+  if(run.paused){speechSynthesis&&speechSynthesis.cancel();$('#post').textContent='일시정지'}else{$('#post').textContent=''}
+  ui();
+}
+function stats(){if(!RS.p&&!RS.rt.length)return '';const a=RS.rt.length?RS.rt.reduce((x,y)=>x+y,0)/RS.rt.length:0;return '펀치 '+RS.p+'개'+(a?' · 반격 반응 평균 '+(a/1000).toFixed(2)+'초':'')+(S.mode===0&&RS.rt.length+RS.miss?' · 놓친 반격 '+RS.miss+'번':'')}
+function openFb(t){$('#fbTitle').textContent=t;$('#fbStat').textContent=stats();$('#fb').hidden=false;fbMeter()}
+function fbMeter(m){$('#fbMsg').textContent=m||('지금 단계: '+label()+' · 쉬웠다 '+S.easy+'/2')}
+function up(){if(S.tp<2)S.tp++;else if(S.mode===1){if(S.cb<CB.length-1){S.cb++;S.tp=0}}else if(S.lv<LV.length-1){S.lv++;S.tp=0}}
+function rate(k){
+  if(!run||run.rated)return;run.rated=true;let m;logDay(h=>h[{easy:'e',ok:'o',hard:'h'}[k]]++);
+  if(k==='easy'){S.easy++;S.hard=0;if(S.easy>=2){S.easy=0;up();m='좋아요. 다음 단계로 올라갑니다. '+label()+'.'}else m='좋아요. 한 번 더 쉬우면 다음 단계로 올라갑니다.'}
+  else if(k==='ok'){S.hard=0;m='좋아요. 이 단계 그대로 갑니다.'}
+  else{S.easy=0;S.hard++;if(S.hard>=2&&S.tp>0){S.tp--;S.hard=0;m='속도를 한 단계 낮춥니다. '+label()+'.'}else m='괜찮아요. 이 단계를 더 반복합니다.'}
+  save();render();fbMeter(m);say(m);
+}
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+function logDay(f){const k=ymd(new Date()),h=S.hist[k]||(S.hist[k]={r:0,d:0,lv:0,tp:0,e:0,o:0,h:0});f(h);const ks=Object.keys(S.hist).sort();while(ks.length>120)delete S.hist[ks.shift()];save();renderHist()}
+function renderHist(){
+  const ks=Object.keys(S.hist).sort().reverse().slice(0,14),mx=Math.max(1,...ks.map(k=>S.hist[k].r)),W='일월화수목금토';
+  $('#hist').innerHTML=ks.length?ks.map(k=>{const h=S.hist[k],d=new Date(k+'T12:00');return`<div class="hr"><span class="hd">${d.getMonth()+1}/${d.getDate()} <em>${W[d.getDay()]}</em></span><div class="hb"><i style="width:${h.r/mx*100}%"></i></div><span class="hm">${h.r}R</span><span class="hs">${h.d!==0?'레벨 '+(h.lv+1)+' '+TP[h.tp].n+' · ':''}${h.cb!=null?'콤보 '+(h.cb+1)+' · ':''}쉬움 ${h.e} · 딱 ${h.o} · 힘듦 ${h.h}</span></div>`}).join(''):'<p class="lead">아직 기록이 없어요. 첫 라운드를 끝내면 여기에 쌓여요.</p>';
+  let st=0;const dd=new Date();if(!S.hist[ymd(dd)])dd.setDate(dd.getDate()-1);
+  while(S.hist[ymd(dd)]&&S.hist[ymd(dd)].r){st++;dd.setDate(dd.getDate()-1)}
+  $('#kTot').textContent=S.total;$('#kSt').textContent=st;$('#kDay').textContent=(S.hist[ymd(new Date())]||{r:0}).r;
+  $('#hSum').textContent=st?'오늘까지 '+st+'일 연속이에요. 최근 2주 기록.':'오늘 첫 라운드를 시작해 볼까요.';
+}
+const label=()=>S.mode===1?'콤보 '+(S.cb+1)+' '+CB[S.cb].name+', '+TP[S.tp].n:'레벨 '+(S.lv+1)+' '+LV[S.lv].name+', '+TP[S.tp].n;
+async function preview(id){if(run&&run.phase!=='done')return;audio();speechSynthesis&&speechSynthesis.cancel();const tk=++tok;run={tk,ep:0,paused:false,phase:'preview',rated:true,left:0,total:1};ui();try{await drill(D[id],TP[S.tp],()=>alive(tk))}catch(e){}if(alive(tk))run=null;ui()}
+async function previewCombo(){if(run&&run.phase!=='done')return;audio();speechSynthesis&&speechSynthesis.cancel();const tk=++tok;run={tk,ep:0,paused:false,phase:'preview',rated:true,left:0,total:1};ui();const C=CB[S.cb],ok=()=>alive(tk);try{$('#call').textContent=C.sit;$('#post').textContent='';await say(C.sit);if(!ok())throw 0;const c=C.p.join(', ')+'!';$('#post').textContent=c;await say(c);if(!ok())throw 0;await say('박자는 이렇게.');if(!ok())throw 0;const b=[650,520,420][S.tp],t=ac.currentTime+.08;click(t,false);for(let i=1;i<=C.p.length;i++)click(t+i*b/1000,true);await wait((C.p.length+2)*b,ok)}catch(e){}if(alive(tk))run=null;ui()}
+async function test(){if(run&&run.phase!=='done')return;audio();const tk=++tok;run={tk,ep:0,paused:false,phase:'preview',rated:true,left:0,total:1};ui();const ok=()=>alive(tk);try{await say('왼쪽.');SND.hookL(ac.currentTime+.05);lit('hookL');await wait(900,ok);await say('오른쪽.');SND.hookR(ac.currentTime+.05);lit('hookR');await wait(900,ok);await say('정면.');SND.upper(ac.currentTime+.05);lit('upper');await wait(900,ok);await say('라운드 시작 공.');bell(1);await wait(1600,ok)}catch(e){}if(alive(tk))run=null;ui()}
+
+/* ---------- ui ---------- */
+const C=2*Math.PI*84;['#pr','#prg'].forEach(s=>$(s).style.strokeDasharray=C);
+$('#ticks').innerHTML=Array.from({length:60},(_,i)=>{const a=i/60*2*Math.PI,m=i%5===0,r1=m?90.5:93,r2=97.5,f=n=>n.toFixed(2);return`<line class="${m?'m':''}" x1="${f(100+r1*Math.cos(a))}" y1="${f(100+r1*Math.sin(a))}" x2="${f(100+r2*Math.cos(a))}" y2="${f(100+r2*Math.sin(a))}"/>`}).join('');
+const PLAY='<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg>';
+const fmt=s=>{s=Math.ceil(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+function tick(){
+  const r=run,on=r&&(r.phase==='round'||r.phase==='rest'),left=on?r.left:S.len,tot=on?r.total:S.len,o=C*(1-left/tot);
+  $('#time').textContent=fmt(left);$('#pr').style.strokeDashoffset=o;$('#prg').style.strokeDashoffset=o;
+}
+function ui(){
+  const r=run,busy=r&&r.phase!=='done';
+  document.body.dataset.ph=r?r.phase:'idle';document.body.dataset.paused=r&&r.paused?'1':'';
+  $('#phase').textContent=!r||r.phase==='done'?'준비':r.paused?'일시정지':r.phase==='round'?'라운드 '+r.round+' / '+S.n:r.phase==='rest'?'휴식':r.phase==='preview'?'미리 듣기':'곧 시작';
+  const idle=!r||r.phase==='done';
+  $('#goT').textContent=idle?'시작':r.paused?'계속':'일시정지';$('#go').dataset.s=idle||r.paused?'play':'pause';
+  $('#go').disabled=r&&r.phase==='preview';
+  $('#stop').disabled=!busy;$('#test').disabled=!!busy;
+  document.querySelectorAll('.card button,.lad button,#tpSeg button,#modeSeg button,#micTest,.list .seg button').forEach(b=>b.disabled=!!busy&&r.phase!=='rest'||(r&&r.phase==='preview'));
+  const dn=!r?0:r.phase==='round'?r.round-1:r.phase==='rest'?r.round:r.phase==='done'&&r.round?S.n:0,cur=r&&r.phase==='round'?r.round:0;
+  $('#pips').innerHTML=Array.from({length:S.n},(_,i)=>`<i class="${i<dn?'d':i+1===cur?'c':''}"></i>`).join('');
+  $('#micTag').hidden=!M.on;
+  tick();
+}
+const seg=(el,opts,key)=>{$(el).innerHTML=opts.map(([v,t])=>`<button data-v="${v}" class="${S[key]==v?'on':''}">${t}</button>`).join('');$(el).onclick=e=>{const b=e.target.closest('button');if(!b)return;S[key]=+b.dataset.v;if(key==='tp'||key==='mode'){S.easy=0;S.hard=0}save();render()}};
+function step(i,cur,name,desc){return`<button data-i="${i}" class="${i<cur?'done':i===cur?'cur':''}"><span class="n">${i+1}</span><span class="t">${name}${i===cur?'<em>지금</em>':''}</span><span class="d">${desc}</span></button>`}
+function renderCombo(){
+  const c=CB[S.cb];
+  $('#lvTag').textContent='콤보 '+(S.cb+1)+' · '+c.name;$('#tpTag').textContent=TP[S.tp].n;
+  $('#drTitle').textContent='콤보 '+(S.cb+1)+' · '+c.name;
+  $('#drDesc').textContent='한 라운드 내내 이 콤보 하나만. 쌓기, 박자, 속도 순서로 반복합니다.';
+  $('#cards').innerHTML=`<article class="card wide"><div class="seq">${c.p.map(w=>`<b>${w}</b>`).join('<i>→</i>')}</div><div class="flow"><div><span class="chip op">상황</span><span>${c.sit}</span></div><div><span class="chip me">이유</span><span>${c.why}</span></div></div><button class="play" data-c="1">${PLAY}들어보기</button></article>`+PH.map(([t,d],i)=>`<article class="card"><div class="ch"><span class="no">${i+1}</span><h3>${t.replace(/^\d+\.\s*/,'')}</h3></div><p class="tip">${d}</p></article>`).join('');
+  $('#ladT').textContent='콤보';$('#ladL').textContent='콤보마다 속도가 세 단계. 쉬웠다 두 번이면 속도가 오르고, 빠르게까지 끝나면 다음 콤보로. 그 전까지는 같은 콤보만 반복해요.';
+  $('#lad').innerHTML=CB.map((l,i)=>step(i,S.cb,l.name,l.sit)).join('');
+}
+function renderDef(){
+  const L=LV[S.lv];
+  $('#ladT').textContent='레벨';$('#ladL').textContent='레벨마다 속도가 세 단계. 쉬웠다 두 번이면 속도가 오르고, 빠르게까지 끝나면 다음 레벨로. 설명은 끝까지 그대로 불러줍니다.';
+  $('#lvTag').textContent='레벨 '+(S.lv+1)+' · '+L.name;$('#tpTag').textContent=TP[S.tp].n;
+  $('#drTitle').textContent='레벨 '+(S.lv+1)+' · '+L.name;$('#drDesc').textContent=L.desc;
+  const ids=L.mode==='random'?[]:L.drills;
+  $('#cards').innerHTML=ids.map((id,i)=>{const d=D[id];return`<article class="card"><div class="ch"><span class="no">${i+1}</span><h3>${d.n}</h3></div><div class="flow"><div><span class="chip op">상대</span><span>${d.pre||'말 없이, 발 구르는 소리만'}</span></div><div><span class="chip me">나</span><span>${d.post}</span></div></div><p class="tip">${d.tip}</p><button class="play" data-id="${id}">${PLAY}들어보기</button></article>`}).join('')+(L.mode==='random'?'<article class="card wide"><h3>배운 동작 전부</h3><p class="tip">레벨 1~9에서 배운 '+Object.keys(D).length+'가지 동작이 전부 무작위로 섞여 나와요. 설명은 그대로 불러줍니다. 동작을 다시 보고 싶으면 단계 탭에서 레벨을 눌러 확인하세요.</p></article>':'');
+  $('#lad').innerHTML=LV.map((l,i)=>step(i,S.lv,l.name,l.desc)).join('');
+}
+function setTab(t){S.tab=t;save();document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!=='p-'+t)}
+function render(){
+  seg('#modeSeg',[[0,'디펜스'],[1,'콤보 반복']],'mode');
+  document.querySelector('.dir').hidden=S.mode===1;
+  $('#tabs [data-t=moves]').textContent=S.mode===1?'콤보':'동작';
+  (S.mode===1?renderCombo:renderDef)();
+  seg('#tpSeg',TP.map((t,i)=>[i,t.n]),'tp');
+  seg('#sLen',[[120,'2분'],[180,'3분']],'len');
+  seg('#sRest',[[30,'30초'],[60,'1분']],'rest');
+  seg('#sMic',[[0,'끄기'],[1,'켜기']],'mic');
+  $('#sens').value=S.sens;$('#sensV').textContent=S.sens+' / 9';
+  seg('#sN',[[2,'2'],[3,'3'],[4,'4'],[5,'5'],[6,'6']],'n');
+  $('#rate').value=S.rate;$('#rateV').textContent='×'+(+S.rate).toFixed(2);
+  $('#pitch').value=S.pitch;$('#pitchV').textContent=S.pitch<.85?'낮게':S.pitch<1.05?'보통':'높게';
+  $('#vol').value=S.vol;$('#volV').textContent=Math.round(S.vol*100)+'%';
+  renderHist();
+  ui();
+}
+$('#go').onclick=go;$('#stop').onclick=stop;$('#test').onclick=test;
+$('#tabs').onclick=e=>{const b=e.target.closest('button');if(b)setTab(b.dataset.t)};
+$('#cards').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.c)previewCombo();else preview(b.dataset.id)};
+$('#lad').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(S.mode===1)S.cb=+b.dataset.i;else S.lv=+b.dataset.i;S.tp=0;S.easy=0;S.hard=0;save();render();setTab('moves');window.scrollTo({top:0,behavior:'smooth'})};
+$('#fb').onclick=e=>{const b=e.target.closest('.fbb button');if(b)rate(b.dataset.k)};
+$('#sens').oninput=e=>{S.sens=+e.target.value;save();$('#sensV').textContent=S.sens+' / 9'};
+$('#micTest').onclick=async()=>{if(M.test!==null){M.test=null;micStop();$('#micTest').textContent='마이크 테스트';$('#mTest').textContent='테스트를 누르고 백을 몇 번 쳐보세요.';return}if(await micStart()){M.test=0;$('#micTest').textContent='테스트 끝';$('#mTest').textContent='감지된 펀치: 0'}};
+$('#fbX').onclick=()=>{$('#fb').hidden=true};
+$('#rate').oninput=e=>{S.rate=+e.target.value;save();$('#rateV').textContent='×'+S.rate.toFixed(2)};
+$('#vol').oninput=e=>{S.vol=+e.target.value;if(master)master.gain.value=S.vol;save();$('#volV').textContent=Math.round(S.vol*100)+'%'};
+$('#vSel').onchange=e=>{S.voice=e.target.value;save();pickVoice();say('이 목소리로 갈게요. 잽 온다. 오른쪽으로 슬립.')};
+$('#pitch').oninput=e=>{S.pitch=+e.target.value;save();$('#pitchV').textContent=S.pitch<.85?'낮게':S.pitch<1.05?'보통':'높게'};
+$('#pitch').onchange=()=>say('잽 온다. 오른쪽으로 슬립. 크로스!');
+setTab(['moves','steps','log','set'].includes(S.tab)?S.tab:'moves');
+render();
+}
+</script>
+
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+</html>
