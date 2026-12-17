@@ -114,12 +114,14 @@ body[data-ph=round] .who i{background:var(--red);animation:pulse 1.4s ease-in-ou
 .lad button{display:grid;grid-template-columns:40px minmax(0,1fr);gap:0 14px;text-align:left;border:0;background:none;padding:10px 8px 10px 0;position:relative;align-items:start;border-radius:16px}
 .lad button::before{content:"";position:absolute;left:19px;top:0;bottom:0;width:2px;background:var(--line)}
 .lad button:first-child::before{top:28px}.lad button:last-child::before{bottom:calc(100% - 28px)}
+.lad .lg+button::before{top:28px}.lad button:has(+.lg)::before{bottom:calc(100% - 28px)}
 .lad .n{grid-row:span 2;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-family:var(--num);font-weight:800;font-size:19px;border:2px solid var(--line);color:var(--mute);background:var(--bg);position:relative}
 .lad .done .n{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .lad .cur .n{background:var(--red);border-color:var(--red);color:#fff;box-shadow:0 0 0 6px color-mix(in srgb,var(--red) 18%,transparent)}
 .lad .t{font-weight:700;font-size:16px;padding-top:7px}
 .lad .cur .t{color:var(--red)}
 .lad .d{color:var(--mute);font-size:14px;line-height:1.5}
+.lg{font-size:13px;font-weight:700;color:var(--mute);padding:18px 0 4px 54px}.lg:first-child{padding-top:0}
 .lad em{font-style:normal;font-size:12px;font-weight:700;background:var(--red);color:#fff;border-radius:999px;padding:2px 8px;margin-left:8px;vertical-align:2px}
 
 /* history */
@@ -296,16 +298,27 @@ const D={
  jcParry:{n:'잽, 크로스 → 패리, 슬립 → 훅, 크로스',pre:'잽, 크로스 온다. 오른손으로 쳐내고, 왼쪽 슬립.',hits:['jab','cross'],post:'레프트 훅, 크로스!',tip:'잽은 손으로 흘리고 크로스는 머리로 피한다. 왼쪽에서 끝나니 훅부터.'}
 };
 const LV=[
- {name:'잽 막기',desc:'가장 많이 오는 펀치. 슬립, 풀백, 잡기, 패리 네 가지로 받고 돌려준다.',drills:['jabSlip','pull','jabCatch','parry'],mode:'block',reps:4},
- {name:'스트레이트',desc:'잽은 바깥으로, 크로스는 왼쪽으로. 어깨로 흘리는 법과 안쪽 슬립까지.',drills:['jabSlip','crossSlip','crossRoll','jabIn'],mode:'block',reps:5},
- {name:'훅 롤링',desc:'훅은 숙여서 U자로. 빠져나온 쪽 손으로 반격.',drills:['hookR','hookL'],mode:'block',reps:5},
- {name:'훅 막기',desc:'숙일 틈이 없으면 글러브로 막고 바로 돌려준다. 바디 카운터도.',drills:['blockR','blockL','crossBody'],mode:'block',reps:5},
- {name:'막고 치기',desc:'바디는 팔꿈치로, 어퍼컷은 가드를 닫거나 뒤로.',drills:['body','bodyL','upper','upperBack'],mode:'block',reps:4},
- {name:'발 쓰기',desc:'밀리면 각도와 스텝, 빠지면 따라가고, 빈틈엔 먼저, 페인트엔 속지 않기.',drills:['press','retreat','pivot','chase','open','gap','feint'],mode:'block',reps:3},
- {name:'두 번 연속',desc:'두 펀치를 이어서 피하고 막고 반격한다.',drills:['jc','jj','jcParry','jHook','jcPull','dbl','bodyBody'],mode:'block',reps:3},
- {name:'세 번 이상',desc:'긴 콤보를 버티고 길게 돌려준다.',drills:['three','bodyHead','upperHook','four'],mode:'block',reps:3},
- {name:'섞어서',desc:'배운 동작이 섞여 나온다. 같은 동작은 두 번씩 이어서.',drills:['jabSlip','pull','jabCatch','parry','crossSlip','crossRoll','hookR','hookL','blockR','blockL','body','upper','press','retreat','chase','open','feint','jc','jj','dbl'],mode:'mix',reps:2},
- {name:'스파링',desc:'모든 동작이 무작위로. 네 번 연속 공격도 온다.',drills:Object.keys(D),mode:'random',reps:1}
+ {g:'잽',name:'잽 슬립',desc:'처음엔 하나만. 잽이 오면 오른쪽으로 슬립하고 크로스.',drills:['jabSlip'],mode:'block',reps:8},
+ {g:'잽',name:'잽 풀백',desc:'상체만 뒤로 빼고 크로스. 슬립과 번갈아.',drills:['pull','jabSlip'],mode:'block',reps:6},
+ {g:'잽',name:'잡기와 패리',desc:'손으로 받는 두 가지. 오른손으로 잡거나, 살짝 비틀어 흘린다.',drills:['jabCatch','parry'],mode:'block',reps:6},
+ {g:'잽',name:'잽 복습',desc:'잽 막는 네 가지를 돌아가며.',drills:['jabSlip','pull','jabCatch','parry'],mode:'block',reps:4},
+ {g:'스트레이트',name:'크로스 슬립',desc:'크로스는 왼쪽으로 슬립하고 레프트 훅. 잽 슬립과 번갈아.',drills:['crossSlip','jabSlip'],mode:'block',reps:6},
+ {g:'스트레이트',name:'어깨 롤과 안쪽 슬립',desc:'크로스를 어깨로 흘리고, 잽 안쪽으로 들어가기.',drills:['crossRoll','jabIn'],mode:'block',reps:6},
+ {g:'스트레이트',name:'스트레이트 복습',desc:'잽과 크로스 막기가 섞여 나온다. 같은 동작은 두 번씩.',drills:['jabSlip','pull','parry','crossSlip','crossRoll','jabIn'],mode:'mix',reps:2},
+ {g:'훅',name:'오른쪽 훅 롤',desc:'오른쪽에서 오는 훅 하나만. 숙여서 왼쪽으로, 레프트 훅.',drills:['hookR'],mode:'block',reps:8},
+ {g:'훅',name:'양쪽 훅 롤',desc:'왼쪽 훅도 추가. 빠져나온 쪽 손으로 반격.',drills:['hookL','hookR'],mode:'block',reps:6},
+ {g:'훅',name:'훅 막기',desc:'숙일 틈이 없으면 글러브로 막고 바로 돌려준다.',drills:['blockR','blockL'],mode:'block',reps:6},
+ {g:'훅',name:'훅 복습',desc:'롤과 막기가 섞여 나온다. 슬립 뒤 바디 카운터도.',drills:['hookR','hookL','blockR','blockL','crossBody'],mode:'mix',reps:2},
+ {g:'바디·어퍼',name:'바디 막기',desc:'양쪽 바디를 팔꿈치로. 글러브는 얼굴에.',drills:['body','bodyL'],mode:'block',reps:6},
+ {g:'바디·어퍼',name:'어퍼컷 막기',desc:'가드를 닫거나 뒤로 빼거나.',drills:['upper','upperBack'],mode:'block',reps:6},
+ {g:'발',name:'압박 피하기',desc:'밀고 들어오면 옆으로 사이드스텝, 또는 뒤로 두 스텝.',drills:['press','retreat'],mode:'block',reps:6},
+ {g:'발',name:'피벗과 따라가기',desc:'코너에선 피벗으로 빠지고, 상대가 빠지면 따라 들어간다.',drills:['pivot','chase'],mode:'block',reps:6},
+ {g:'발',name:'빈틈과 페인트',desc:'빈틈엔 먼저 들어가고, 페인트엔 속지 않는다.',drills:['open','gap','feint'],mode:'block',reps:5},
+ {g:'연속 공격',name:'스트레이트 두 번',desc:'잽, 크로스를 이어서 받는다. 슬립, 잡기, 패리, 풀백.',drills:['jc','jj','jcParry','jcPull'],mode:'block',reps:4},
+ {g:'연속 공격',name:'훅과 바디 두 번',desc:'잽 다음 훅, 양쪽 훅, 양쪽 바디.',drills:['jHook','dbl','bodyBody'],mode:'block',reps:4},
+ {g:'연속 공격',name:'세 번 이상',desc:'긴 콤보를 버티고 길게 돌려준다.',drills:['three','bodyHead','upperHook','four'],mode:'block',reps:3},
+ {g:'실전',name:'섞어서',desc:'배운 동작이 섞여 나온다. 같은 동작은 두 번씩 이어서.',drills:['jabSlip','pull','jabCatch','parry','crossSlip','crossRoll','hookR','hookL','blockR','blockL','body','upper','press','retreat','chase','open','feint','jc','jj','dbl'],mode:'mix',reps:2},
+ {g:'실전',name:'스파링',desc:'모든 동작이 무작위로. 네 번 연속 공격도 온다.',drills:Object.keys(D),mode:'random',reps:1}
 ];
 const TP=[{n:'느리게',r:.95,gap:4200,hit:650},{n:'보통',r:1.05,gap:2800,hit:480},{n:'빠르게',r:1.2,gap:1600,hit:360}];
 const HD={steps:1500,breath:1300,feint:900,away:1200};
@@ -335,6 +348,7 @@ const PAN={jab:.35,cross:-.35,hookR:.95,hookL:-.95,upper:0,bodyR:.6,steps:0,brea
 
 let S={mic:0,sens:5,lv:0,tp:0,easy:0,hard:0,total:0,len:180,rest:60,n:3,vol:.8,rate:1,pitch:.7,voice:'',hist:{},mode:0,cb:0};
 try{Object.assign(S,JSON.parse(localStorage.getItem('soloSpar')||'{}'))}catch(e){}
+if(!(S.lv>=0&&S.lv<LV.length))S.lv=0;
 const save=()=>{try{localStorage.setItem('soloSpar',JSON.stringify(S))}catch(e){}};
 
 /* ---------- sound ---------- */
@@ -636,8 +650,8 @@ function renderDef(){
   $('#lvTag').textContent='레벨 '+(S.lv+1)+' · '+L.name;$('#tpTag').textContent=TP[S.tp].n;
   $('#drTitle').textContent='레벨 '+(S.lv+1)+' · '+L.name;$('#drDesc').textContent=L.desc;
   const ids=L.mode==='random'?[]:L.drills;
-  $('#cards').innerHTML=ids.map((id,i)=>{const d=D[id];return`<article class="card"><div class="ch"><span class="no">${i+1}</span><h3>${d.n}</h3></div><div class="flow"><div><span class="chip op">상대</span><span>${d.pre||'말 없이, 발 구르는 소리만'}</span></div><div><span class="chip me">나</span><span>${d.post}</span></div></div><p class="tip">${d.tip}</p><button class="play" data-id="${id}">${PLAY}들어보기</button></article>`}).join('')+(L.mode==='random'?'<article class="card wide"><h3>배운 동작 전부</h3><p class="tip">레벨 1~9에서 배운 '+Object.keys(D).length+'가지 동작이 전부 무작위로 섞여 나와요. 설명은 그대로 불러줍니다. 동작을 다시 보고 싶으면 단계 탭에서 레벨을 눌러 확인하세요.</p></article>':'');
-  $('#lad').innerHTML=LV.map((l,i)=>step(i,S.lv,l.name,l.desc)).join('');
+  $('#cards').innerHTML=ids.map((id,i)=>{const d=D[id];return`<article class="card"><div class="ch"><span class="no">${i+1}</span><h3>${d.n}</h3></div><div class="flow"><div><span class="chip op">상대</span><span>${d.pre||'말 없이, 발 구르는 소리만'}</span></div><div><span class="chip me">나</span><span>${d.post}</span></div></div><p class="tip">${d.tip}</p><button class="play" data-id="${id}">${PLAY}들어보기</button></article>`}).join('')+(L.mode==='random'?'<article class="card wide"><h3>배운 동작 전부</h3><p class="tip">레벨 1~'+(LV.length-1)+'에서 배운 '+Object.keys(D).length+'가지 동작이 전부 무작위로 섞여 나와요. 설명은 그대로 불러줍니다. 동작을 다시 보고 싶으면 단계 탭에서 레벨을 눌러 확인하세요.</p></article>':'');
+  $('#lad').innerHTML=LV.map((l,i)=>(i===0||LV[i-1].g!==l.g?`<div class="lg">${l.g}</div>`:'')+step(i,S.lv,l.name,l.desc)).join('');
 }
 function setTab(t){S.tab=t;save();document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!=='p-'+t)}
 function render(){

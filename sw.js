@@ -1,5 +1,5 @@
 // 오프라인용: 한 번 열면 인터넷 없이도 열리게 저장해 둡니다.
-const CACHE = 'boxing-coach-v1';
+const CACHE = 'boxing-coach-v2';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)));
