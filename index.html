@@ -120,6 +120,7 @@ main{max-width:720px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 1
 .lad em{font-style:normal;font-size:11px;font-weight:700;background:var(--red);color:#fff;border-radius:999px;padding:2px 8px;margin-left:8px;vertical-align:2px}
 
 /* lift list */
+.wkr{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;padding:9px 0;border-top:1px solid var(--line)}.wkr b{display:flex;align-items:center;gap:8px}.wkr b i{width:8px;height:8px;border-radius:50%;background:var(--red)}.wkr span{color:var(--mute);white-space:nowrap}
 .exl{display:grid;background:var(--sf);border:1px solid var(--line);border-radius:22px;overflow:hidden}
 .ex{border-top:1px solid var(--line)}.ex:first-child{border-top:0}
 .exh{width:100%;display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:4px 12px;align-items:center;text-align:left;border:0;background:none;padding:14px 16px;min-height:64px}
@@ -252,6 +253,7 @@ body[data-ph=round] .who i{background:var(--red);animation:pulse 1.4s ease-in-ou
   <div class="ptop"><div><h1>훈련</h1><p class="sub">원하는 모드를 골라 바로 시작</p></div></div>
   <div class="seg" id="trSeg"></div>
   <div class="card lvc" id="trCard"></div>
+  <div class="card lvc" id="wkCard"></div>
   <div class="sec"><h2 id="drTitle">동작</h2><span id="drDesc"></span></div>
   <div class="cards" id="cards"></div>
   <div class="sec"><h2 id="ladT">단계</h2><span id="ladL"></span></div>
@@ -300,10 +302,16 @@ body[data-ph=round] .who i{background:var(--red);animation:pulse 1.4s ease-in-ou
     <div class="row col"><label for="vol">펀치 소리 크기<em id="volV"></em></label><input type="range" id="vol" min="0.2" max="1" step="0.05"></div>
     <div class="row"><span>이어폰 확인</span><button class="play" id="test2">왼쪽, 오른쪽 들어보기</button></div>
   </div>
+  <div class="list">
+    <div class="row col"><span>기록 백업</span><p class="small">진도, 무게, 기록, 설정을 파일 하나로 저장해요. 폰을 바꾸거나 크롬 데이터를 지웠을 때 이 파일로 되살릴 수 있어요. Claude 안에서 열었을 땐 저장이 막혀 있으니 홈 화면 앱에서 해주세요.</p>
+      <div class="mt"><button class="play" id="bkSave">파일로 저장</button><button class="play" id="bkShare" hidden>드라이브 등에 보내기</button><button class="play" id="bkLoad">파일에서 불러오기</button><input type="file" id="bkFile" accept=".json,application/json" hidden></div>
+      <div class="mt" id="bkAsk" hidden><button class="btn red" id="bkYes">이 파일로 바꾸기</button><button class="btn ghost" id="bkNo">취소</button></div>
+      <p class="small" id="bkMsg"></p></div>
+  </div>
   <div class="help small" style="display:grid;gap:6px">
     <p>오소독스(왼발 앞) 기준이에요.</p>
     <p>코치 목소리가 안 나오면 폰 설정 → 텍스트 음성 변환에서 Google 한국어 음성을 설치해 주세요.</p>
-    <p>앱 버전 2.0 · 새 화면, 연타 데이와 러닝 데이 분리, 자동 난이도, 근력 편집, 그래프</p>
+    <p>앱 버전 2.1 · 숨소리 거르기, 기록 백업, 약점 반복</p>
   </div>
 </section>
 </main>
@@ -397,6 +405,7 @@ const D={
  parry:{n:'잽 → 오른손 패리 → 잽, 크로스',pre:'잽 온다. 오른손으로 쳐내.',hits:['jab'],post:'잽, 크로스!',tip:'오른 글러브를 손목만 살짝 안쪽으로 비틀어 잽을 옆으로 흘린다. 손이 얼굴에서 한 뼘 이상 나가면 안 된다. 흘리자마자 잽.'},
  jcParry:{n:'잽, 크로스 → 패리, 슬립 → 훅, 크로스',pre:'잽, 크로스 온다. 오른손으로 쳐내고, 왼쪽 슬립.',hits:['jab','cross'],post:'레프트 훅, 크로스!',tip:'잽은 손으로 흘리고 크로스는 머리로 피한다. 왼쪽에서 끝나니 훅부터.'}
 };
+for(const k in D)D[k].id=k;
 const LV=[
  {g:'잽',name:'잽 슬립',desc:'처음엔 하나만. 잽이 오면 오른쪽으로 슬립하고 크로스.',drills:['jabSlip'],mode:'block',reps:8},
  {g:'잽',name:'잽 풀백',desc:'상체만 뒤로 빼고 크로스. 슬립과 번갈아.',drills:['pull','jabSlip'],mode:'block',reps:6},
@@ -573,22 +582,33 @@ async function micStart(){
   try{
     audio();
     M.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:false,autoGainControl:false}});
-    const src=ac.createMediaStreamSource(M.stream),hp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=50;
-    M.an=ac.createAnalyser();M.an.fftSize=1024;M.buf=new Float32Array(M.an.fftSize);
-    src.connect(hp).connect(M.an);M.on=true;M.floor=.01;M.armed=true;M.timer=setInterval(micTick,16);
+    const src=ac.createMediaStreamSource(M.stream),f=(type,fr)=>{const x=ac.createBiquadFilter();x.type=type;x.frequency.value=fr;x.Q.value=.7;return x};
+    // bag hits are a low thud; a sharp "tss" breath is almost all high hiss
+    M.an=ac.createAnalyser();M.an.fftSize=1024;M.ah=ac.createAnalyser();M.ah.fftSize=1024;
+    src.connect(f('highpass',40)).connect(f('lowpass',260)).connect(f('lowpass',260)).connect(M.an);
+    src.connect(f('highpass',1800)).connect(M.ah);
+    M.buf=new Float32Array(1024);M.bufH=new Float32Array(1024);M.lh=[];M.floor=.004;M.armed=true;M.ign=0;M.lastIgn=0;M.on=true;M.timer=setInterval(micTick,16);
     micMsg('마이크 켜짐. 백 치는 소리를 듣고 있어요.');ui();return true;
   }catch(e){micMsg('마이크를 켤 수 없어요. Claude 안에서 열었거나 마이크 권한이 꺼져 있어요.');return false}
 }
 function micStop(){clearInterval(M.timer);if(M.test!==null){M.test=null;$('#micTest').textContent='마이크 테스트'}if(M.stream)M.stream.getTracks().forEach(t=>t.stop());M.on=false;M.stream=null;$('#mLv').style.width='0';ui()}
+const rmsOf=(an,b)=>{an.getFloatTimeDomainData(b);let s=0;for(let i=0;i<b.length;i++)s+=b[i]*b[i];return Math.sqrt(s/b.length)};
 function micTick(){
-  M.an.getFloatTimeDomainData(M.buf);let s=0;for(let i=0;i<M.buf.length;i++)s+=M.buf[i]*M.buf[i];
-  const rms=Math.sqrt(s/M.buf.length),k=10-S.sens,thr=Math.max(M.floor*(4+k*.9),.012+k*.011),now=performance.now();
-  $('#mLv').style.width=Math.min(100,rms/thr*60)+'%';
-  if(rms>thr&&M.armed&&now-M.last>120){M.armed=false;M.last=now;M.hits.push(now);if(M.hits.length>300)M.hits.shift();RS.p++;
+  const lo=rmsOf(M.an,M.buf),hi=rmsOf(M.ah,M.bufH),k=10-S.sens,thr=Math.max(M.floor*(4+k*.8),.006+k*.007),now=performance.now();
+  const base=M.lh.length?Math.min(...M.lh):lo;M.lh.push(lo);if(M.lh.length>4)M.lh.shift();
+  $('#mLv').style.width=Math.min(100,lo/thr*60)+'%';
+  const sharp=lo>base*1.8||lo>thr*2.5,lowish=lo>hi*.3;
+  if(!M.armed){M.pk=Math.max(M.pk||0,lo);if(lo<M.pk*.3&&now-M.last>150)M.armed=true}
+  if(lo>thr&&M.armed&&sharp&&lowish&&now-M.last>160){M.armed=false;M.pk=lo;M.last=now;M.hits.push(now);if(M.hits.length>300)M.hits.shift();RS.p++;
     $('#pc').textContent=RS.p;const x=$('#micTag');x.classList.add('hit');setTimeout(()=>x.classList.remove('hit'),120);
-    if(M.test!==null){M.test++;$('#mTest').textContent='감지된 펀치: '+M.test}}
-  else if(rms<thr*.5){M.armed=true;M.floor=M.floor*.99+Math.max(rms,.002)*.01}
+    if(M.test!==null){M.test++;micTestMsg()}}
+  else{
+    if(lo<thr*.55)M.armed=true;
+    if(lo<thr*.55)M.floor=M.floor*.99+Math.max(lo,.001)*.01;
+    if(hi>thr*1.2&&hi>lo*3&&now-M.lastIgn>250){M.lastIgn=now;M.ign++;if(M.test!==null)micTestMsg()}
+  }
 }
+function micTestMsg(){$('#mTest').textContent='감지된 펀치: '+M.test+' · 무시한 숨소리: '+M.ign}
 const hitsSince=t=>M.hits.filter(h=>h>=t);
 async function drill(d,T,ok){
   $('#call').textContent=d.pre||'…';$('#post').textContent='';
@@ -600,8 +620,8 @@ async function drill(d,T,ok){
   await say(d.post,T.r+.1);if(!ok())throw 0;
   if(M.on&&run&&run.phase==='round'){
     await wait(450+np*220,ok);const hs=hitsSince(t0);
-    if(!hs.length){RS.miss++;const c=pick(['늦었어. 다시!','손 나가야지. 다시!','반격 없었어. 한 번 더!']);$('#call').textContent=c;await say(c,T.r+.1);if(!ok())throw 0;return 'again'}
-    RS.rt.push(hs[0]-t0);
+    if(!hs.length){RS.miss++;wkAdd(d.id,0);const c=pick(['늦었어. 다시!','손 나가야지. 다시!','반격 없었어. 한 번 더!']);$('#call').textContent=c;await say(c,T.r+.1);if(!ok())throw 0;return 'again'}
+    RS.rt.push(hs[0]-t0);wkAdd(d.id,hs[0]-t0);
     if(np>1&&hs.length<np&&Math.random()<.5){$('#call').textContent='끝까지 다 쳐.';await say('끝까지 다 쳐.',T.r+.1);if(!ok())throw 0}
     else if(hs[0]-t0<900&&Math.random()<.35){const c=pick(['좋아!','빠르다!','그렇지!','좋아, 그거야!']);$('#call').textContent=c;await say(c,T.r+.1);if(!ok())throw 0}
   }
@@ -614,7 +634,7 @@ async function finisher(ok){
 }
 async function drillLoop(tk,ep,round){
   const ok=()=>alive(tk)&&run.ep===ep;
-  const L=LV[X.lv],T=TP[X.tp],next=queue(L,round);
+  const L=X.weak?{drills:X.ids,mode:'block',reps:3}:LV[X.lv],T=TP[X.tp],next=queue(L,round);
   try{await wait(1200,ok);while(true){
     if(run.left<=20&&S.len>40){await finisher(ok);break}
     const d=next();if(await drill(d,T,ok)==='again'){await wait(900,ok);await drill(d,T,ok)}
@@ -674,16 +694,16 @@ async function reactLoop(tk,ep){
       $('#call').textContent='움직여. 언제 올지 몰라.';
       if(n>0&&n%4===0&&Math.random()<.6){const c=pick(['발 움직여.','잽 던져.','가드 올려.','턱 당겨.','리듬 타.']);$('#post').textContent=c;await sp(c,T.r)}
       const [a,b]=fast?[700,2200]:[lo,hi];await wait(a+Math.random()*(b-a),ok);
-      const id=pick(R.ids),d=D[id];audio();const t=ac.currentTime+.02,t0=performance.now()+20;let ms=0;
+      const id=wpick(R.ids),d=D[id];audio();const t=ac.currentTime+.02,t0=performance.now()+20;let ms=0;
       d.hits.forEach(h=>{SND[h](t+ms/1000);setTimeout(()=>lit(h),ms+20);ms+=HD[h]||T.hit});
       $('#post').textContent='';
       await wait(Math.max(150,ms-300),ok);
       $('#call').textContent=RXA[id];await sp(RXA[id],T.r+.25);
       n++;
       if(M.on){await wait(400,ok);const hs=hitsSince(t0+80);
-        if(id==='feint'){if(hs.length){RS.fool++;$('#post').textContent='속았어!';await sp('속았어. 가드 그대로.',T.r+.1)}}
-        else if(!hs.length){RS.miss++;$('#post').textContent='늦었어!';await sp('늦었어!',T.r+.1)}
-        else{const rt=hs[0]-t0,s=(rt/1000).toFixed(2)+'초';RS.rt.push(rt);$('#post').textContent=s;
+        if(id==='feint'){wkAdd(id,hs.length?0:500);if(hs.length){RS.fool++;$('#post').textContent='속았어!';await sp('속았어. 가드 그대로.',T.r+.1)}}
+        else if(!hs.length){RS.miss++;wkAdd(id,0);$('#post').textContent='늦었어!';await sp('늦었어!',T.r+.1)}
+        else{const rt=hs[0]-t0,s=(rt/1000).toFixed(2)+'초';RS.rt.push(rt);wkAdd(id,rt);$('#post').textContent=s;
           if(rt<best&&RS.rt.length>2){best=rt;await sp(s+'. 최고 기록!',T.r+.1)}else{best=Math.min(best,rt);if(n%3===0)await sp(s,T.r+.1)}}}
       else await wait(300,ok);
     }
@@ -730,10 +750,16 @@ let X=null,SPEC=null,SK=null;
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const today=()=>ymd(new Date());
 const ctxFor=t=>({t,lv:S.lv,cb:S.cb,rx:S.rx,tp:S.tps[t]});
-const resolve=p=>p.review?{...p}:ctxFor(p.t);
+S.wk=S.wk||{};
+function wkAdd(id,rt){if(!id)return;const w=S.wk[id]||(S.wk[id]={n:0,m:0,s:0,c:0});for(const k of ['n','m','s','c'])w[k]*=.97;w.n++;if(rt>0){w.s+=rt;w.c++}else w.m++}
+function weakList(){return Object.keys(S.wk).filter(id=>D[id]&&S.wk[id].n>=4).map(id=>{const w=S.wk[id],mr=w.m/w.n,a=w.c?w.s/w.c:2000;return{id,mr,a,sc:mr+a/4000}}).sort((x,y)=>y.sc-x.sc)}
+function weakIds(){return weakList().filter(x=>x.mr>=.1||x.a>900).slice(0,3).map(x=>x.id)}
+function wpick(ids){const w=ids.map(id=>{const x=S.wk[id];return 1+(x&&x.n>=3?2*x.m/x.n:0)}),t=w.reduce((a,b)=>a+b,0);let r=Math.random()*t;for(let i=0;i<ids.length;i++){r-=w[i];if(r<=0)return ids[i]}return ids[ids.length-1]}
+const mvName=id=>D[id].n.split(' →')[0];
+const resolve=p=>p.weak?{t:0,weak:1,review:1,ids:p.ids||weakIds(),lv:S.lv,tp:S.tps[0]}:p.review?{...p}:ctxFor(p.t);
 const runMin=()=>SPEC&&SPEC.runMin||S.runMin;
-function labelOf(c){return c.t===3?'연타, '+TP[c.tp].n:c.t===4?'러닝 '+runMin()+'분':c.t===1?'콤보 '+(c.cb+1)+' '+CB[c.cb].name+', '+TP[c.tp].n:c.t===2?'리액션 '+(c.rx+1)+' '+RX[c.rx].name+', '+TP[c.tp].n:(c.review?'복습, ':'')+'레벨 '+(c.lv+1)+' '+LV[c.lv].name+', '+TP[c.tp].n}
-function shortLabel(c){return c.t===3?'연타':c.t===4?'러닝':c.t===1?'콤보 '+(c.cb+1)+' · '+CB[c.cb].name:c.t===2?'리액션 '+(c.rx+1)+' · '+RX[c.rx].name:(c.review?'복습 · ':'')+'레벨 '+(c.lv+1)+' · '+LV[c.lv].name}
+function labelOf(c){return c.weak?'약점 반복: '+c.ids.map(mvName).join(', ')+', '+TP[c.tp].n:c.t===3?'연타, '+TP[c.tp].n:c.t===4?'러닝 '+runMin()+'분':c.t===1?'콤보 '+(c.cb+1)+' '+CB[c.cb].name+', '+TP[c.tp].n:c.t===2?'리액션 '+(c.rx+1)+' '+RX[c.rx].name+', '+TP[c.tp].n:(c.review?'복습, ':'')+'레벨 '+(c.lv+1)+' '+LV[c.lv].name+', '+TP[c.tp].n}
+function shortLabel(c){return c.weak?'약점 반복':c.t===3?'연타':c.t===4?'러닝':c.t===1?'콤보 '+(c.cb+1)+' · '+CB[c.cb].name:c.t===2?'리액션 '+(c.rx+1)+' · '+RX[c.rx].name:(c.review?'복습 · ':'')+'레벨 '+(c.lv+1)+' · '+LV[c.lv].name}
 function rng(a){return()=>{a=(a*1103515245+12345)%2147483648;return a/2147483648}}
 function menuPlan(){
   const day=today()+'#'+(S.salt||0);let a=7;for(const ch of day)a=(a*31+ch.charCodeAt(0))%2147483647;const rnd=rng(a);
@@ -741,7 +767,7 @@ function menuPlan(){
   const rev=()=>S.lv>0?{t:0,review:1,lv:Math.floor(rnd()*S.lv),tp:1}:{t:0};
   const crev=()=>S.cb>0?{t:1,review:1,cb:Math.floor(rnd()*S.cb),tp:1}:{t:1};
   if(n<=2)return [{t:0},rnd()<.5?{t:1}:{t:2}];
-  const pool=[{t:1},rev(),{t:1},crev(),{t:0}].slice(0,n-2);
+  const wk=weakIds().length>=2,pool=[{t:1},wk?{t:0,weak:1}:rev(),{t:1},crev(),wk?rev():{t:0}].slice(0,n-2);
   for(let i=pool.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
   return [{t:0},...pool,{t:2}];
 }
@@ -826,6 +852,7 @@ function rate(k,auto){
   if(!run||run.rated)return;run.rated=true;let m;logDay(h=>h[{easy:'e',ok:'o',hard:'h'}[k]]++);
   const t=X?X.t:0;
   if(X&&X.t===4)m='러닝 기록했어요.';
+  else if(X&&X.weak)m='약점 라운드라 단계는 그대로예요.';
   else if(X&&X.review)m='복습 라운드라 단계는 그대로예요.';
   else if(k==='easy'){S.ez[t]++;S.hd[t]=0;if(S.ez[t]>=2){S.ez[t]=0;up(t);m='좋아요. 다음 단계로 올라갑니다. '+labelOf(ctxFor(t))+'.'}else m='좋아요. 한 번 더 쉬우면 다음 단계로 올라갑니다.'}
   else if(k==='ok'){S.hd[t]=0;m='좋아요. 이 단계 그대로 갑니다.'}
@@ -993,7 +1020,7 @@ function renderToday(){
   const wkN=Array.from({length:7},(_,i)=>{const d=new Date(mon);d.setDate(mon.getDate()+i);return S.done[ymd(d)]?1:0}).reduce((a,b)=>a+b,0);
   const rts=Object.keys(S.hist).sort().slice(-7).map(k=>S.hist[k]).filter(h=>h.rtN);const rtA=rts.length?(rts.reduce((a,h)=>a+h.rtS,0)/rts.reduce((a,h)=>a+h.rtN,0)/1000).toFixed(2):'–';
   let menuCard='';
-  if(t==='box'){const p=daySpec('box').plan;menuCard=`<div class="sec"><h2>오늘 메뉴</h2><span>무엇이 나올지는 시작하면 알려줘요</span></div><div class="card" style="display:grid;gap:12px"><div class="chips"><button class="chip" id="peek">${S.peek?'메뉴 숨기기':'미리 보기'}</button><button class="chip" id="reroll">다시 짜기</button></div>${S.peek?`<div style="display:grid;gap:8px">${p.map((x,i)=>{const c=resolve(x);return`<div class="ch"><span class="no">${i+1}</span><div><b>${TN[c.t]}${c.review?' 복습':''}</b><p class="small">${labelOf(c)}</p></div></div>`}).join('')}</div>`:''}</div>`}
+  if(t==='box'){const p=daySpec('box').plan;menuCard=`<div class="sec"><h2>오늘 메뉴</h2><span>무엇이 나올지는 시작하면 알려줘요</span></div><div class="card" style="display:grid;gap:12px"><div class="chips"><button class="chip" id="peek">${S.peek?'메뉴 숨기기':'미리 보기'}</button><button class="chip" id="reroll">다시 짜기</button></div>${S.peek?`<div style="display:grid;gap:8px">${p.map((x,i)=>{const c=resolve(x);return`<div class="ch"><span class="no">${i+1}</span><div><b>${c.weak?'약점 반복':TN[c.t]+(c.review?' 복습':'')}</b><p class="small">${labelOf(c)}</p></div></div>`}).join('')}</div>`:''}</div>`}
   $('#pg-today').innerHTML=`
   <div class="ptop"><div><p class="sub">${dstr}</p><h1>오늘</h1></div></div>
   <div class="hero t-${t}">
@@ -1021,6 +1048,8 @@ function renderTrain(){
    <div class="seg" id="tpSeg">${TP.map((t,i)=>`<button data-v="${i}" class="${S.tps[m]===i?'on':''}">${t.n}</button>`).join('')}</div>
    <p class="small">쉬웠다 ${S.ez[m]}/2 · 두 번 쌓이면 다음 단계</p>
    <button class="btn red" id="trGo">${PLAY}이걸로 시작</button>`;
+  const wl=weakList().slice(0,4),wi=weakIds();
+  $('#wkCard').innerHTML=`<p class="small">마이크 기록으로 찾은 약점</p><h3>약점 반복</h3>`+(wl.length?`<div>${wl.map(x=>`<div class="wkr"><b>${wi.includes(x.id)?'<i></i>':''}${D[x.id].n}</b><span>놓침 ${Math.round(x.mr*100)}% · ${x.a<2000?(x.a/1000).toFixed(2)+'초':'–'}</span></div>`).join('')}</div><p class="tip">${wi.length>=2?'빨간 점이 약점이에요. 복싱 데이 메뉴에 약점 라운드가 들어가요.':wi.length?'약점이 하나 보여요. 두 개 이상이면 복싱 데이 메뉴에도 들어가요.':'아직 뚜렷한 약점이 없어요. 계속 기록할게요.'}</p>${wi.length?`<button class="btn" id="wkGo">${PLAY}약점만 반복하기</button>`:''}`:'<p class="tip">마이크를 켜고 디펜스나 리액션을 하면, 반격을 자주 놓치거나 느린 동작을 찾아줘요. 찾으면 그 동작이 오늘 메뉴와 리액션에 더 자주 나와요.</p>');
   [renderDef,renderCombo,renderReact][m]();
 }
 function renderCombo(){
@@ -1068,6 +1097,8 @@ function renderSet(){
   $('#rate').value=S.rate;$('#rateV').textContent='×'+(+S.rate).toFixed(2);
   $('#pitch').value=S.pitch;$('#pitchV').textContent=S.pitch<.85?'낮게':S.pitch<1.05?'보통':'높게';
   $('#vol').value=S.vol;$('#volV').textContent=Math.round(S.vol*100)+'%';
+  if(!$('#bkMsg').dataset.busy)$('#bkMsg').textContent=S.bkAt?'마지막 백업: '+S.bkAt:'아직 백업한 적이 없어요.';
+  try{$('#bkShare').hidden=!(navigator.canShare&&navigator.canShare({files:[new File(['{}'],'a.json',{type:'application/json'})]}))}catch(e){$('#bkShare').hidden=true}
 }
 /* ---------- charts ---------- */
 const CH={};
@@ -1139,6 +1170,7 @@ document.addEventListener('click',e=>{
   if(b.dataset.today){S.plan[today()]=b.dataset.today;save();return render()}
   if(b.dataset.run){S.runMin=+b.dataset.run;save();return render()}
   if(b.id==='trGo')return startTrain();
+  if(b.id==='wkGo'){if(sessionActive())return showPlayer(true);const ids=weakIds();return start({plan:Array.from({length:S.n},()=>({t:0,weak:1,ids})),title:'약점 반복',intro:'약점 반복. '+ids.map(mvName).join(', ')+'. 준비.'})}
   if(b.closest('#trSeg')){S.trm=+b.dataset.v;save();return render()}
   if(b.closest('#tpSeg')){const m=S.trm;S.tps[m]=+b.dataset.v;S.ez[m]=0;S.hd[m]=0;save();return render()}
   if(b.closest('#lad')&&b.dataset.i!=null){const i=+b.dataset.i,m=S.trm;if(m===0)S.lv=i;else if(m===1)S.cb=i;else S.rx=i;S.tps[m]=0;S.ez[m]=0;S.hd[m]=0;save();render();return window.scrollTo({top:0,behavior:'smooth'})}
@@ -1156,10 +1188,22 @@ document.addEventListener('click',e=>{
   if(b.dataset.key){const k=b.dataset.key;S[k]=+b.dataset.v;save();return render()}
   if(b.id==='micTest')return;
 });
+function bkBlob(){S.bkAt=today();save();return new Blob([JSON.stringify({app:'solo-sparring',v:2,day:today(),at:new Date().toISOString(),data:S})],{type:'application/json'})}
+const bkName=()=>'boxing-coach-backup-'+today()+'.json';
+$('#bkSave').onclick=()=>{const u=URL.createObjectURL(bkBlob()),a=document.createElement('a');a.href=u;a.download=bkName();document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);$('#bkMsg').textContent='다운로드 폴더에 '+bkName()+' 로 저장했어요.';$('#bkMsg').dataset.busy=1};
+$('#bkShare').onclick=async()=>{try{await navigator.share({files:[new File([bkBlob()],bkName(),{type:'application/json'})],title:'솔로 스파링 코치 백업'});$('#bkMsg').textContent='보냈어요.'}catch(e){$('#bkMsg').textContent='보내기를 취소했어요.'}$('#bkMsg').dataset.busy=1};
+let BK=null;
+$('#bkLoad').onclick=()=>$('#bkFile').click();
+$('#bkFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('#bkMsg').dataset.busy=1;
+  try{const j=JSON.parse(await f.text()),d=j&&j.data&&typeof j.data==='object'?j.data:j;if(!d||typeof d!=='object'||!('hist' in d||'lv' in d||'lift' in d))throw 0;
+    BK=d;const days=Object.keys(d.hist||{}).length;$('#bkMsg').textContent=(j.day||j.at?(j.day||j.at.slice(0,10))+'에 만든 ':'')+'백업이에요. 기록 '+days+'일치, 총 '+(d.total||0)+'라운드. 바꾸면 지금 기록은 이 파일 내용으로 덮어써져요.';$('#bkAsk').hidden=false}
+  catch(err){BK=null;$('#bkMsg').textContent='이 파일은 백업 파일이 아니에요.';$('#bkAsk').hidden=true}};
+$('#bkNo').onclick=()=>{BK=null;$('#bkAsk').hidden=true;$('#bkMsg').textContent='취소했어요.'};
+$('#bkYes').onclick=()=>{if(!BK)return;try{localStorage.setItem('soloSpar',JSON.stringify(BK));location.reload()}catch(e){$('#bkMsg').textContent='저장할 수 없었어요. 이 브라우저는 저장이 막혀 있어요.'}};
 $('#addSel').onchange=e=>{$('#addName').hidden=e.target.value!=='__new'};
 $('#chWSel').onchange=()=>renderLog();
 $('#sens').oninput=e=>{S.sens=+e.target.value;save();$('#sensV').textContent=S.sens+' / 9'};
-$('#micTest').onclick=async()=>{if(M.test!==null){M.test=null;micStop();$('#micTest').textContent='마이크 테스트';$('#mTest').textContent='테스트를 누르고 백을 몇 번 쳐보세요.';return}if(await micStart()){M.test=0;$('#micTest').textContent='테스트 끝';$('#mTest').textContent='감지된 펀치: 0'}};
+$('#micTest').onclick=async()=>{if(M.test!==null){M.test=null;micStop();$('#micTest').textContent='마이크 테스트';$('#mTest').textContent='테스트를 누르고 백을 몇 번 쳐보세요.';return}if(await micStart()){M.test=0;M.ign=0;$('#micTest').textContent='테스트 끝';micTestMsg()}};
 $('#rate').oninput=e=>{S.rate=+e.target.value;save();$('#rateV').textContent='×'+S.rate.toFixed(2)};
 $('#vol').oninput=e=>{S.vol=+e.target.value;if(master)master.gain.value=S.vol;save();$('#volV').textContent=Math.round(S.vol*100)+'%'};
 $('#vSel').onchange=e=>{S.voice=e.target.value;save();pickVoice();say('이 목소리로 갈게요. 잽 온다. 오른쪽으로 슬립.')};
