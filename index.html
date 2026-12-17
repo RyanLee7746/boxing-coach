@@ -243,6 +243,7 @@ select{font:inherit;font-size:16px;min-height:48px;width:100%;border-radius:14px
     <p>안드로이드 크롬 메뉴에서 홈 화면에 추가하면 앱처럼 열 수 있어요.</p>
     <p>코치 목소리가 안 나오면 폰 설정 → 텍스트 음성 변환에서 Google 한국어 음성을 설치해 주세요.</p>
     <p>화면 꺼짐 방지가 막혀 있으면 폰 화면 자동 꺼짐을 10분으로 늘려 두세요.</p>
+    <p class="small">앱 버전 1.2 · 레벨 21개</p>
   </div>
 </div></section>
 
@@ -689,5 +690,11 @@ render();
 }
 </script>
 
-<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+<script>
+if('serviceWorker' in navigator){
+  const had=!!navigator.serviceWorker.controller;let done=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!done){done=true;location.reload()}});
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(g=>g.update()).catch(()=>{});
+}
+</script>
 </html>
