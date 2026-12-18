@@ -349,6 +349,7 @@ body.isfin .player .clock,body.isfin .player .meta,body.isfin .player .coach,bod
     <div class="row col"><label for="vol">펀치 소리 크기<em id="volV"></em></label><input type="range" id="vol" min="0.2" max="2.5" step="0.05"></div>
     <div class="row col"><label for="vvol">코치 목소리 크기<em id="vvolV"></em></label><input type="range" id="vvol" min="0.3" max="1" step="0.05"></div>
     <div class="row"><span>콜 전에 알림음</span><div class="seg" id="sChime"></div></div>
+    <div class="row"><span>리액션 힌트</span><div class="seg" id="sHint"></div></div>
     <div class="row"><span>이어폰 확인</span><button class="play" id="test2">왼쪽, 오른쪽 들어보기</button></div>
   </div>
   <div class="list">
@@ -360,7 +361,7 @@ body.isfin .player .clock,body.isfin .player .meta,body.isfin .player .coach,bod
   <div class="help small" style="display:grid;gap:6px">
     <p>오소독스(왼발 앞) 기준이에요.</p>
     <p>코치 목소리가 안 나오면 폰 설정 → 텍스트 음성 변환에서 Google 한국어 음성을 설치해 주세요.</p>
-    <p>앱 버전 2.5 · 볼륨 조절, 콜 알림음</p>
+    <p>앱 버전 2.6 · 펀치 소리 구분, 리액션 힌트</p>
   </div>
 </section>
 </main>
@@ -528,7 +529,9 @@ const RX=[
  {name:'전부',ids:['jabSlip','crossSlip','hookR','hookL','body','bodyL','upper','feint']}
 ];
 const RXA={jabSlip:'잽! 슬립, 크로스.',crossSlip:'크로스! 슬립, 훅.',hookR:'훅! 롤, 레프트 훅.',hookL:'훅! 롤, 크로스.',body:'바디! 막고, 원투.',bodyL:'바디! 막고, 훅.',upper:'어퍼! 가드, 훅.',feint:'페인트. 가드 그대로.'};
-const SDESC={jab:'오른쪽 가까이서 짧게 휙',cross:'왼쪽 가까이서 휙',hookR:'오른쪽 멀리서 크게 휙',hookL:'왼쪽 멀리서 크게 휙',bodyR:'오른쪽 아래 묵직하게',bodyL:'왼쪽 아래 묵직하게',upper:'정면 아래서 위로',feint:'쿵 발소리만, 휙 소리 없음'};
+const SDESC={jab:'오른쪽 귀에서 짧고 높은 "칙"',cross:'왼쪽 귀에서 낮고 묵직한 "후웅"',hookR:'오른쪽에서 가운데로 길게 휘는 "휘이익"',hookL:'왼쪽에서 가운데로 길게 휘는 "휘이익"',bodyR:'오른쪽 귀에 둔한 "둥"',bodyL:'왼쪽 귀에 둔한 "둥"',upper:'가운데서 위로 올라가는 "휘웅"',feint:'쿵 발소리만, 휙 소리 없음'};
+const HINT={jabSlip:'잽!',crossSlip:'크로스!',hookR:'훅!',hookL:'훅!',body:'바디!',bodyL:'바디!',upper:'어퍼!',feint:''};
+const RXB={jabSlip:'오른쪽 슬립, 크로스.',crossSlip:'왼쪽 슬립, 훅.',hookR:'왼쪽으로 롤, 레프트 훅.',hookL:'오른쪽으로 롤, 크로스.',body:'막고, 원투.',bodyL:'막고, 훅.',upper:'가드, 훅.',feint:'페인트. 가드 그대로.'};
 const WIN=[[3000,7000],[2000,5500],[1200,4000]];
 const TN=['디펜스','콤보 반복','리액션','연타','러닝'];
 const PW=['파워 잽!','파워 크로스!','원투, 파워!','파워 훅!','파워 바디!','바디, 바디!','훅, 크로스, 파워!','파워 어퍼!','더블 훅!','바디 훅, 헤드 훅!','원투, 원투!','크로스, 훅, 파워!'];
@@ -556,11 +559,11 @@ function audio(){
   if(ac.state==='suspended')ac.resume();
 }
 function nz(t,dur,o={}){
-  const {type='bandpass',f0=800,f1=f0,q=1,pan=0,pk=.6,att=.02}=o;
+  const {type='bandpass',f0=800,f1=f0,q=1,pan=0,pk=.6,att=.02,pan1=null}=o;
   const s=ac.createBufferSource();s.buffer=nb;
   const f=ac.createBiquadFilter();f.type=type;f.Q.value=q;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+dur);
   const g=ac.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(pk,t+att);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
-  const p=ac.createStereoPanner();p.pan.value=pan;
+  const p=ac.createStereoPanner();p.pan.setValueAtTime(pan,t);if(pan1!=null)p.pan.linearRampToValueAtTime(pan1,t+dur);
   s.connect(f).connect(g).connect(p).connect(master);s.start(t,Math.random());s.stop(t+dur+.05);
 }
 function tn(t,f,dur,pk=.3,pan=0,f1=f){
@@ -572,13 +575,13 @@ const exhale=(t,pan)=>nz(t,.09,{type:'highpass',f0:3000,pk:.18,pan});
 const swish=(t,pan,dur,a,b,pk=.75)=>nz(t,dur,{f0:a,f1:b,q:1.6,pan,pk,att:dur*.55});
 const thud=(t,pk,pan)=>{tn(t,110,.16,pk,pan,45);nz(t,.1,{type:'lowpass',f0:500,pk:pk*.5,pan})};
 const SND={
-  jab:t=>{exhale(t,.35);swish(t+.03,.35,.2,600,2400)},
-  cross:t=>{exhale(t,-.35);swish(t+.03,-.35,.26,450,2000,.85)},
-  hookR:t=>{exhale(t,.9);swish(t+.03,.95,.38,300,1700,.85)},
-  hookL:t=>{exhale(t,-.9);swish(t+.03,-.95,.38,300,1700,.85)},
-  upper:t=>{exhale(t,0);swish(t+.03,0,.32,200,1500,.8)},
-  bodyR:t=>{exhale(t,.6);nz(t+.03,.3,{type:'lowpass',f0:1400,f1:250,pan:.6,pk:.9,att:.18})},
-  bodyL:t=>{exhale(t,-.6);nz(t+.03,.3,{type:'lowpass',f0:1400,f1:250,pan:-.6,pk:.9,att:.18})},
+  jab:t=>{tn(t,2600,.06,.45,1);tn(t+.07,2600,.05,.35,1);nz(t,.1,{type:'highpass',f0:3000,pk:.7,pan:1,att:.004})},
+  cross:t=>{nz(t,.24,{f0:240,f1:850,q:1.2,pan:-1,pk:1,att:.1});tn(t+.04,150,.2,.45,-1,85)},
+  hookR:t=>{nz(t,.45,{f0:260,f1:2200,q:2,pan:1,pan1:.05,pk:.95,att:.28})},
+  hookL:t=>{nz(t,.45,{f0:260,f1:2200,q:2,pan:-1,pan1:-.05,pk:.95,att:.28})},
+  upper:t=>{nz(t,.32,{f0:200,f1:1700,q:1.6,pan:0,pk:.85,att:.22});tn(t,280,.28,.25,0,1000)},
+  bodyR:t=>{nz(t,.3,{type:'lowpass',f0:600,f1:150,pan:1,pk:1,att:.1});tn(t+.06,72,.22,.55,1,45)},
+  bodyL:t=>{nz(t,.3,{type:'lowpass',f0:600,f1:150,pan:-1,pk:1,att:.1});tn(t+.06,72,.22,.55,-1,45)},
   away:t=>{[0,.4,.75].forEach((d,i)=>thud(t+d,.8-i*.25,0))},
   steps:t=>{[0,.38,.72,1.02].forEach((d,i)=>thud(t+d,.25+i*.2,0))},
   breath:t=>{nz(t,.5,{f0:900,f1:1400,q:.7,pk:.35,att:.25});nz(t+.65,.45,{f0:1300,f1:800,q:.7,pk:.3,att:.1})},
@@ -599,12 +602,12 @@ function pickVoice(){
   $('#voiceStat').textContent=voice?'코치 목소리: '+voice.name:(vs.length?'한국어 음성이 없어요. 폰 설정 → 텍스트 음성 변환에서 한국어를 설치해 주세요.':'');
 }
 if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
-function say(text,rate=1){
+function say(text,rate=1,nc){
   return new Promise(res=>{
     if(!('speechSynthesis' in window)){setTimeout(res,700);return}
     const u=new SpeechSynthesisUtterance(text);u.lang='ko-KR';if(voice)u.voice=voice;u.rate=Math.min(2,rate*S.rate);u.pitch=S.pitch;u.volume=S.vvol==null?1:S.vvol;
     let done=false;const fin=()=>{if(!done){done=true;clearTimeout(to);res()}};
-    let ch=0;if(S.chime&&ac&&sessionActive()&&performance.now()-(say.lc||0)>1500){say.lc=performance.now();ch=180;const t=ac.currentTime+.01;tn(t,1568,.08,.4);tn(t+.09,2093,.1,.35)}
+    let ch=0;if(!nc&&S.chime&&ac&&sessionActive()&&performance.now()-(say.lc||0)>1500){say.lc=performance.now();ch=180;const t=ac.currentTime+.01;tn(t,1568,.08,.4);tn(t+.09,2093,.1,.35)}
     u.onend=fin;u.onerror=fin;const to=setTimeout(fin,1500+ch+text.length*190/u.rate);
     setTimeout(()=>speechSynthesis.speak(u),ch);
   });
@@ -763,8 +766,8 @@ async function reactLoop(tk,ep){
       const id=wpick(R.ids),d=D[id];audio();const t=ac.currentTime+.02,t0=performance.now()+20;let ms=0;
       d.hits.forEach(h=>{SND[h](t+ms/1000);setTimeout(()=>lit(h),ms+20);ms+=HD[h]||T.hit});
       $('#post').textContent='';
-      await wait(Math.max(150,ms-300),ok);
-      $('#call').textContent=RXA[id];await sp(RXA[id],T.r+.25);
+      if(S.rxHint&&HINT[id]){$('#post').textContent=HINT[id];say(HINT[id],1.3,1);await wait(Math.max(400,ms),ok);$('#call').textContent=RXB[id];await sp(RXB[id],T.r+.25)}
+      else{await wait(1300,ok);$('#call').textContent='정답 · '+RXA[id];await sp('정답. '+RXA[id],T.r+.25)}
       n++;
       if(M.on){await wait(400,ok);const hs=hitsSince(t0+80);
         if(id==='feint'){wkAdd(id,hs.length?0:500);if(hs.length){RS.fool++;$('#post').textContent='속았어!';await sp('속았어. 가드 그대로.',T.r+.1)}}
@@ -936,6 +939,7 @@ const label=()=>labelOf(X||ctxFor(S.trm||0));
 function prevBegin(){if(sessionActive())return null;SK='box';audio();speechSynthesis&&speechSynthesis.cancel();const tk=++tok;run={tk,ep:0,paused:false,phase:'preview',rated:true,left:0,total:1};ui();return tk}
 function prevEnd(tk){if(alive(tk))run=null;ui()}
 async function preview(id){const tk=prevBegin();if(!tk)return;try{await drill(D[id],TP[S.tps[0]],()=>alive(tk))}catch(e){}prevEnd(tk)}
+async function previewAll(ids){const tk=prevBegin();if(!tk)return;const ok=()=>alive(tk);try{for(const id of ids){const d=D[id];await say(mvName(id));if(!ok())throw 0;await wait(250,ok);let ms=0;const t=ac.currentTime+.05;d.hits.forEach(h=>{SND[h](t+ms/1000);setTimeout(()=>lit(h),ms+50);ms+=HD[h]||480});await wait(ms+900,ok);SND[d.hits[0]]&&d.hits.length===1&&(SND[d.hits[0]](ac.currentTime+.05),lit(d.hits[0]));await wait(1300,ok)}}catch(e){}prevEnd(tk)}
 async function previewReact(id){const tk=prevBegin();if(!tk)return;const ok=()=>alive(tk),d=D[id];try{let ms=0;const t=ac.currentTime+.05;d.hits.forEach(h=>{SND[h](t+ms/1000);setTimeout(()=>lit(h),ms+50);ms+=HD[h]||480});await wait(ms+100,ok);await say(RXA[id])}catch(e){}prevEnd(tk)}
 async function previewCombo(){const tk=prevBegin();if(!tk)return;const C=CB[S.cb],ok=()=>alive(tk);try{await say(C.sit);if(!ok())throw 0;await say(C.p.join(', ')+'!');if(!ok())throw 0;await say('박자는 이렇게.');if(!ok())throw 0;const b=[650,520,420][S.tps[1]],t=ac.currentTime+.08;click(t,false);for(let i=1;i<=C.p.length;i++)click(t+i*b/1000,true);await wait((C.p.length+2)*b,ok)}catch(e){}prevEnd(tk)}
 async function test(){const tk=prevBegin();if(!tk)return;const ok=()=>alive(tk);try{await say('왼쪽.');SND.hookL(ac.currentTime+.05);await wait(900,ok);await say('오른쪽.');SND.hookR(ac.currentTime+.05);await wait(900,ok);await say('정면.');SND.upper(ac.currentTime+.05);await wait(900,ok);await say('라운드 시작 공.');bell(1);await wait(1600,ok)}catch(e){}prevEnd(tk)}
@@ -973,7 +977,7 @@ const W_COOL=[
  {n:'햄스트링',s:30,cue:'다리를 펴고 상체를 숙인다. 반동 없이.'}];
 const SHADOW=['잽.','원투.','잽, 잽.','오른쪽 슬립.','왼쪽 슬립.','앞으로 스텝, 잽.','뒤로 빠져.','피벗.','숙여서 롤.','가드 올리고 움직여.'];
 const wMin=l=>Math.round(l.reduce((a,x)=>a+x.s,0)/60);
-if(S.warm==null)S.warm=1;if(S.cool==null)S.cool=1;if(S.vvol==null)S.vvol=1;if(S.chime==null)S.chime=1;
+if(S.warm==null)S.warm=1;if(S.cool==null)S.cool=1;if(S.vvol==null)S.vvol=1;if(S.rxHint==null)S.rxHint=1;if(S.chime==null)S.chime=1;
 let GS=null,gtok=0;
 async function guided(steps,title,kind){
   const tk=++gtok;GS={tk,steps,title,kind,i:0,left:steps[0].s,total:steps[0].s,next:false,skip:false,paused:false};
@@ -1296,7 +1300,7 @@ function renderDef(){
 function renderReact(){
   const R=RX[S.rx];
   $('#drTitle').textContent='나오는 동작';$('#drDesc').textContent='언제 올지 몰라요. 소리 방향으로 판단';
-  $('#cards').innerHTML=R.ids.map((id,i)=>`<article class="card dc"><div class="ch"><span class="no">${i+1}</span><h3>${D[id].n}</h3></div><div class="flow"><div><span class="tag2 op">소리</span><span>${SDESC[D[id].hits[0]]}</span></div><div><span class="tag2 me">나</span><span>${RXA[id]}</span></div></div><button class="play" data-r="${id}">${PLAY}들어보기</button></article>`).join('');
+  $('#cards').innerHTML=`<article class="card dc" style="grid-column:1/-1"><h3>소리 익히기</h3><p class="tip">이어폰을 끼세요. 잽은 오른쪽 귀에 짧고 높은 "칙", 크로스는 왼쪽 귀에 낮은 "후웅". 힌트를 켜면 소리랑 동시에 코치가 "잽!" 하고 짧게 알려줘요. 익숙해지면 끄고 소리만으로.</p><div class="chips"><button class="play" id="rxAll">${PLAY}소리 전부 들어보기</button><button class="chip${S.rxHint?' on':''}" id="rxHint">힌트 ${S.rxHint?'켜짐':'꺼짐'}</button></div></article>`+R.ids.map((id,i)=>`<article class="card dc"><div class="ch"><span class="no">${i+1}</span><h3>${D[id].n}</h3></div><div class="flow"><div><span class="tag2 op">소리</span><span>${SDESC[D[id].hits[0]]}</span></div><div><span class="tag2 me">나</span><span>${RXA[id]}</span></div></div><button class="play" data-r="${id}">${PLAY}들어보기</button></article>`).join('');
   $('#ladT').textContent='리액션 단계';$('#ladL').textContent='동작이 하나씩 늘어요';
   $('#lad').innerHTML=RX.map((l,i)=>step(i,S.rx,l.name,l.ids.map(x=>D[x].n.split(' →')[0]).join(', '))).join('');
 }
@@ -1323,7 +1327,7 @@ function renderSet(){
   $('#rate').value=S.rate;$('#rateV').textContent='×'+(+S.rate).toFixed(2);
   $('#pitch').value=S.pitch;$('#pitchV').textContent=S.pitch<.85?'낮게':S.pitch<1.05?'보통':'높게';
   $('#vol').value=S.vol;$('#volV').textContent=Math.round(S.vol*100)+'%';
-  $('#vvol').value=S.vvol;$('#vvolV').textContent=Math.round(S.vvol*100)+'%';sg('#sChime',[[1,'켜기'],[0,'끄기']],'chime');
+  $('#vvol').value=S.vvol;$('#vvolV').textContent=Math.round(S.vvol*100)+'%';sg('#sChime',[[1,'켜기'],[0,'끄기']],'chime');sg('#sHint',[[1,'켜기'],[0,'끄기']],'rxHint');
   if(!$('#bkMsg').dataset.busy)$('#bkMsg').textContent=S.bkAt?'마지막 백업: '+S.bkAt:'아직 백업한 적이 없어요.';
   try{$('#bkShare').hidden=!(navigator.canShare&&navigator.canShare({files:[new File(['{}'],'a.json',{type:'application/json'})]}))}catch(e){$('#bkShare').hidden=true}
 }
@@ -1409,6 +1413,8 @@ document.addEventListener('click',e=>{
   if(b.closest('#tpSeg')){const m=S.trm;S.tps[m]=+b.dataset.v;S.ez[m]=0;S.hd[m]=0;save();return render()}
   if(b.dataset.g){const g=b.dataset.g;OPENG.has(g)?OPENG.delete(g):OPENG.add(g);return render()}
   if(b.closest('#lad')&&b.dataset.i!=null){const i=+b.dataset.i,m=S.trm;if(m===0)S.lv=i;else if(m===1)S.cb=i;else S.rx=i;S.tps[m]=0;S.ez[m]=0;S.hd[m]=0;save();render();return window.scrollTo({top:0,behavior:'smooth'})}
+  if(b.id==='rxHint'){S.rxHint=S.rxHint?0:1;save();return render()}
+  if(b.id==='rxAll')return previewAll(RX[S.rx].ids);
   if(b.dataset.c)return previewCombo();if(b.dataset.r)return previewReact(b.dataset.r);if(b.dataset.id)return preview(b.dataset.id);
   if(b.closest('#lfSeg')){S.lday=b.dataset.v;OPEN=null;save();return render()}
   if(b.id==='lfGo'){if(SK==='lift'&&SS&&SS.ph!=='done')return showPlayer(true);if(sessionActive())return showPlayer(true);return liftStart(S.lday,false,false)}
