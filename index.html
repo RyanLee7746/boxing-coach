@@ -190,6 +190,12 @@ input[type=range]{width:100%;accent-color:var(--red);height:32px}
 .pbar .x{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;display:grid;place-items:center}
 .pbar h2{flex:1;font-size:17px;font-weight:900;text-align:center}
 .pbar .sp{width:44px}
+.volp{display:grid;gap:8px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:14px 16px}
+.volp label{font-weight:700;font-size:14px}.volp label em{font-style:normal;color:rgba(255,255,255,.6);margin-left:6px;font-weight:500}
+.volp .vrow{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:700;font-size:14px;margin-top:4px}
+.volp .seg{background:rgba(255,255,255,.08);min-width:150px}.volp .seg button{color:rgba(255,255,255,.7)}.volp .seg button.on{background:#fff;color:#141115}
+.vtip{font-size:12px;color:rgba(255,255,255,.55);line-height:1.5}
+#pVol.on{background:#fff;color:#141115}
 .clock{position:relative;width:min(70vw,290px);aspect-ratio:1;margin:0 auto}
 .clock svg{width:100%;height:100%}
 #ticks line{stroke:rgba(255,255,255,.2);stroke-width:1.2}#ticks line.m{stroke:rgba(255,255,255,.55);stroke-width:2.2}
@@ -340,7 +346,9 @@ body.isfin .player .clock,body.isfin .player .meta,body.isfin .player .coach,bod
     <div class="row col"><label for="vSel">코치 목소리</label><select id="vSel"></select><p class="small" id="voiceStat"></p></div>
     <div class="row col"><label for="pitch">목소리 톤<em id="pitchV"></em></label><input type="range" id="pitch" min="0.5" max="1.2" step="0.05"></div>
     <div class="row col"><label for="rate">코치 말 속도<em id="rateV"></em></label><input type="range" id="rate" min="0.8" max="1.4" step="0.05"></div>
-    <div class="row col"><label for="vol">펀치 소리 크기<em id="volV"></em></label><input type="range" id="vol" min="0.2" max="1" step="0.05"></div>
+    <div class="row col"><label for="vol">펀치 소리 크기<em id="volV"></em></label><input type="range" id="vol" min="0.2" max="2.5" step="0.05"></div>
+    <div class="row col"><label for="vvol">코치 목소리 크기<em id="vvolV"></em></label><input type="range" id="vvol" min="0.3" max="1" step="0.05"></div>
+    <div class="row"><span>콜 전에 알림음</span><div class="seg" id="sChime"></div></div>
     <div class="row"><span>이어폰 확인</span><button class="play" id="test2">왼쪽, 오른쪽 들어보기</button></div>
   </div>
   <div class="list">
@@ -352,7 +360,7 @@ body.isfin .player .clock,body.isfin .player .meta,body.isfin .player .coach,bod
   <div class="help small" style="display:grid;gap:6px">
     <p>오소독스(왼발 앞) 기준이에요.</p>
     <p>코치 목소리가 안 나오면 폰 설정 → 텍스트 음성 변환에서 Google 한국어 음성을 설치해 주세요.</p>
-    <p>앱 버전 2.4 · 웜업, 스트레칭, 휴식에도 일시정지</p>
+    <p>앱 버전 2.5 · 볼륨 조절, 콜 알림음</p>
   </div>
 </section>
 </main>
@@ -369,7 +377,13 @@ body.isfin .player .clock,body.isfin .player .meta,body.isfin .player .coach,bod
 </div></nav>
 
 <div class="player" id="player" hidden><div class="in">
-  <div class="pbar"><button class="x" id="pMin" aria-label="작게 보기"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 7l5 5 5-5" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2 id="pTitle">훈련</h2><span class="tag mic" id="micTag" hidden><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><rect x="4" y="1" width="4" height="7" rx="2" fill="currentColor"/><path d="M2.5 6a3.5 3.5 0 0 0 7 0M6 9.5V11" stroke="currentColor" stroke-width="1.4" fill="none"/></svg><b id="pc">0</b></span><span class="sp" id="pSp"></span></div>
+  <div class="pbar"><button class="x" id="pMin" aria-label="작게 보기"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 7l5 5 5-5" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2 id="pTitle">훈련</h2><span class="tag mic" id="micTag" hidden><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><rect x="4" y="1" width="4" height="7" rx="2" fill="currentColor"/><path d="M2.5 6a3.5 3.5 0 0 0 7 0M6 9.5V11" stroke="currentColor" stroke-width="1.4" fill="none"/></svg><b id="pc">0</b></span><button class="x" id="pVol" aria-label="소리 크기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button></div>
+  <div class="volp" id="volP" hidden>
+    <label for="pv1">펀치 · 알림 소리<em id="pv1V"></em></label><input type="range" id="pv1" min="0.2" max="2.5" step="0.05">
+    <label for="pv2">코치 목소리<em id="pv2V"></em></label><input type="range" id="pv2" min="0.3" max="1" step="0.05">
+    <div class="vrow"><span>콜 전에 알림음</span><div class="seg" id="pChime"></div></div>
+    <p class="vtip">음악과 이 앱은 폰 볼륨을 같이 써요. 여기서 앱 소리를 최대로 올리고, 폰 볼륨으로 전체 크기를 맞추세요. 코치 목소리는 100%가 최대예요.</p>
+  </div>
   <div class="fin" id="fin" hidden>
     <div class="medal"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg></div>
     <h2 id="finT">수고했어요</h2><p class="finS" id="finS"></p>
@@ -535,7 +549,7 @@ let ac,master,nb;
 function audio(){
   if(!ac){
     ac=new (window.AudioContext||window.webkitAudioContext)();
-    master=ac.createGain();master.gain.value=S.vol;master.connect(ac.destination);
+    master=ac.createGain();master.gain.value=S.vol;const cp=ac.createDynamicsCompressor();cp.threshold.value=-16;cp.knee.value=8;cp.ratio.value=5;cp.attack.value=.003;cp.release.value=.15;master.connect(cp).connect(ac.destination);
     nb=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);
     const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   }
@@ -588,10 +602,11 @@ if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pick
 function say(text,rate=1){
   return new Promise(res=>{
     if(!('speechSynthesis' in window)){setTimeout(res,700);return}
-    const u=new SpeechSynthesisUtterance(text);u.lang='ko-KR';if(voice)u.voice=voice;u.rate=Math.min(2,rate*S.rate);u.pitch=S.pitch;
+    const u=new SpeechSynthesisUtterance(text);u.lang='ko-KR';if(voice)u.voice=voice;u.rate=Math.min(2,rate*S.rate);u.pitch=S.pitch;u.volume=S.vvol==null?1:S.vvol;
     let done=false;const fin=()=>{if(!done){done=true;clearTimeout(to);res()}};
-    u.onend=fin;u.onerror=fin;const to=setTimeout(fin,1500+text.length*190/u.rate);
-    speechSynthesis.speak(u);
+    let ch=0;if(S.chime&&ac&&sessionActive()&&performance.now()-(say.lc||0)>1500){say.lc=performance.now();ch=180;const t=ac.currentTime+.01;tn(t,1568,.08,.4);tn(t+.09,2093,.1,.35)}
+    u.onend=fin;u.onerror=fin;const to=setTimeout(fin,1500+ch+text.length*190/u.rate);
+    setTimeout(()=>speechSynthesis.speak(u),ch);
   });
 }
 
@@ -958,7 +973,7 @@ const W_COOL=[
  {n:'햄스트링',s:30,cue:'다리를 펴고 상체를 숙인다. 반동 없이.'}];
 const SHADOW=['잽.','원투.','잽, 잽.','오른쪽 슬립.','왼쪽 슬립.','앞으로 스텝, 잽.','뒤로 빠져.','피벗.','숙여서 롤.','가드 올리고 움직여.'];
 const wMin=l=>Math.round(l.reduce((a,x)=>a+x.s,0)/60);
-if(S.warm==null)S.warm=1;if(S.cool==null)S.cool=1;
+if(S.warm==null)S.warm=1;if(S.cool==null)S.cool=1;if(S.vvol==null)S.vvol=1;if(S.chime==null)S.chime=1;
 let GS=null,gtok=0;
 async function guided(steps,title,kind){
   const tk=++gtok;GS={tk,steps,title,kind,i:0,left:steps[0].s,total:steps[0].s,next:false,skip:false,paused:false};
@@ -1308,6 +1323,7 @@ function renderSet(){
   $('#rate').value=S.rate;$('#rateV').textContent='×'+(+S.rate).toFixed(2);
   $('#pitch').value=S.pitch;$('#pitchV').textContent=S.pitch<.85?'낮게':S.pitch<1.05?'보통':'높게';
   $('#vol').value=S.vol;$('#volV').textContent=Math.round(S.vol*100)+'%';
+  $('#vvol').value=S.vvol;$('#vvolV').textContent=Math.round(S.vvol*100)+'%';sg('#sChime',[[1,'켜기'],[0,'끄기']],'chime');
   if(!$('#bkMsg').dataset.busy)$('#bkMsg').textContent=S.bkAt?'마지막 백업: '+S.bkAt:'아직 백업한 적이 없어요.';
   try{$('#bkShare').hidden=!(navigator.canShare&&navigator.canShare({files:[new File(['{}'],'a.json',{type:'application/json'})]}))}catch(e){$('#bkShare').hidden=true}
 }
@@ -1425,7 +1441,15 @@ $('#chWSel').onchange=()=>renderLog();
 $('#sens').oninput=e=>{S.sens=+e.target.value;save();$('#sensV').textContent=S.sens+' / 9'};
 $('#micTest').onclick=async()=>{if(M.test!==null){M.test=null;micStop();$('#micTest').textContent='마이크 테스트';$('#mTest').textContent='테스트를 누르고 백을 몇 번 쳐보세요.';return}if(await micStart()){M.test=0;M.ign=0;$('#micTest').textContent='테스트 끝';micTestMsg()}};
 $('#rate').oninput=e=>{S.rate=+e.target.value;save();$('#rateV').textContent='×'+S.rate.toFixed(2)};
-$('#vol').oninput=e=>{S.vol=+e.target.value;if(master)master.gain.value=S.vol;save();$('#volV').textContent=Math.round(S.vol*100)+'%'};
+function volUI(){$('#pv1').value=S.vol;$('#pv1V').textContent=Math.round(S.vol*100)+'%';$('#pv2').value=S.vvol;$('#pv2V').textContent=Math.round(S.vvol*100)+'%';$('#pChime').innerHTML=[[1,'켜기'],[0,'끄기']].map(([v,t])=>`<button data-v="${v}" class="${S.chime==v?'on':''}">${t}</button>`).join('')}
+const setVol=v=>{S.vol=v;if(master)master.gain.value=v;save()},setVvol=v=>{S.vvol=v;save()};
+const volTest=()=>{audio();SND.jab(ac.currentTime+.02)},voiceTest=()=>{speechSynthesis&&speechSynthesis.cancel();say('잽 온다. 오른쪽으로 슬립.')};
+$('#vol').oninput=e=>{setVol(+e.target.value);$('#volV').textContent=Math.round(S.vol*100)+'%'};$('#vol').onchange=volTest;
+$('#vvol').oninput=e=>{setVvol(+e.target.value);$('#vvolV').textContent=Math.round(S.vvol*100)+'%'};$('#vvol').onchange=voiceTest;
+$('#pVol').onclick=()=>{const p=$('#volP');p.hidden=!p.hidden;$('#pVol').classList.toggle('on',!p.hidden);volUI()};
+$('#pv1').oninput=e=>{setVol(+e.target.value);volUI()};$('#pv1').onchange=volTest;
+$('#pv2').oninput=e=>{setVvol(+e.target.value);volUI()};$('#pv2').onchange=()=>{if(!sessionActive())voiceTest()};
+$('#pChime').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.chime=+b.dataset.v;save();volUI()};
 $('#vSel').onchange=e=>{S.voice=e.target.value;save();pickVoice();say('이 목소리로 갈게요. 잽 온다. 오른쪽으로 슬립.')};
 $('#pitch').oninput=e=>{S.pitch=+e.target.value;save();$('#pitchV').textContent=S.pitch<.85?'낮게':S.pitch<1.05?'보통':'높게'};
 $('#pitch').onchange=()=>say('잽 온다. 오른쪽으로 슬립. 크로스!');
