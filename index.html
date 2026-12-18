@@ -227,7 +227,8 @@ body[data-ph=round] .who i{background:var(--red);animation:pulse 1.4s ease-in-ou
 .stp button{min-height:44px;border:0;border-radius:12px;background:rgba(255,255,255,.12);color:#fff;font-size:22px;font-weight:700}
 .stp b{text-align:center;font-family:var(--num);font-size:28px;font-weight:800}
 .ctl{display:flex;gap:10px}
-#go{flex:1 1 auto;display:flex;align-items:center;justify-content:center;gap:10px;min-height:62px;border:0;border-radius:20px;background:#fff;color:#141115;font-weight:900;font-size:18px}
+#go{flex:1 1 auto;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:10px;min-height:62px;border:0;border-radius:20px;background:#fff;color:#141115;font-weight:900;font-size:18px}
+#pause .iy{display:none}#pause[data-s=play] .iy{display:block}#pause[data-s=play] .ip{display:none}#pause[data-s=play]{background:#fff;color:#141115}
 #go .ip{display:none}#go[data-s=pause] .ip{display:block}#go[data-s=pause] .iy{display:none}
 .ib{flex:none;display:flex;align-items:center;justify-content:center;gap:8px;min-width:62px;min-height:62px;padding:0 16px;border:0;border-radius:20px;background:rgba(255,255,255,.1);color:#fff;font-weight:700;font-size:14px}
 .stat{font-size:12px;color:rgba(255,255,255,.5);line-height:1.5;text-align:center}
@@ -351,7 +352,7 @@ body.isfin .player .clock,body.isfin .player .meta,body.isfin .player .coach,bod
   <div class="help small" style="display:grid;gap:6px">
     <p>오소독스(왼발 앞) 기준이에요.</p>
     <p>코치 목소리가 안 나오면 폰 설정 → 텍스트 음성 변환에서 Google 한국어 음성을 설치해 주세요.</p>
-    <p>앱 버전 2.3 · 웜업, 근력 웜업 세트, 마무리 스트레칭</p>
+    <p>앱 버전 2.4 · 웜업, 스트레칭, 휴식에도 일시정지</p>
   </div>
 </section>
 </main>
@@ -397,6 +398,7 @@ body.isfin .player .clock,body.isfin .player .meta,body.isfin .player .coach,bod
   </div>
   <div class="ctl">
     <button id="go" data-s="play"><svg class="iy" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 2.5l12 6.5-12 6.5z" fill="currentColor"/></svg><svg class="ip" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><rect x="3" y="2" width="4.5" height="14" rx="1.5" fill="currentColor"/><rect x="10.5" y="2" width="4.5" height="14" rx="1.5" fill="currentColor"/></svg><span id="goT">시작</span></button>
+    <button id="pause" class="ib" aria-label="일시정지" title="일시정지" data-s="pause" hidden><svg class="ip" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><rect x="3" y="2" width="4.5" height="14" rx="1.5" fill="currentColor"/><rect x="10.5" y="2" width="4.5" height="14" rx="1.5" fill="currentColor"/></svg><svg class="iy" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 2.5l12 6.5-12 6.5z" fill="currentColor"/></svg></button>
     <button id="stop" class="ib" aria-label="그만" title="그만" disabled><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="12" height="12" rx="2.5" fill="currentColor"/></svg></button>
     <button id="test" class="ib" hidden>다음 운동</button>
   </div>
@@ -959,7 +961,7 @@ const wMin=l=>Math.round(l.reduce((a,x)=>a+x.s,0)/60);
 if(S.warm==null)S.warm=1;if(S.cool==null)S.cool=1;
 let GS=null,gtok=0;
 async function guided(steps,title,kind){
-  const tk=++gtok;GS={tk,steps,title,kind,i:0,left:steps[0].s,total:steps[0].s,next:false,skip:false};
+  const tk=++gtok;GS={tk,steps,title,kind,i:0,left:steps[0].s,total:steps[0].s,next:false,skip:false,paused:false};
   const live=()=>GS&&GS.tk===tk&&!GS.skip;
   try{
     for(let i=0;i<steps.length&&live();i++){
@@ -967,7 +969,7 @@ async function guided(steps,title,kind){
       await say((i===0?title+'. ':'')+st.n+'. '+st.cue);if(!live())break;
       let last=performance.now(),half=false,cue=performance.now()+2500,beep=4;
       while(live()&&!GS.next&&GS.left>0){
-        await new Promise(r=>setTimeout(r,200));const now=performance.now();GS.left=Math.max(0,GS.left-(now-last)/1000);last=now;
+        await new Promise(r=>setTimeout(r,200));const now=performance.now();if(GS.paused){last=now;cue=now+2000;gsUI();continue}GS.left=Math.max(0,GS.left-(now-last)/1000);last=now;
         if(st.shadow&&now>cue&&GS.left>2){cue=now+4200+Math.random()*2500;const c=pick(SHADOW);$('#post').textContent=c;say(c,1.05)}
         if(st.mid&&!half&&GS.left<st.s/2){half=true;say(pick(st.mid))}
         if(st.s>=20&&GS.left<=beep-1&&beep>1){beep--;audio();tn(ac.currentTime+.02,880,.08,.25)}
@@ -977,8 +979,9 @@ async function guided(steps,title,kind){
   }finally{if(GS&&GS.tk===tk){GS=null;ui()}}
 }
 function gsUI(){if(!GS)return;const st=GS.steps[GS.i],o=C*(1-GS.left/GS.total);
-  document.body.dataset.ph='round';document.body.dataset.paused='';
-  $('#phase').textContent=GS.title+' '+(GS.i+1)+' / '+GS.steps.length;$('#time').textContent=fmt(GS.left);
+  document.body.dataset.ph='round';document.body.dataset.paused=GS.paused?'1':'';
+  $('#phase').textContent=GS.paused?'일시정지':GS.title+' '+(GS.i+1)+' / '+GS.steps.length;
+  $('#pause').hidden=false;$('#pause').dataset.s=GS.paused?'play':'pause';$('#time').textContent=fmt(GS.left);
   $('#pr').style.strokeDashoffset=o;$('#prg').style.strokeDashoffset=o;
   $('#pips').innerHTML=GS.steps.map((_,i)=>`<i class="${i<GS.i?'d':i===GS.i?'c':''}"></i>`).join('');
   $('#lvTag').textContent=GS.title;$('#tpTag').textContent='약 '+Math.max(1,wMin(GS.steps))+'분';
@@ -1047,11 +1050,12 @@ function announce(){if(!SS)return;const id=SS.list[SS.i],e=sE(id),L=S.lift[id];
 function strTimer(){clearInterval(STK);let last=performance.now();STK=setInterval(()=>{
   const now=performance.now(),dt=(now-last)/1000;last=now;
   if(!SS||SS.ph!=='rest')return;
+  if(SS.paused){strUI();return}
   const before=SS.left;SS.left=Math.max(0,SS.left-dt);
   if(before>10&&SS.left<=10)say('10초. 준비.');
   if(SS.left<=0){clearInterval(STK);bell(1);SS.ph='work';const cb=SS.cb;SS.cb=null;cb&&cb()}
   strUI()},200)}
-function rest(sec,cb){SS.ph='rest';SS.total=sec;SS.left=sec;SS.cb=cb;strTimer()}
+function rest(sec,cb){SS.paused=false;SS.ph='rest';SS.total=sec;SS.left=sec;SS.cb=cb;strTimer()}
 function saveLift(id){const st=SS.sets[id];if(!st||!st.length)return '';const e=sE(id),w=st[st.length-1].w,r=st.map(x=>x.r),hit=st.length>=e.s&&r.every(x=>x>=e.r)&&!SS.short;
   const inc=['squat','legext','legcurl','row','lat','chest'].includes(id)?5:2.5,d=today();
   S.lift[id]={w,r,d,next:hit&&!e.bw?w+inc:w};
@@ -1079,11 +1083,12 @@ function strSkip(){if(!SS||!(SS.ph==='work'||SS.ph==='rest'))return;clearInterva
 function strUI(){
   if(GS){gsUI();return}
   const s=SS;if(!s)return;const list=s.list,ph=s.ph,id=ph!=='done'?list[s.i]:null,e=id&&sE(id);
-  document.body.dataset.ph=ph==='rest'?'rest':ph==='work'?'round':'idle';document.body.dataset.paused='';
+  document.body.dataset.ph=ph==='rest'?'rest':ph==='work'?'round':'idle';document.body.dataset.paused=s.paused&&ph==='rest'?'1':'';
+  $('#pause').hidden=ph!=='rest';$('#pause').dataset.s=s.paused?'play':'pause';
   $('#lvTag').textContent=DAYS[s.day].name+' · '+DAYS[s.day].sub;$('#tpTag').textContent=ph==='done'?'끝':(s.i+1)+' / '+list.length;
   $('.dir').hidden=true;$('#micTag').hidden=true;$('#test').hidden=false;
   $('#time').textContent=ph==='rest'?fmt(s.left):ph==='work'?'×'+s.r:'끝';
-  $('#phase').textContent=ph==='work'?(inWU()?'웜업 세트 '+(s.wui+1)+' / '+s.wu.length:'세트 '+s.set+' / '+e.s):ph==='rest'?'휴식':'오늘 끝';
+  $('#phase').textContent=s.paused&&ph==='rest'?'일시정지':ph==='work'?(inWU()?'웜업 세트 '+(s.wui+1)+' / '+s.wu.length:'세트 '+s.set+' / '+e.s):ph==='rest'?'휴식':'오늘 끝';
   const o=ph==='rest'?C*(1-s.left/s.total):C*(1-(ph==='done'?1:s.i/list.length));
   $('#pr').style.strokeDashoffset=o;$('#prg').style.strokeDashoffset=o;
   const cur=ph==='done'?list.length:s.i;
@@ -1091,7 +1096,7 @@ function strUI(){
   $('#lift').hidden=!e;
   if(e){$('#post').textContent=e.n;$('#call').textContent=exLine(id,1);$('#lcue').textContent=e.cue;$('#stpW').hidden=!!e.bw;$('#lw').textContent=fmtW(s.w);$('#lr').textContent=s.r}
   else{$('#post').textContent='수고했어요';$('#call').textContent=Object.keys(s.sets).length?'오늘 근력 끝. 기록 탭에서 무게 변화를 볼 수 있어요.':'기록된 세트가 없어요.'}
-  $('#goT').textContent=ph==='done'?'다시 하기':ph==='work'?'세트 완료':'바로 다음 세트';$('#go').dataset.s='play';$('#go').disabled=false;
+  $('#goT').textContent=ph==='done'?'다시 하기':ph==='work'?'세트 완료':'다음 세트';$('#go').dataset.s='play';$('#go').disabled=false;
   $('#stop').disabled=ph==='done';$('#test').textContent='다음 운동';$('#test').disabled=!(ph==='work'||ph==='rest');
   miniUI();
 }
@@ -1112,7 +1117,7 @@ function tick(){
 function ui(){
   if(GS){gsUI();return}
   if(SK==='lift'&&SS){strUI();return}
-  $('#lift').hidden=true;$('#test').hidden=true;
+  $('#lift').hidden=true;$('#test').hidden=true;$('#pause').hidden=true;
   const r=run,busy=r&&r.phase!=='done'&&r.phase!=='preview';
   document.body.dataset.ph=r?r.phase:'idle';document.body.dataset.paused=r&&r.paused?'1':'';
   $('#phase').textContent=!r||r.phase==='done'?'준비':r.paused?'일시정지':r.phase==='round'?'라운드 '+r.round+' / '+r.n:r.phase==='rest'?'휴식':r.phase==='preview'?'미리 듣기':'곧 시작';
@@ -1364,6 +1369,9 @@ $('#pMin').onclick=()=>{if(!sessionActive()){if(run&&!run.rated&&run.phase==='do
 $('#go').onclick=()=>GS?(GS.next=true):SK==='lift'&&SS?strGo():go();
 $('#stop').onclick=()=>{if(GS){const k=GS.kind;GS.skip=true;if(k==='cool')return;GS=null}SK==='lift'&&SS?strStop():stop()};
 $('#test').onclick=()=>GS?(GS.skip=true):strSkip();
+$('#pause').onclick=()=>{if(GS){GS.paused=!GS.paused;if(GS.paused){speechSynthesis&&speechSynthesis.cancel();say('잠깐 멈춤.')}else say('다시 시작.');gsUI()}
+  else if(SK==='lift'&&SS&&SS.ph==='rest'){SS.paused=!SS.paused;say(SS.paused?'휴식 멈춤.':'다시 시작.');strUI()}
+  else if(run&&run.phase!=='done')go()};
 $('#test2').onclick=()=>test();
 $('#lift').onclick=e=>{const b=e.target.closest('button');if(!b||!SS)return;const d=+b.dataset.d;if(b.dataset.k==='w')SS.w=Math.max(0,Math.round((SS.w+d)*10)/10);else SS.r=Math.max(0,SS.r+d);strUI()};
 $('#fb').onclick=e=>{const b=e.target.closest('.fbb button');if(b)rate(b.dataset.k)};
