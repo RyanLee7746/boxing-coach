@@ -43,6 +43,9 @@ main{max-width:720px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 1
 /* segmented + chips */
 .seg{display:flex;gap:4px;padding:4px;background:var(--sf2);border-radius:14px}
 .seg button{flex:1 1 0;border:0;min-height:42px;padding:0 10px;border-radius:11px;background:none;color:var(--mute);font-weight:700;font-size:14px;white-space:nowrap}
+.nstep{display:flex;align-items:center;gap:6px;padding:4px;background:var(--sf2);border-radius:14px}
+.nstep button{width:48px;min-height:42px;border:0;border-radius:11px;background:var(--sf);color:var(--ink);font-size:22px;font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.14)}.nstep button:disabled{opacity:.35}
+.nstep b{min-width:74px;text-align:center;font-family:var(--num);font-size:22px;font-weight:800}.nstep b small{font-family:inherit;font-size:12px;font-weight:600;color:var(--mute);margin-left:3px}
 .seg button.on{background:var(--sf);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.14)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--sf);font-weight:700;font-size:14px}
@@ -211,6 +214,7 @@ body[data-ph=rest] .pr,body[data-ph=rest] .prg{stroke:#4d74ff}
 .phase{font-size:14px;font-weight:700;color:rgba(255,255,255,.7)}
 .time{font-family:var(--num);font-weight:800;font-size:clamp(64px,17vw,90px);line-height:1;font-variant-numeric:tabular-nums}
 .pips{display:flex;flex-wrap:wrap;justify-content:center;max-width:230px;gap:5px;margin-top:8px}
+.pips i:first-child:nth-last-child(n+9),.pips i:first-child:nth-last-child(n+9)~i{width:11px!important}
 .pips i{width:16px;height:5px;border-radius:3px;background:rgba(255,255,255,.18)}
 .pips i.d{background:rgba(255,255,255,.85)}.pips i.c{background:var(--pc,#e0182f)}
 body[data-paused="1"] .time{opacity:.45}
@@ -336,7 +340,7 @@ body.isfin .player .clock,body.isfin .player .meta,body.isfin .player .coach,bod
   <div class="list">
     <div class="row"><span>라운드 시간</span><div class="seg" id="sLen"></div></div>
     <div class="row"><span>휴식 시간</span><div class="seg" id="sRest"></div></div>
-    <div class="row"><span>라운드 수</span><div class="seg" id="sN"></div></div>
+    <div class="row"><span>라운드 수</span><div class="nstep" id="sN"></div></div>
     <div class="row"><span>러닝 시간</span><div class="seg" id="sRun"></div></div>
     <div class="row"><span>시작 전 웜업</span><div class="seg" id="sWarm"></div></div>
     <div class="row"><span>마무리 스트레칭</span><div class="seg" id="sCool"></div></div>
@@ -365,7 +369,7 @@ body.isfin .player .clock,body.isfin .player .meta,body.isfin .player .coach,bod
   <div class="help small" style="display:grid;gap:6px">
     <p>오소독스(왼발 앞) 기준이에요.</p>
     <p>코치 목소리가 안 나오면 폰 설정 → 텍스트 음성 변환에서 Google 한국어 음성을 설치해 주세요.</p>
-    <p>앱 버전 2.7 · 펀치 번호 콜 (원투쓰리)</p>
+    <p>앱 버전 2.8 · 라운드 최대 12</p>
   </div>
 </section>
 </main>
@@ -853,8 +857,8 @@ function menuPlan(){
   const n=S.n;
   const rev=()=>S.lv>0?{t:0,review:1,lv:Math.floor(rnd()*S.lv),tp:1}:{t:0};
   const crev=()=>S.cb>0?{t:1,review:1,cb:Math.floor(rnd()*S.cb),tp:1}:{t:1};
-  if(n<=2)return [{t:0},rnd()<.5?{t:1}:{t:2}];
-  const wk=weakIds().length>=2,pool=[{t:1},wk?{t:0,weak:1}:rev(),{t:1},crev(),wk?rev():{t:0}].slice(0,n-2);
+  if(n<=1)return [{t:0}];if(n<=2)return [{t:0},rnd()<.5?{t:1}:{t:2}];
+  const wk=weakIds().length>=2,pool=[{t:1},wk?{t:0,weak:1}:rev(),{t:1},crev(),wk?rev():{t:0},{t:2},rev(),{t:1},crev(),{t:0}].slice(0,n-2);
   for(let i=pool.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
   return [{t:0},...pool,{t:2}];
 }
@@ -1339,7 +1343,7 @@ function renderLift(){
 }
 function renderSet(){
   const sg=(el,opts,key)=>{$(el).innerHTML=opts.map(([v,t])=>`<button data-v="${v}" data-key="${key}" class="${S[key]==v?'on':''}">${t}</button>`).join('')};
-  sg('#sLen',[[120,'2분'],[180,'3분']],'len');sg('#sRest',[[30,'30초'],[60,'1분']],'rest');sg('#sN',[[2,'2'],[3,'3'],[4,'4'],[5,'5'],[6,'6']],'n');sg('#sRun',[[10,'10'],[15,'15'],[20,'20'],[30,'30'],[40,'40']],'runMin');sg('#sWarm',[[1,'켜기'],[0,'끄기']],'warm');sg('#sCool',[[1,'켜기'],[0,'끄기']],'cool');sg('#sMic',[[0,'끄기'],[1,'켜기']],'mic');
+  sg('#sLen',[[120,'2분'],[180,'3분']],'len');sg('#sRest',[[30,'30초'],[60,'1분']],'rest');$('#sN').innerHTML=`<button data-key="n" data-v="${Math.max(1,S.n-1)}" aria-label="라운드 줄이기" ${S.n<=1?'disabled':''}>−</button><b>${S.n}<small>라운드</small></b><button data-key="n" data-v="${Math.min(12,S.n+1)}" aria-label="라운드 늘리기" ${S.n>=12?'disabled':''}>+</button>`;sg('#sRun',[[10,'10'],[15,'15'],[20,'20'],[30,'30'],[40,'40']],'runMin');sg('#sWarm',[[1,'켜기'],[0,'끄기']],'warm');sg('#sCool',[[1,'켜기'],[0,'끄기']],'cool');sg('#sMic',[[0,'끄기'],[1,'켜기']],'mic');
   $('#sens').value=S.sens;$('#sensV').textContent=S.sens+' / 9';
   $('#rate').value=S.rate;$('#rateV').textContent='×'+(+S.rate).toFixed(2);
   $('#pitch').value=S.pitch;$('#pitchV').textContent=S.pitch<.85?'낮게':S.pitch<1.05?'보통':'높게';
