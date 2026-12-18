@@ -328,6 +328,8 @@ body.isfin .player .clock,body.isfin .player .meta,body.isfin .player .coach,bod
     <div class="row"><span>휴식 시간</span><div class="seg" id="sRest"></div></div>
     <div class="row"><span>라운드 수</span><div class="seg" id="sN"></div></div>
     <div class="row"><span>러닝 시간</span><div class="seg" id="sRun"></div></div>
+    <div class="row"><span>시작 전 웜업</span><div class="seg" id="sWarm"></div></div>
+    <div class="row"><span>마무리 스트레칭</span><div class="seg" id="sCool"></div></div>
   </div>
   <div class="list">
     <div class="row"><span>펀치 소리 듣기</span><div class="seg" id="sMic"></div></div>
@@ -349,7 +351,7 @@ body.isfin .player .clock,body.isfin .player .meta,body.isfin .player .coach,bod
   <div class="help small" style="display:grid;gap:6px">
     <p>오소독스(왼발 앞) 기준이에요.</p>
     <p>코치 목소리가 안 나오면 폰 설정 → 텍스트 음성 변환에서 Google 한국어 음성을 설치해 주세요.</p>
-    <p>앱 버전 2.2 · 업적, 완료 화면, 레벨 목록 접기</p>
+    <p>앱 버전 2.3 · 웜업, 근력 웜업 세트, 마무리 스트레칭</p>
   </div>
 </section>
 </main>
@@ -780,9 +782,10 @@ async function runLoop(tk,ep){
   const ok=()=>alive(tk)&&run.ep===ep,tot=run.total;
   try{
     $('#call').textContent='편하게 말할 수 있는 속도로. 5분마다 알려줘요.';$('#post').textContent='러닝 '+runMin()+'분';
-    await say('러닝 '+runMin()+'분. 편하게 말할 수 있는 속도로.');if(!ok())throw 0;
-    let lastM=0,half=false;
+    await say('러닝 '+runMin()+'분. 처음 3분은 천천히, 편하게 말할 수 있는 속도로.');if(!ok())throw 0;
+    let lastM=0,half=false,eased=tot<=300;
     while(true){await wait(1000,ok);const el=tot-run.left,m=Math.floor(el/60),rem=Math.ceil(run.left/60);
+      if(!eased&&el>=180){eased=true;$('#post').textContent='평소 속도로';await say('3분. 이제 평소 속도로.');if(!ok())throw 0;continue}
       if(!half&&el>=tot/2){half=true;$('#post').textContent='반 왔어';await say('반 왔어. '+rem+'분 남았어.');if(!ok())throw 0;continue}
       if(m>lastM){lastM=m;if(rem===1){$('#post').textContent='마지막 1분';await say('마지막 1분.')}else if(m%5===0){$('#post').textContent=m+'분';await say(m+'분. '+rem+'분 남았어.')}if(!ok())throw 0}}
   }catch(e){}
@@ -823,13 +826,13 @@ const PCOL={0:'#e0182f',1:'#e0182f',2:'#e0182f',3:'#f26a1b',4:'#14b8a6'};
 function setTags(c){$('#lvTag').textContent=shortLabel(c);$('#tpTag').textContent=c.t===4?runMin()+'분':TP[c.tp].n;$('.dir').hidden=c.t===1||c.t>=3;$('#player').style.setProperty('--pc',PCOL[c.t])}
 const isShort=()=>S.shortDay===today();
 function daySpec(t){const sh=isShort();
-  if(t==='C'){const n=sh?2:S.n;return {day:'C',plan:Array.from({length:n},()=>({t:3})),title:'연타 데이',intro:'연타 데이. '+n+'라운드. 쉬지 말고 계속 치고, 파워 콜엔 전력으로. 준비.',announce:1}}
-  if(t==='R'){const m=sh?Math.min(12,S.runMin):S.runMin;return {day:'R',plan:[{t:4}],runMin:m,title:'러닝 데이',intro:'러닝 데이. '+m+'분. 준비.'}}
+  if(t==='C'){const n=sh?2:S.n;return {warm:sh?W_BOX_S:W_BOX,day:'C',plan:Array.from({length:n},()=>({t:3})),title:'연타 데이',intro:'연타 데이. '+n+'라운드. 쉬지 말고 계속 치고, 파워 콜엔 전력으로. 준비.',announce:1}}
+  if(t==='R'){const m=sh?Math.min(12,S.runMin):S.runMin;return {warm:sh?W_RUN_S:W_RUN,day:'R',plan:[{t:4}],runMin:m,title:'러닝 데이',intro:'러닝 데이. '+m+'분. 준비.'}}
   let p=menuPlan();if(sh)p=[p[0],p[p.length-1]];
-  return {day:'box',plan:p,title:'복싱 데이',intro:'오늘 메뉴, '+p.length+'라운드. 뭐가 나올지는 라운드마다 알려줄게요. 준비.',announce:1}}
-function sessionActive(){return (SK==='box'&&run&&run.phase!=='done'&&run.phase!=='preview')||(SK==='lift'&&SS&&SS.ph!=='done')}
+  return {warm:sh?W_BOX_S:W_BOX,day:'box',plan:p,title:'복싱 데이',intro:'오늘 메뉴, '+p.length+'라운드. 뭐가 나올지는 라운드마다 알려줄게요. 준비.',announce:1}}
+function sessionActive(){return !!GS||(SK==='box'&&run&&run.phase!=='done'&&run.phase!=='preview')||(SK==='lift'&&SS&&SS.ph!=='done')}
 function startToday(){if(sessionActive())return showPlayer(true);const t=todayType();if(t==='A'||t==='B')return liftStart(t,isShort(),true);start(daySpec(t))}
-function startTrain(){if(sessionActive())return showPlayer(true);const t=S.trm;start({plan:Array.from({length:S.n},()=>({t})),title:TN[t],intro:labelOf(ctxFor(t))+'. 준비.'})}
+function startTrain(){if(sessionActive())return showPlayer(true);const t=S.trm;start({warm:W_BOX_S,plan:Array.from({length:S.n},()=>({t})),title:TN[t],intro:labelOf(ctxFor(t))+'. 준비.'})}
 async function start(spec){
   SK='box';SPEC=spec;showPlayer(true);$('#pTitle').textContent=spec.title;
   audio();awake();speechSynthesis&&speechSynthesis.cancel();
@@ -840,6 +843,7 @@ async function start(spec){
   $('#fb').hidden=true;ui();
   try{
     if(S.mic&&plan.some(x=>x.t!==4))await micStart();
+    if(spec.warm&&S.warm){await guided(spec.warm,'웜업','warm');if(!alive(tk))throw 0;$('#pTitle').textContent=spec.title;setTags(X)}
     $('#call').textContent=spec.intro;$('#post').textContent='';
     await say(spec.intro);
     await wait(600,()=>alive(tk));
@@ -866,11 +870,13 @@ async function start(spec){
         if(!run.rated)autoRate();
       }
     }
-    run.phase='done';run.rated=false;if(spec.day)markDone(spec.day);ui();showFin();openFb('마지막 라운드 어땠어요?');
+    run.phase='done';run.rated=false;if(spec.day)markDone(spec.day);ui();openFb('마지막 라운드 어땠어요?');
     $('#call').textContent='수고했어요. 오늘 훈련 끝.';
     micStop();render();
     const rtk=tk;setTimeout(()=>{if(run&&run.tk===rtk&&run.phase==='done'&&!run.rated)autoRate()},25000);
-    await say('수고했어요. 오늘 훈련 끝. 마지막 라운드 어땠는지 눌러주세요.');
+    if(S.cool){await say('수고했어요. 마지막 라운드 어땠는지 누르고, 마무리 스트레칭 할게요.');await guided(W_COOL,'스트레칭','cool')}
+    else await say('수고했어요. 오늘 훈련 끝. 마지막 라운드 어땠는지 눌러주세요.');
+    if(run&&run.tk===rtk)showFin();
     sleepOK();
   }catch(e){}
 }
@@ -917,6 +923,69 @@ async function previewReact(id){const tk=prevBegin();if(!tk)return;const ok=()=>
 async function previewCombo(){const tk=prevBegin();if(!tk)return;const C=CB[S.cb],ok=()=>alive(tk);try{await say(C.sit);if(!ok())throw 0;await say(C.p.join(', ')+'!');if(!ok())throw 0;await say('박자는 이렇게.');if(!ok())throw 0;const b=[650,520,420][S.tps[1]],t=ac.currentTime+.08;click(t,false);for(let i=1;i<=C.p.length;i++)click(t+i*b/1000,true);await wait((C.p.length+2)*b,ok)}catch(e){}prevEnd(tk)}
 async function test(){const tk=prevBegin();if(!tk)return;const ok=()=>alive(tk);try{await say('왼쪽.');SND.hookL(ac.currentTime+.05);await wait(900,ok);await say('오른쪽.');SND.hookR(ac.currentTime+.05);await wait(900,ok);await say('정면.');SND.upper(ac.currentTime+.05);await wait(900,ok);await say('라운드 시작 공.');bell(1);await wait(1600,ok)}catch(e){}prevEnd(tk)}
 
+/* ================= warm-up & cool-down ================= */
+const W_BOX=[
+ {n:'가볍게 뛰기',s:120,cue:'줄넘기가 있으면 줄넘기, 없으면 발끝으로 통통 가볍게.',mid:['좋아, 리듬 타.','어깨 힘 빼고.']},
+ {n:'목 돌리기',s:15,cue:'천천히 크게 돌리고, 반대로도.'},
+ {n:'어깨 돌리기',s:15,cue:'앞으로 다섯 번, 뒤로 다섯 번.'},
+ {n:'팔 크게 돌리기',s:15,cue:'양팔로 큰 원을 그린다.'},
+ {n:'손목, 발목 돌리기',s:15,cue:'깍지 끼고 손목, 한 발씩 발목.'},
+ {n:'고관절 돌리기',s:15,cue:'손은 허리에, 골반으로 큰 원.'},
+ {n:'가벼운 섀도우',s:120,cue:'백은 치지 말고, 코치 말에 맞춰 70% 힘으로.',shadow:1}];
+const W_BOX_S=[{n:'가볍게 뛰기',s:45,cue:'발끝으로 통통 가볍게.'},{n:'관절 돌리기',s:30,cue:'어깨, 손목, 고관절을 차례로 크게 돌린다.'},{n:'가벼운 섀도우',s:45,cue:'백은 치지 말고 70% 힘으로.',shadow:1}];
+const W_LIFT=[
+ {n:'가볍게 뛰기',s:120,cue:'제자리 걷기나 가볍게 뛰기로 몸에 열을 낸다.',mid:['좋아, 몸이 데워지고 있어.']},
+ {n:'팔 크게 돌리기',s:20,cue:'앞으로 열 번, 뒤로 열 번.'},
+ {n:'고관절 돌리기',s:20,cue:'손은 허리에, 골반으로 큰 원. 반대로도.'},
+ {n:'맨몸 스쿼트',s:40,cue:'천천히 열 개. 무릎은 발끝 방향.'},
+ {n:'어깨 풀기',s:20,cue:'팔을 W자로 만들어 견갑골을 모았다 폈다.'}];
+const W_LIFT_S=[{n:'가볍게 뛰기',s:45,cue:'제자리 걷기나 가볍게 뛰기.'},{n:'맨몸 스쿼트',s:30,cue:'천천히 열 개.'}];
+const W_RUN=[
+ {n:'다리 앞뒤로 흔들기',s:30,cue:'벽을 잡고 한쪽씩 15초.'},
+ {n:'다리 옆으로 흔들기',s:30,cue:'한쪽씩 15초.'},
+ {n:'걸으면서 런지',s:45,cue:'한 걸음씩 크게, 상체는 세우고.'},
+ {n:'엉덩이 차기',s:30,cue:'제자리에서 발뒤꿈치로 엉덩이를 차듯이.'},
+ {n:'빠르게 걷기',s:90,cue:'팔을 크게 흔들며 빠르게 걷는다.'}];
+const W_RUN_S=[{n:'다리 흔들기',s:30,cue:'앞뒤로 한쪽씩 15초.'},{n:'빠르게 걷기',s:60,cue:'팔을 크게 흔들며 빠르게.'}];
+const W_COOL=[
+ {n:'숨 고르기',s:20,cue:'천천히 걸으면서 코로 들이쉬고 입으로 길게 내쉰다.'},
+ {n:'가슴 열기',s:30,cue:'벽이나 문틀에 팔을 대고 몸을 돌려 가슴을 연다. 반대쪽도.'},
+ {n:'어깨 뒤',s:30,cue:'한 팔을 가슴 앞으로 당긴다. 15초씩.'},
+ {n:'손목',s:20,cue:'손바닥을 앞으로 밀고 손가락을 몸쪽으로 당긴다.'},
+ {n:'허벅지 앞',s:30,cue:'한 발씩 뒤로 잡아 당긴다. 15초씩.'},
+ {n:'햄스트링',s:30,cue:'다리를 펴고 상체를 숙인다. 반동 없이.'}];
+const SHADOW=['잽.','원투.','잽, 잽.','오른쪽 슬립.','왼쪽 슬립.','앞으로 스텝, 잽.','뒤로 빠져.','피벗.','숙여서 롤.','가드 올리고 움직여.'];
+const wMin=l=>Math.round(l.reduce((a,x)=>a+x.s,0)/60);
+if(S.warm==null)S.warm=1;if(S.cool==null)S.cool=1;
+let GS=null,gtok=0;
+async function guided(steps,title,kind){
+  const tk=++gtok;GS={tk,steps,title,kind,i:0,left:steps[0].s,total:steps[0].s,next:false,skip:false};
+  const live=()=>GS&&GS.tk===tk&&!GS.skip;
+  try{
+    for(let i=0;i<steps.length&&live();i++){
+      const st=steps[i];Object.assign(GS,{i,left:st.s,total:st.s,next:false});$('#post').textContent=st.n;gsUI();
+      await say((i===0?title+'. ':'')+st.n+'. '+st.cue);if(!live())break;
+      let last=performance.now(),half=false,cue=performance.now()+2500,beep=4;
+      while(live()&&!GS.next&&GS.left>0){
+        await new Promise(r=>setTimeout(r,200));const now=performance.now();GS.left=Math.max(0,GS.left-(now-last)/1000);last=now;
+        if(st.shadow&&now>cue&&GS.left>2){cue=now+4200+Math.random()*2500;const c=pick(SHADOW);$('#post').textContent=c;say(c,1.05)}
+        if(st.mid&&!half&&GS.left<st.s/2){half=true;say(pick(st.mid))}
+        if(st.s>=20&&GS.left<=beep-1&&beep>1){beep--;audio();tn(ac.currentTime+.02,880,.08,.25)}
+        gsUI()}
+      if(live()&&i<steps.length-1){audio();tn(ac.currentTime+.02,1320,.18,.3)}
+    }
+  }finally{if(GS&&GS.tk===tk){GS=null;ui()}}
+}
+function gsUI(){if(!GS)return;const st=GS.steps[GS.i],o=C*(1-GS.left/GS.total);
+  document.body.dataset.ph='round';document.body.dataset.paused='';
+  $('#phase').textContent=GS.title+' '+(GS.i+1)+' / '+GS.steps.length;$('#time').textContent=fmt(GS.left);
+  $('#pr').style.strokeDashoffset=o;$('#prg').style.strokeDashoffset=o;
+  $('#pips').innerHTML=GS.steps.map((_,i)=>`<i class="${i<GS.i?'d':i===GS.i?'c':''}"></i>`).join('');
+  $('#lvTag').textContent=GS.title;$('#tpTag').textContent='약 '+Math.max(1,wMin(GS.steps))+'분';
+  $('#call').textContent=st.cue;$('.dir').hidden=true;$('#lift').hidden=true;
+  $('#goT').textContent=GS.i<GS.steps.length-1?'다음 동작':'끝내기';$('#go').dataset.s='play';$('#go').disabled=false;
+  $('#test').hidden=false;$('#test').disabled=false;$('#test').textContent=GS.title+' 건너뛰기';$('#stop').disabled=false;miniUI()}
+
 /* ================= day rotation ================= */
 const DN={box:'복싱',A:'근력 A',B:'근력 B',C:'연타',R:'러닝'};
 const DSUB={box:'디펜스 · 콤보 · 리액션',A:'밀기와 다리',B:'당기기와 팔',C:'쉬지 않고 연타 · 파워샷',R:'편한 속도로 달리기'};
@@ -961,10 +1030,17 @@ function liftStart(d,short,fromToday,i=0){
   SK='lift';clearInterval(STK);SS={day:d,list:dayEx(d).slice(0,short?4:99),short,today:fromToday,i,set:1,ph:'work',left:0,total:1,paused:false,sets:{},t0:Date.now()};
   if(!SS.list.length){SS=null;return}
   prefill();showPlayer(true);$('#pTitle').textContent=DAYS[d].name+(short?' · 짧게':'');$('#player').style.setProperty('--pc','#3d63ff');
-  audio();awake();say(DAYS[d].name+'. '+DAYS[d].sub+'. 시작.').then(announce);strUI()}
+  const e0=E(SS.list[SS.i]),L0=S.lift[SS.list[SS.i]],r25=x=>Math.max(0,Math.round(x/2.5)*2.5);SS.wu=[];SS.wui=0;
+  if(!e0.bw&&L0){const w=L0.next!=null?L0.next:L0.w;if(w>=10){SS.wu=[{w:r25(w*.5),r:10},{w:r25(w*.7),r:5}];if(short)SS.wu=[SS.wu[1]];SS.w=SS.wu[0].w;SS.r=SS.wu[0].r}}
+  audio();awake();
+  if(S.warm&&i===0){const me=SS;SS.ph='warm';guided(short?W_LIFT_S:W_LIFT,'웜업','warm').then(()=>{if(SS!==me||SS.ph!=='warm')return;SS.ph='work';say(DAYS[d].name+'. 본운동 시작.').then(announce);strUI()})}
+  else say(DAYS[d].name+'. '+DAYS[d].sub+'. 시작.').then(announce);
+  strUI()}
+const inWU=()=>SS&&SS.i===0&&SS.wu&&SS.wui<SS.wu.length;
 function prefill(){const id=SS.list[SS.i];if(!id)return;const e=E(id),L=S.lift[id];SS.w=L?(L.next!=null?L.next:L.w):0;SS.r=L&&e.bw&&L.r?Math.max(...L.r):e.r}
 function exLine(id,inS){const e=inS?sE(id):E(id),L=S.lift[id];return e.s+'세트 × '+e.r+'회'+(e.side?' (한쪽씩)':'')+' · 휴식 '+e.rest+'초'+(L?' · 지난번 '+(e.bw?'':fmtW(L.w)+'kg × ')+L.r.join(', '):'')}
 function announce(){if(!SS)return;const id=SS.list[SS.i],e=sE(id),L=S.lift[id];
+  if(inWU()){const u=SS.wu[SS.wui];say(e.n+' 웜업 세트. '+fmtW(u.w)+'킬로로 '+u.r+'개, 가볍게.');return}
   let t=e.n+'. '+e.s+'세트 '+e.r+'회'+(e.side?', 한쪽씩':'')+'.';
   if(L&&!e.bw)t+=L.next>L.w?' 오늘은 '+fmtW(L.next)+'킬로로 올려봐.':' 지난번 '+fmtW(L.w)+'킬로.';
   say(t)}
@@ -986,10 +1062,11 @@ function nextEx(msg){const e=sE(SS.list[SS.i]);
   else{finishDay((msg||'')+' 근력 끝. 오늘 근력 데이 끝. 수고했어.');return}
   strUI()}
 function finishDay(msg){clearInterval(STK);const n=Object.values(SS.sets).reduce((a,x)=>a+x.length,0),mins=Math.min(150,(Date.now()-SS.t0)/60000);
-  SS.ph='done';if(n){markDone(SS.day);S.liftN=(S.liftN||0)+1;SESS.sets=n;logDay(h=>{h.lift=SS.day;h.sets=(h.sets||0)+n;h.min=(h.min||0)+mins})}sleepOK();say(msg);strUI();render();if(n)showFin()}
+  SS.ph='done';if(n){markDone(SS.day);S.liftN=(S.liftN||0)+1;SESS.sets=n;logDay(h=>{h.lift=SS.day;h.sets=(h.sets||0)+n;h.min=(h.min||0)+mins})}sleepOK();say(msg);strUI();render();if(n){if(S.cool){const me=SS;guided(W_COOL,'스트레칭','cool').then(()=>{if(SS===me)showFin()})}else showFin()}}
 function strGo(){
   if(!SS)return;audio();
   if(SS.ph==='done'){liftStart(SS.day,SS.short,SS.today);return}
+  if(SS.ph==='work'&&inWU()){SS.wui++;if(inWU()){const u=SS.wu[SS.wui];SS.w=u.w;SS.r=u.r;say('좋아. 휴식 45초.');rest(45,announce)}else{prefill();say('좋아. 이제 본 세트. 휴식 60초.');rest(60,announce)}strUI();return}
   if(SS.ph==='work'){const id=SS.list[SS.i],e=sE(id);(SS.sets[id]=SS.sets[id]||[]).push({w:SS.w,r:SS.r});
     if(SS.set<e.s){SS.set++;say('좋아. 휴식 '+e.rest+'초.');rest(e.rest,()=>say('세트 '+SS.set+'. 시작.'))}
     else nextEx(saveLift(id)||'좋아.')}
@@ -1000,12 +1077,13 @@ function strStop(){if(!SS||SS.ph==='done')return;speechSynthesis&&speechSynthesi
   else{clearInterval(STK);SS=null;SK=null;sleepOK();showPlayer(false);render()}}
 function strSkip(){if(!SS||!(SS.ph==='work'||SS.ph==='rest'))return;clearInterval(STK);saveLift(SS.list[SS.i]);SS.cb=null;nextEx('건너뛸게.')}
 function strUI(){
+  if(GS){gsUI();return}
   const s=SS;if(!s)return;const list=s.list,ph=s.ph,id=ph!=='done'?list[s.i]:null,e=id&&sE(id);
   document.body.dataset.ph=ph==='rest'?'rest':ph==='work'?'round':'idle';document.body.dataset.paused='';
   $('#lvTag').textContent=DAYS[s.day].name+' · '+DAYS[s.day].sub;$('#tpTag').textContent=ph==='done'?'끝':(s.i+1)+' / '+list.length;
   $('.dir').hidden=true;$('#micTag').hidden=true;$('#test').hidden=false;
   $('#time').textContent=ph==='rest'?fmt(s.left):ph==='work'?'×'+s.r:'끝';
-  $('#phase').textContent=ph==='work'?'세트 '+s.set+' / '+e.s:ph==='rest'?'휴식':'오늘 끝';
+  $('#phase').textContent=ph==='work'?(inWU()?'웜업 세트 '+(s.wui+1)+' / '+s.wu.length:'세트 '+s.set+' / '+e.s):ph==='rest'?'휴식':'오늘 끝';
   const o=ph==='rest'?C*(1-s.left/s.total):C*(1-(ph==='done'?1:s.i/list.length));
   $('#pr').style.strokeDashoffset=o;$('#prg').style.strokeDashoffset=o;
   const cur=ph==='done'?list.length:s.i;
@@ -1014,7 +1092,7 @@ function strUI(){
   if(e){$('#post').textContent=e.n;$('#call').textContent=exLine(id,1);$('#lcue').textContent=e.cue;$('#stpW').hidden=!!e.bw;$('#lw').textContent=fmtW(s.w);$('#lr').textContent=s.r}
   else{$('#post').textContent='수고했어요';$('#call').textContent=Object.keys(s.sets).length?'오늘 근력 끝. 기록 탭에서 무게 변화를 볼 수 있어요.':'기록된 세트가 없어요.'}
   $('#goT').textContent=ph==='done'?'다시 하기':ph==='work'?'세트 완료':'바로 다음 세트';$('#go').dataset.s='play';$('#go').disabled=false;
-  $('#stop').disabled=ph==='done';$('#test').disabled=!(ph==='work'||ph==='rest');
+  $('#stop').disabled=ph==='done';$('#test').textContent='다음 운동';$('#test').disabled=!(ph==='work'||ph==='rest');
   miniUI();
 }
 
@@ -1024,6 +1102,7 @@ $('#ticks').innerHTML=Array.from({length:60},(_,i)=>{const a=i/60*2*Math.PI,m=i%
 const fmt=s=>{s=Math.ceil(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 function showPlayer(on){$('#player').hidden=!on;document.documentElement.style.overflow=on?'hidden':'';miniUI()}
 function miniUI(){const act=sessionActive(),hid=$('#player').hidden;$('#mini').hidden=!(act&&hid);if(!act||!hid)return;
+  if(GS){$('#miniT').textContent=GS.title+' · '+GS.steps[GS.i].n;$('#miniC').textContent=fmt(GS.left);return}
   if(SK==='lift'&&SS){$('#miniT').textContent=E(SS.list[SS.i]).n+' · '+(SS.ph==='rest'?'휴식':'세트 '+SS.set);$('#miniC').textContent=SS.ph==='rest'?fmt(SS.left):'×'+SS.r}
   else if(run){$('#miniT').textContent=(SPEC?SPEC.title:'')+' · '+(run.phase==='rest'?'휴식':X&&X.t===4?'러닝':'라운드 '+run.round+'/'+run.n);$('#miniC').textContent=fmt(run.left)}}
 function tick(){
@@ -1031,6 +1110,7 @@ function tick(){
   $('#time').textContent=fmt(left);$('#pr').style.strokeDashoffset=o;$('#prg').style.strokeDashoffset=o;miniUI();
 }
 function ui(){
+  if(GS){gsUI();return}
   if(SK==='lift'&&SS){strUI();return}
   $('#lift').hidden=true;$('#test').hidden=true;
   const r=run,busy=r&&r.phase!=='done'&&r.phase!=='preview';
@@ -1133,9 +1213,9 @@ function nextDays(t){const a=[];let cur=t,ll=S.lastLift;for(let i=0;i<3;i++){if(
 function renderToday(){
   const t=todayType(),sh=isShort(),now=new Date(),dstr=(now.getMonth()+1)+'월 '+now.getDate()+'일 '+W7[now.getDay()]+'요일',done=S.done[today()]===t;
   let meta='',extra='';
-  if(t==='A'||t==='B'){const n=dayEx(t).slice(0,sh?4:99).length;meta=`<span>${n}개 운동</span><span>약 ${Math.round(sTot(t,sh))}분</span>${sh?'<span>세트 2개씩</span>':''}`}
-  else if(t==='R'){const m=sh?Math.min(12,S.runMin):S.runMin;meta=`<span>${m}분</span><span>5분마다 알려줘요</span>`;extra=`<div class="runs">${[10,15,20,30,40].map(m=>`<button data-run="${m}" class="${S.runMin===m?'on':''}">${m}분</button>`).join('')}</div>`}
-  else{const p=daySpec(t).plan,secs=p.length*S.len+(p.length-1)*S.rest;meta=`<span>${p.length}라운드</span><span>약 ${Math.round(secs/60)}분</span>`}
+  if(t==='A'||t==='B'){const n=dayEx(t).slice(0,sh?4:99).length;meta=`<span>${n}개 운동</span><span>약 ${Math.round(sTot(t,sh)+(S.warm?wMin(sh?W_LIFT_S:W_LIFT):0))}분</span>${S.warm?`<span>웜업 ${wMin(sh?W_LIFT_S:W_LIFT)}분 포함</span>`:''}${sh?'<span>세트 2개씩</span>':''}`}
+  else if(t==='R'){const m=sh?Math.min(12,S.runMin):S.runMin;meta=`<span>${m}분</span>${S.warm?`<span>웜업 ${wMin(sh?W_RUN_S:W_RUN)}분 먼저</span>`:''}<span>5분마다 알려줘요</span>`;extra=`<div class="runs">${[10,15,20,30,40].map(m=>`<button data-run="${m}" class="${S.runMin===m?'on':''}">${m}분</button>`).join('')}</div>`}
+  else{const p=daySpec(t).plan,secs=p.length*S.len+(p.length-1)*S.rest;const wm=S.warm?wMin(sh?W_BOX_S:W_BOX):0;meta=`<span>${p.length}라운드</span><span>약 ${Math.round(secs/60)+wm}분</span>${wm?`<span>웜업 ${wm}분 포함</span>`:''}`}
   const art=t==='A'||t==='B'?ART.lift:ART[t];
   const nx=nextDays(t);
   const mon=new Date(now);mon.setDate(now.getDate()-((now.getDay()+6)%7));
@@ -1218,7 +1298,7 @@ function renderLift(){
 }
 function renderSet(){
   const sg=(el,opts,key)=>{$(el).innerHTML=opts.map(([v,t])=>`<button data-v="${v}" data-key="${key}" class="${S[key]==v?'on':''}">${t}</button>`).join('')};
-  sg('#sLen',[[120,'2분'],[180,'3분']],'len');sg('#sRest',[[30,'30초'],[60,'1분']],'rest');sg('#sN',[[2,'2'],[3,'3'],[4,'4'],[5,'5'],[6,'6']],'n');sg('#sRun',[[10,'10'],[15,'15'],[20,'20'],[30,'30'],[40,'40']],'runMin');sg('#sMic',[[0,'끄기'],[1,'켜기']],'mic');
+  sg('#sLen',[[120,'2분'],[180,'3분']],'len');sg('#sRest',[[30,'30초'],[60,'1분']],'rest');sg('#sN',[[2,'2'],[3,'3'],[4,'4'],[5,'5'],[6,'6']],'n');sg('#sRun',[[10,'10'],[15,'15'],[20,'20'],[30,'30'],[40,'40']],'runMin');sg('#sWarm',[[1,'켜기'],[0,'끄기']],'warm');sg('#sCool',[[1,'켜기'],[0,'끄기']],'cool');sg('#sMic',[[0,'끄기'],[1,'켜기']],'mic');
   $('#sens').value=S.sens;$('#sensV').textContent=S.sens+' / 9';
   $('#rate').value=S.rate;$('#rateV').textContent='×'+(+S.rate).toFixed(2);
   $('#pitch').value=S.pitch;$('#pitchV').textContent=S.pitch<.85?'낮게':S.pitch<1.05?'보통':'높게';
@@ -1281,9 +1361,9 @@ $('#tabbar').onclick=e=>{const b=e.target.closest('button');if(b)setPage(b.datas
 $('#mini').onclick=()=>showPlayer(true);
 $('#finClose').onclick=()=>{if(run&&!run.rated&&run.phase==='done')autoRate();if(SK==='lift'&&SS&&SS.ph==='done'){SS=null;SK=null}if(run&&run.phase==='done')run=null;$('#fb').hidden=true;finHide();showPlayer(false);setPage('today')};
 $('#pMin').onclick=()=>{if(!sessionActive()){if(run&&!run.rated&&run.phase==='done')autoRate();if(SK==='lift'&&SS&&SS.ph==='done'){SS=null;SK=null}if(run&&run.phase==='done'&&run.rated)run=null;$('#fb').hidden=true}showPlayer(false);render()};
-$('#go').onclick=()=>SK==='lift'&&SS?strGo():go();
-$('#stop').onclick=()=>SK==='lift'&&SS?strStop():stop();
-$('#test').onclick=()=>strSkip();
+$('#go').onclick=()=>GS?(GS.next=true):SK==='lift'&&SS?strGo():go();
+$('#stop').onclick=()=>{if(GS){const k=GS.kind;GS.skip=true;if(k==='cool')return;GS=null}SK==='lift'&&SS?strStop():stop()};
+$('#test').onclick=()=>GS?(GS.skip=true):strSkip();
 $('#test2').onclick=()=>test();
 $('#lift').onclick=e=>{const b=e.target.closest('button');if(!b||!SS)return;const d=+b.dataset.d;if(b.dataset.k==='w')SS.w=Math.max(0,Math.round((SS.w+d)*10)/10);else SS.r=Math.max(0,SS.r+d);strUI()};
 $('#fb').onclick=e=>{const b=e.target.closest('.fbb button');if(b)rate(b.dataset.k)};
