@@ -375,7 +375,7 @@ body.isfin .player .clock,body.isfin .player .meta,body.isfin .player .coach,bod
   <div class="help small" style="display:grid;gap:6px">
     <p>오소독스(왼발 앞) 기준이에요.</p>
     <p>코치 목소리가 안 나오면 폰 설정 → 텍스트 음성 변환에서 Google 한국어 음성을 설치해 주세요.</p>
-    <p>앱 버전 3.0 · 콤보 36개 · 프로그램 7개</p>
+    <p>앱 버전 3.1 · 콤보 36개 · 프로그램 7개</p>
   </div>
 </section>
 </main>
@@ -502,6 +502,10 @@ const MV={
  so:{say:'스텝 백',name:'뒤로 한 발',tip:'뒷발 먼저, 앞발이 따라온다. 빠지는 동안 가드는 얼굴에 그대로.'},
  pv:{say:'피벗',name:'왼발 축으로 돌기',tip:'왼발 앞꿈치를 축으로 오른발을 크게 돌려 몸을 왼쪽으로 튼다. 돌고 나면 상대 옆이 보인다.'}
 };
+/* every set ends with a roll toward the hand that threw the last punch (odd = left hand, even = right hand, body shots too) */
+const ROLLS=new Set(['roll','rl','rr']);
+function endRoll(a){a=[...a];let i=a.length-1;while(i>=0&&!tokP(a[i]))i--;if(i<0||a.slice(i+1).some(t=>ROLLS.has(t)))return a;a.splice(i+1,0,(+tokP(a[i])[2])%2?'rl':'rr');return a}
+const er=s=>endRoll(s.split(' ')).join(' ');
 function tokSay(t,num){const m=tokP(t);if(!m)return MV[t]?MV[t].say:t;const n=+m[2];let w=num?(m[3]?'바디 ':'')+PK[n]:(m[3]?PN[n].replace(/(훅|어퍼)$/,'바디 $1').replace(/^(잽|크로스)$/,'바디 $1'):PN[n]);return (m[1]?'파워 ':'')+w}
 function tokName(t){const m=tokP(t);if(!m)return MV[t]?MV[t].name:t;const n=+m[2];return n+' '+(m[3]?'바디 ':'')+PN[n]+(m[1]?' 전력':'')}
 const cnum=()=>S.cnum!==0;
@@ -510,7 +514,7 @@ const namesOf=seq=>seq.split(' ').map(tokName).join(' · ');
 function setCall(seq,pre){const el=$('#post');el.textContent=(pre?pre+' ':'')+callOf(seq);const sm=document.createElement('small');sm.className='pn';sm.textContent=namesOf(seq);el.append(sm)}
 const CS={jabSlip:'2',pull:'2',crossSlip:'3',hookR:'3',hookL:'2',body:'1 2',upper:'3 2',press:'1 2',pivot:'3 2',open:'1 2 3',feint:'1',jc:'3 2',jHook:'3 2',dbl:'1 2',bodyHead:'2 3',three:'3 2 3',jabCatch:'1 2',jabIn:'2 3',crossRoll:'2',crossBody:'3b 3',blockR:'2 3',blockL:'3 2',bodyL:'3 2',upperBack:'1 2',retreat:'1 2',chase:'1 1 2',gap:'1 2 3 2',jj:'1 2 3',jcPull:'2 3 2',bodyBody:'1 2 3',upperHook:'2 3',four:'3 2 3',parry:'1 2',jcParry:'3 2'};
 const PP={open:'지금!',feint:'페인트야. 가드 그대로,'};
-for(const k in D){D[k].cs=CS[k]||'1 2';D[k].pp=PP[k]||''}
+for(const k in D){D[k].cs=er(CS[k]||'1 2');D[k].pp=PP[k]||''}
 const postOf=d=>(d.pp?d.pp+' ':'')+callOf(d.cs);
 const LV=[
  {g:'잽',name:'잽 슬립',desc:'처음엔 하나만. 잽이 오면 오른쪽으로 슬립하고 크로스.',drills:['jabSlip'],mode:'block',reps:8},
@@ -765,7 +769,7 @@ async function drill(d,T,ok){
   audio();let t=ac.currentTime+.05,ms=0;
   d.hits.forEach(h=>{SND[h](t+ms/1000);setTimeout(()=>lit(h),ms+50);ms+=HD[h]||T.hit});
   await wait(ms+120,ok);
-  setCall(d.cs,d.pp);const t0=performance.now(),np=d.cs.split(' ').length;
+  setCall(d.cs,d.pp);const t0=performance.now(),np=npunch(d.cs.split(' '));
   await say(postOf(d),T.r+.1);if(!ok())throw 0;
   if(M.on&&run&&run.phase==='round'){
     await wait(450+np*220,ok);const hs=hitsSince(t0);
@@ -779,12 +783,13 @@ async function drill(d,T,ok){
 async function finisher(ok){
   $('#call').textContent='마지막! 몰아쳐!';$('#post').textContent='';
   await say('마지막 20초! 몰아쳐! 끝까지!',1.15);if(!ok())throw 0;
-  while(true){const q=pick(FIN);setCall(q);await say(callOf(q),1.25);if(!ok())throw 0;await wait(500,ok)}
+  while(true){const q=er(pick(FIN));setCall(q);await say(callOf(q),1.25);if(!ok())throw 0;await wait(500,ok)}
 }
+async function endRule(ok,r){if(!run.ex)run.ex=new Set();if(run.ex.has('end'))return;run.ex.add('end');const c='끝은 항상 롤. 오른손으로 끝나면 오른쪽, 왼손으로 끝나면 왼쪽.';$('#post').textContent=c;await say(c,r);if(!ok())throw 0;await wait(400,ok)}
 async function drillLoop(tk,ep,round){
   const ok=()=>alive(tk)&&run.ep===ep;
   const L=X.weak?{drills:X.ids,mode:'block',reps:3}:LV[X.lv],T=TP[X.tp],next=queue(L,round);
-  try{await wait(1200,ok);while(true){
+  try{await wait(1200,ok);await endRule(ok,T.r);while(true){
     if(run.left<=20&&S.len>40){await finisher(ok);break}
     const d=next();if(await drill(d,T,ok)==='again'){await wait(900,ok);await drill(d,T,ok)}
     if(run.left>23&&Math.random()<.35){await wait(T.gap*.4,ok);const c=pick(CHAT);$('#post').textContent=c;await say(c,T.r+.05);if(!ok())throw 0;await wait(T.gap*.6,ok)}
@@ -794,14 +799,15 @@ async function drillLoop(tk,ep,round){
 async function comboLoop(tk,ep){
   const ok=()=>alive(tk)&&run.ep===ep,C=CB[X.cb],T=TP[X.tp],ti=X.tp;
   const sp=async(t,r)=>{await say(t,r);if(!ok())throw 0};
-  const fr=()=>1-run.left/run.total,full=k=>C.p.slice(0,k).join(' '),fast=()=>C.p.join(' ');
+  const fr=()=>1-run.left/run.total,P=endRoll(C.p),full=k=>endRoll(C.p.slice(0,k)).join(' '),fast=()=>P.join(' ');
   const show=(a,b)=>{if(a!=null)$('#call').textContent=a;$('#post').textContent=b||''};
-  const hasMv=C.p.some(isMv);
+  const hasMv=P.some(isMv),hasMv0=C.p.some(isMv);
   try{
     await wait(1000,ok);
     show(C.sit);await sp(C.sit,T.r);
     if(!run.ex)run.ex=new Set();
     for(const t of [...new Set(C.p.filter(isMv))]){if(run.ex.has(t))continue;run.ex.add(t);show(MV[t].say+' · '+MV[t].tip);await sp(MV[t].say+'. '+MV[t].tip,T.r)}
+    await endRule(ok,T.r);
     if(X.iv){
       show('인터벌 · 30초 전력, 30초 가볍게');await sp('30초 인터벌. 30초는 이 콤보를 전력으로, 30초는 가볍게 잽 던지며 움직여.',T.r);
       setCall(fast());await sp(callOf(fast()),T.r);
@@ -818,17 +824,17 @@ async function comboLoop(tk,ep){
     const per=steps.length>3?4:6;let si=0,rep=0,miss=0,late=0;
     show('쌓기 · '+C.sit);await sp('처음 두 개부터 쌓는다.',T.r);
     while(fr()<.4){
-      const k=steps[si],c=full(k),t0=performance.now(),kp=npunch(C.p.slice(0,k));show(null,'');setCall(c);await sp(callOf(c),T.r);await wait(500+k*T.hit,ok);
+      const k=steps[si],c=full(k),t0=performance.now(),kp=npunch(C.p.slice(0,k));show(null,'');setCall(c);await sp(callOf(c),T.r);await wait(500+(k+1)*T.hit,ok);
       if(M.on&&kp){const n=hitsSince(t0).length;if(n===0){miss++;if(miss>=2){miss=0;show(null,'손 나가야지!');await sp('손 나가야지! 다시.',T.r)}}else if(n<kp&&Math.random()<.3){show(null,'끝까지 다 쳐');await sp('끝까지 다 쳐.',T.r)}else miss=0}
       if(++rep>=per&&si<steps.length-1){si++;rep=0;const w=C.p[steps[si]-1];show(null,tokName(w)+' 붙인다');await sp(tokSay(w,cnum())+' 붙인다.',T.r)}
     }
     const b0=[650,520,420][ti];let b=b0,n=0;
     show('박자 · 낮은 톡은 준비, 높은 틱 한 번에 펀치 하나','');setCall(full(C.p.length));await sp(hasMv?'이제 박자. 틱 소리 한 번에 동작 하나. 피하는 것도 틱 하나. 마지막 펀치도 같은 속도.':'이제 박자. 틱 소리 한 번에 펀치 하나. 마지막 펀치도 같은 속도.',T.r);
     while(fr()<.7){
-      audio();const t=ac.currentTime+.08;click(t,false);for(let i=1;i<=C.p.length;i++)click(t+i*b/1000,true);
+      audio();const t=ac.currentTime+.08;click(t,false);for(let i=1;i<=P.length;i++)click(t+i*b/1000,true);
       const tw=performance.now()+80;
-      await wait((C.p.length+3)*b,ok);
-      if(M.on&&!hasMv){const hs=hitsSince(tw);if(hs.length>=3){const iv=hs.slice(1).map((h,i)=>h-hs[i]),av=iv.slice(0,-1).reduce((a,x)=>a+x,0)/(iv.length-1);RS.tn++;if(iv[iv.length-1]>av*1.35){late++;RS.late++}}}
+      await wait((P.length+3)*b,ok);
+      if(M.on&&!hasMv0){const hs=hitsSince(tw);if(hs.length>=3){const iv=hs.slice(1).map((h,i)=>h-hs[i]),av=iv.slice(0,-1).reduce((a,x)=>a+x,0)/(iv.length-1);RS.tn++;if(iv[iv.length-1]>av*1.35){late++;RS.late++}}}
       if(++n%4===0){b=Math.max(b0*.7,b*.94);
         if(late>=2){late=0;show(null,'마지막 펀치가 늦어');await sp('마지막 펀치가 늦어. 같은 속도로.',T.r)}
         else if(n%8===0){late=0;const tip=M.on?'좋아, 박자 일정해.':pick(TTIP);show(null,tip);await sp(tip,T.r)}}
@@ -852,6 +858,7 @@ async function reactLoop(tk,ep){
     await wait(800,ok);
     $('#call').textContent='잽 던지면서 움직여. 소리 나는 순간 바로.';$('#post').textContent='';
     await sp('리액션. 잽 던지면서 움직여. 소리 나는 순간 바로.',T.r);
+    await endRule(ok,T.r);
     let n=0,best=1e9,fast=false;
     while(true){
       if(!fast&&run.left<=20){fast=true;$('#call').textContent='마지막 20초. 더 자주 온다.';await sp('마지막 20초. 더 자주 온다.',1.1)}
@@ -981,7 +988,7 @@ async function start(spec){
         $('#call').textContent='휴식. 숨 고르고 아래에서 하나 눌러주세요.';
         say('라운드 끝. '+(M.on&&RS.p?'펀치 '+RS.p+'개. ':'')+(x.t===2&&RS.rt.length?'평균 반응 '+avg(RS.rt)+'초. ':'')+'숨 고르고, 이번 라운드 어땠는지 눌러주세요.');
         let said=false;
-        await count(tk,S.rest,()=>{if(!said&&run.left<=10){said=true;const nr=resolve(plan[r]),nx=spec.announce?'':nr.prog?' '+CB[nr.cb].name+'. '+callOf(CB[nr.cb].p.join(' ')):' '+labelOf(nr)+'.';$('#call').textContent='곧 라운드 '+(r+1)+'.'+nx;say('10초 뒤 라운드 '+(r+1)+'.'+nx)}});
+        await count(tk,S.rest,()=>{if(!said&&run.left<=10){said=true;const nr=resolve(plan[r]),nx=spec.announce?'':nr.prog?' '+CB[nr.cb].name+'. '+callOf(endRoll(CB[nr.cb].p).join(' ')):' '+labelOf(nr)+'.';$('#call').textContent='곧 라운드 '+(r+1)+'.'+nx;say('10초 뒤 라운드 '+(r+1)+'.'+nx)}});
         if(!run.rated)autoRate();
       }
     }
@@ -1037,7 +1044,7 @@ function prevEnd(tk){if(alive(tk))run=null;ui()}
 async function preview(id){const tk=prevBegin();if(!tk)return;try{await drill(D[id],TP[S.tps[0]],()=>alive(tk))}catch(e){}prevEnd(tk)}
 async function previewAll(ids){const tk=prevBegin();if(!tk)return;const ok=()=>alive(tk);try{for(const id of ids){const d=D[id];await say(mvName(id));if(!ok())throw 0;await wait(250,ok);let ms=0;const t=ac.currentTime+.05;d.hits.forEach(h=>{SND[h](t+ms/1000);setTimeout(()=>lit(h),ms+50);ms+=HD[h]||480});await wait(ms+900,ok);SND[d.hits[0]]&&d.hits.length===1&&(SND[d.hits[0]](ac.currentTime+.05),lit(d.hits[0]));await wait(1300,ok)}}catch(e){}prevEnd(tk)}
 async function previewReact(id){const tk=prevBegin();if(!tk)return;const ok=()=>alive(tk),d=D[id];try{let ms=0;const t=ac.currentTime+.05;d.hits.forEach(h=>{SND[h](t+ms/1000);setTimeout(()=>lit(h),ms+50);ms+=HD[h]||480});await wait(ms+100,ok);await say(rxa(id))}catch(e){}prevEnd(tk)}
-async function previewCombo(){const tk=prevBegin();if(!tk)return;const C=CB[S.cb],ok=()=>alive(tk);try{await say(C.sit);if(!ok())throw 0;await say(callOf(C.p.join(' ')));if(!ok())throw 0;for(const t of [...new Set(C.p.filter(isMv))]){await say(MV[t].say+'. '+MV[t].tip);if(!ok())throw 0}await say('박자는 이렇게.');if(!ok())throw 0;const b=[650,520,420][S.tps[1]],t=ac.currentTime+.08;click(t,false);for(let i=1;i<=C.p.length;i++)click(t+i*b/1000,true);await wait((C.p.length+2)*b,ok)}catch(e){}prevEnd(tk)}
+async function previewCombo(){const tk=prevBegin();if(!tk)return;const C=CB[S.cb],ok=()=>alive(tk);try{await say(C.sit);if(!ok())throw 0;await say(callOf(endRoll(C.p).join(' ')));if(!ok())throw 0;for(const t of [...new Set(C.p.filter(isMv))]){await say(MV[t].say+'. '+MV[t].tip);if(!ok())throw 0}await say('박자는 이렇게.');if(!ok())throw 0;const b=[650,520,420][S.tps[1]],t=ac.currentTime+.08;const P=endRoll(C.p);click(t,false);for(let i=1;i<=P.length;i++)click(t+i*b/1000,true);await wait((P.length+2)*b,ok)}catch(e){}prevEnd(tk)}
 async function test(){const tk=prevBegin();if(!tk)return;const ok=()=>alive(tk);try{await say('왼쪽.');SND.hookL(ac.currentTime+.05);await wait(900,ok);await say('오른쪽.');SND.hookR(ac.currentTime+.05);await wait(900,ok);await say('정면.');SND.upper(ac.currentTime+.05);await wait(900,ok);await say('라운드 시작 공.');bell(1);await wait(1600,ok)}catch(e){}prevEnd(tk)}
 
 /* ================= warm-up & cool-down ================= */
@@ -1381,7 +1388,7 @@ function renderTrain(){
 function renderCombo(){
   const c=CB[S.cb],mv=[...new Set(c.p.filter(isMv))];
   $('#drTitle').textContent='이번 콤보';$('#drDesc').textContent='한 라운드 내내 이 콤보 하나만';
-  $('#cards').innerHTML=`<article class="card dc" style="grid-column:1/-1"><div class="seq">${c.p.map(w=>`<b${isMv(w)?' class="mv"':''}>${tokSay(w,cnum())}<small>${tokName(w).replace(/^\d+ /,'')}</small></b>`).join('<i>→</i>')}</div><div class="flow"><div><span class="tag2 op">상황</span><span>${c.sit}</span></div><div><span class="tag2 me">이유</span><span>${c.why}</span></div></div>${mv.length?`<div class="mvt">${mv.map(t=>`<p><b>${MV[t].say}</b> ${MV[t].tip}</p>`).join('')}</div>`:''}<button class="play" data-c="1">${PLAY}들어보기</button></article>`+`<article class="card dc"><h3>펀치 번호</h3><div class="nums">${[1,2,3,4,5,6].map(n=>`<span><b>${n}</b>${PN[n]}</span>`).join('')}</div><p class="tip">오소독스 기준. "원, 투, 쓰리"는 잽, 크로스, 왼손 훅이에요. 몸통은 앞에 "바디"를 붙여서 "바디 쓰리"처럼 불러요. 설정에서 이름으로 부르게 바꿀 수 있어요.</p></article>`+`<article class="card dc"><h3>콤보 속 방어와 발</h3><p class="tip">파란 칸은 피하거나 움직이는 동작이에요. 슬립, 롤, 풀백, 막고, 스텝 인, 스텝 백, 피벗. 처음 나올 때 코치가 어떻게 하는지 말로 알려줘요. 백을 치지 않는 틱도 하나로 세요.</p></article>`+PH.map(([t,d],i)=>`<article class="card dc"><div class="ch"><span class="no">${i+1}</span><h3>${t.replace(/^\d+\.\s*/,'')}</h3></div><p class="tip">${d}</p></article>`).join('');
+  $('#cards').innerHTML=`<article class="card dc" style="grid-column:1/-1"><div class="seq">${endRoll(c.p).map(w=>`<b${isMv(w)?' class="mv"':''}>${tokSay(w,cnum())}<small>${tokName(w).replace(/^\d+ /,'')}</small></b>`).join('<i>→</i>')}</div><div class="flow"><div><span class="tag2 op">상황</span><span>${c.sit}</span></div><div><span class="tag2 me">이유</span><span>${c.why}</span></div></div>${mv.length?`<div class="mvt">${mv.map(t=>`<p><b>${MV[t].say}</b> ${MV[t].tip}</p>`).join('')}</div>`:''}<button class="play" data-c="1">${PLAY}들어보기</button></article>`+`<article class="card dc"><h3>펀치 번호</h3><div class="nums">${[1,2,3,4,5,6].map(n=>`<span><b>${n}</b>${PN[n]}</span>`).join('')}</div><p class="tip">오소독스 기준. "원, 투, 쓰리"는 잽, 크로스, 왼손 훅이에요. 몸통은 앞에 "바디"를 붙여서 "바디 쓰리"처럼 불러요. 설정에서 이름으로 부르게 바꿀 수 있어요.</p></article>`+`<article class="card dc"><h3>콤보 속 방어와 발</h3><p class="tip">파란 칸은 피하거나 움직이는 동작이에요. 슬립, 롤, 풀백, 막고, 스텝 인, 스텝 백, 피벗. 처음 나올 때 코치가 어떻게 하는지 말로 알려줘요. 백을 치지 않는 틱도 하나로 세요.</p></article>`+PH.map(([t,d],i)=>`<article class="card dc"><div class="ch"><span class="no">${i+1}</span><h3>${t.replace(/^\d+\.\s*/,'')}</h3></div><p class="tip">${d}</p></article>`).join('');
   const mins=n=>Math.round((n*S.len+(n-1)*S.rest)/60);
   $('#pgBox').innerHTML=`<div class="sec"><h2>프로그램</h2><span>라운드마다 다른 콤보</span></div><div class="cards">${PROG.map(g=>{const op=PGV===g.id,dn=S.pgDone&&S.pgDone[g.id];return`<article class="card dc"><div class="ch"><span class="no w">${g.ix.length}R</span><div><h3>${g.name}</h3><p class="small">약 ${mins(g.ix.length)}분${g.iv?' · 30초 인터벌':''}${dn?' · 완주 '+dn.slice(5).replace('-','/'):''}</p></div></div><p class="tip">${g.desc}</p>${op?`<ol class="pgl">${g.ix.map((i,r)=>`<li><span>${r+1}</span><div>${CB[i].name}<small>${CB[i].p.map(w=>tokSay(w,false)).join(', ')}</small></div></li>`).join('')}</ol>`:''}<div class="pgb"><button class="play" data-pgo="${g.id}">${PLAY}시작</button><button class="play" data-pgv="${g.id}">${op?'접기':'라운드 보기'}</button></div></article>`}).join('')}</div>`;
   $('#ladT').textContent='콤보 목록';$('#ladL').textContent='누르면 그 콤보로';
