@@ -403,7 +403,7 @@ body.isfin .player .clock,body.isfin .player .meta,body.isfin .player .coach,bod
   <div class="help small" style="display:grid;gap:6px">
     <p>오소독스(왼발 앞) 기준이에요.</p>
     <p>코치 목소리가 안 나오면 폰 설정 → 텍스트 음성 변환에서 Google 한국어 음성을 설치해 주세요.</p>
-    <p>앱 버전 3.4 · 콤보 54개 · 프로그램 11개</p>
+    <p>앱 버전 3.5 · 콤보 54개 · 프로그램 11개</p>
   </div>
 </section>
 </main>
@@ -666,7 +666,7 @@ const isMv=t=>!!MV[t],npunch=a=>a.filter(t=>tokP(t)).length;
 
 const FORM=['가드 유지.','치고 손 돌려놔.','폼 무너지지 마.','턱 당겨.','발로 밀어.','숨 내쉬면서.'];
 const TTIP=['마지막 펀치도 같은 속도.','박자 놓치지 마.','펀치 사이 틈 없이.'];
-const PH=[['1. 쌓기','처음 두 펀치부터. 몇 번 반복하면 한 펀치씩 붙인다. 펀치 사이에 생각하는 틈을 없앤다.'],['2. 박자','낮은 틱은 준비, 높은 틱 한 번에 펀치 하나. 슬립, 롤, 스텝도 틱 하나. 마지막 펀치까지 같은 속도. 박자는 조금씩 빨라진다.'],['3. 속도','같은 콤보를 점점 빠르게 부른다. 빨라져도 가드와 자세는 그대로.'],['4. 마지막 20초','같은 콤보를 최대 속도로. 폼이 무너지면 조금 늦춰도 된다.']];
+const PH=[['1. 쌓기','처음 두 펀치부터. 몇 번 반복하면 한 펀치씩 붙인다. 펀치 사이에 생각하는 틈을 없앤다.'],['2. 박자','길게 울리는 삐- 소리는 준비, 짧은 틱 한 번에 펀치 하나. 슬립, 롤, 스텝도 틱 하나. 마지막 펀치까지 같은 속도. 박자는 조금씩 빨라진다.'],['3. 속도','같은 콤보를 점점 빠르게 부른다. 빨라져도 가드와 자세는 그대로.'],['4. 마지막 20초','같은 콤보를 최대 속도로. 폼이 무너지면 조금 늦춰도 된다.']];
 const RX=[
  {name:'잽 하나',ids:['jabSlip']},
  {name:'잽과 크로스',ids:['jabSlip','crossSlip']},
@@ -740,6 +740,8 @@ const SND={
 function bell(n=3){audio();const t=ac.currentTime+.05;for(let i=0;i<n;i++){const s=t+i*.4;[[880,.3],[1330,.14],[2120,.08],[2790,.05]].forEach(([f,a])=>tn(s,f,1.6,a))}}
 function clap(){audio();const t=ac.currentTime+.05;[0,.17,.34].forEach(d=>nz(t+d,.05,{f0:2200,q:3,pk:.9,att:.003}))}
 const click=(t,hi)=>tn(t,hi?1700:950,.05,hi?.55:.4);
+/* ready cue for beat drills: a steady 0.4s beep, then punch ticks start one beat later (never before the beep ends) */
+function ready(t,b){const o=ac.createOscillator(),g=ac.createGain(),L=.4;o.type='sine';o.frequency.value=1000;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.32,t+.012);g.gain.setValueAtTime(.32,t+L-.03);g.gain.exponentialRampToValueAtTime(.0001,t+L);o.connect(g).connect(master);o.start(t);o.stop(t+L+.05);return t+Math.max(b/1000,L+.12)}
 
 /* ---------- voice ---------- */
 let voice=null;
@@ -942,11 +944,11 @@ async function comboLoop(tk,ep){
       if(++rep>=per&&si<steps.length-1){si++;rep=0;const w=C.p[steps[si]-1];show(null,tokName(w)+' 붙인다');await sp(tokSay(w,cnum())+' 붙인다.',T.r)}
     }
     const b0=[650,520,420][ti];let b=b0,n=0;
-    show('박자 · 낮은 톡은 준비, 높은 틱 한 번에 펀치 하나','');setCall(full(C.p.length));await sp(hasMv?'이제 박자. 틱 소리 한 번에 동작 하나. 피하는 것도 틱 하나. 마지막 펀치도 같은 속도.':'이제 박자. 틱 소리 한 번에 펀치 하나. 마지막 펀치도 같은 속도.',T.r);
+    show('박자 · 긴 삐-는 준비, 틱 한 번에 펀치 하나','');setCall(full(C.p.length));await sp(hasMv?'이제 박자. 틱 소리 한 번에 동작 하나. 피하는 것도 틱 하나. 마지막 펀치도 같은 속도.':'이제 박자. 틱 소리 한 번에 펀치 하나. 마지막 펀치도 같은 속도.',T.r);
     while(fr()<.7){
-      audio();const t=ac.currentTime+.08;click(t,false);for(let i=1;i<=P.length;i++)click(t+i*b/1000,true);
+      audio();const t=ac.currentTime+.08,f=ready(t,b);for(let i=0;i<P.length;i++)click(f+i*b/1000,true);
       const tw=performance.now()+80;
-      await wait((P.length+3)*b,ok);
+      await wait((P.length+3)*b+Math.max(0,(f-t)*1000-b),ok);
       if(M.on&&!hasMv0){const hs=hitsSince(tw);if(hs.length>=3){const iv=hs.slice(1).map((h,i)=>h-hs[i]),av=iv.slice(0,-1).reduce((a,x)=>a+x,0)/(iv.length-1);RS.tn++;if(iv[iv.length-1]>av*1.35){late++;RS.late++}}}
       if(++n%4===0){b=Math.max(b0*.7,b*.94);
         if(late>=2){late=0;show(null,'마지막 펀치가 늦어');await sp('마지막 펀치가 늦어. 같은 속도로.',T.r)}
@@ -1160,7 +1162,7 @@ function prevEnd(tk){if(alive(tk))run=null;ui()}
 async function preview(id){const tk=prevBegin();if(!tk)return;try{await drill(D[id],TP[S.tps[0]],()=>alive(tk))}catch(e){}prevEnd(tk)}
 async function previewAll(ids){const tk=prevBegin();if(!tk)return;const ok=()=>alive(tk);try{for(const id of ids){const d=D[id];await say(mvName(id));if(!ok())throw 0;await wait(250,ok);let ms=0;const t=ac.currentTime+.05;d.hits.forEach(h=>{SND[h](t+ms/1000);setTimeout(()=>lit(h),ms+50);ms+=HD[h]||480});await wait(ms+900,ok);SND[d.hits[0]]&&d.hits.length===1&&(SND[d.hits[0]](ac.currentTime+.05),lit(d.hits[0]));await wait(1300,ok)}}catch(e){}prevEnd(tk)}
 async function previewReact(id){const tk=prevBegin();if(!tk)return;const ok=()=>alive(tk),d=D[id];try{let ms=0;const t=ac.currentTime+.05;d.hits.forEach(h=>{SND[h](t+ms/1000);setTimeout(()=>lit(h),ms+50);ms+=HD[h]||480});await wait(ms+100,ok);await say(rxa(id))}catch(e){}prevEnd(tk)}
-async function previewCombo(){const tk=prevBegin();if(!tk)return;const C=CB[S.cb],ok=()=>alive(tk);try{await say(C.sit);if(!ok())throw 0;await say(callOf(endRoll(C.p).join(' ')));if(!ok())throw 0;for(const t of [...new Set(C.p.filter(isMv))]){await say(MV[t].say+'. '+MV[t].tip);if(!ok())throw 0}await say('박자는 이렇게.');if(!ok())throw 0;const b=[650,520,420][S.tps[1]],t=ac.currentTime+.08;const P=endRoll(C.p);click(t,false);for(let i=1;i<=P.length;i++)click(t+i*b/1000,true);await wait((P.length+2)*b,ok)}catch(e){}prevEnd(tk)}
+async function previewCombo(){const tk=prevBegin();if(!tk)return;const C=CB[S.cb],ok=()=>alive(tk);try{await say(C.sit);if(!ok())throw 0;await say(callOf(endRoll(C.p).join(' ')));if(!ok())throw 0;for(const t of [...new Set(C.p.filter(isMv))]){await say(MV[t].say+'. '+MV[t].tip);if(!ok())throw 0}await say('박자는 이렇게.');if(!ok())throw 0;const b=[650,520,420][S.tps[1]],t=ac.currentTime+.08;const P=endRoll(C.p),f=ready(t,b);for(let i=0;i<P.length;i++)click(f+i*b/1000,true);await wait((P.length+2)*b+Math.max(0,(f-t)*1000-b),ok)}catch(e){}prevEnd(tk)}
 async function test(){const tk=prevBegin();if(!tk)return;const ok=()=>alive(tk);try{await say('왼쪽.');SND.hookL(ac.currentTime+.05);await wait(900,ok);await say('오른쪽.');SND.hookR(ac.currentTime+.05);await wait(900,ok);await say('정면.');SND.upper(ac.currentTime+.05);await wait(900,ok);await say('라운드 시작 공.');bell(1);await wait(1600,ok)}catch(e){}prevEnd(tk)}
 
 /* ================= warm-up & cool-down ================= */
