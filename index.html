@@ -197,7 +197,7 @@ select,input[type=text]{font:inherit;font-size:16px;min-height:48px;width:100%;b
 /* settings */
 .list{background:var(--sf);border:1px solid var(--line);border-radius:22px}
 .row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;padding:14px 16px;border-top:1px solid var(--line)}
-.row:first-child{border-top:0}.row.col{display:grid;align-items:stretch;justify-items:stretch}.row.col>input,.row.col>select{width:100%}
+.row:first-child{border-top:0}.row.col{display:grid;align-items:stretch;justify-items:stretch;justify-content:stretch;grid-template-columns:minmax(0,1fr)}.row.col>input,.row.col>select{width:100%}
 .lhd{font-size:13px;font-weight:700;color:var(--mute);margin:8px 0 -8px 4px}
 .row>label,.row>span{font-weight:700;font-size:15px}
 .row label em{font-style:normal;color:var(--mute);font-weight:500;margin-left:6px}
