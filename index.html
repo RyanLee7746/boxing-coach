@@ -364,6 +364,7 @@ body.isfin .player .clock,body.isfin .player .meta,body.isfin .player .coach,bod
     <div class="row"><span>콜 전에 알림음</span><div class="seg" id="sChime"></div></div>
     <div class="row"><span>리액션 힌트</span><div class="seg" id="sHint"></div></div>
     <div class="row"><span>펀치 부르는 방식</span><div class="seg" id="sCnum"></div></div>
+    <div class="row"><span>방어 실수 코칭</span><div class="seg" id="sDcue"></div></div>
     <div class="row"><span>이어폰 확인</span><button class="play" id="test2">왼쪽, 오른쪽 들어보기</button></div>
   </div>
   <div class="list">
@@ -375,7 +376,7 @@ body.isfin .player .clock,body.isfin .player .meta,body.isfin .player .coach,bod
   <div class="help small" style="display:grid;gap:6px">
     <p>오소독스(왼발 앞) 기준이에요.</p>
     <p>코치 목소리가 안 나오면 폰 설정 → 텍스트 음성 변환에서 Google 한국어 음성을 설치해 주세요.</p>
-    <p>앱 버전 3.2 · 콤보 48개 · 프로그램 8개</p>
+    <p>앱 버전 3.3 · 콤보 54개 · 프로그램 11개</p>
   </div>
 </section>
 </main>
@@ -500,7 +501,11 @@ const MV={
  bk:{say:'막고',name:'가드로 막기',tip:'양 글러브를 얼굴 옆에 붙이고 팔꿈치를 모은다. 막는 순간 숨을 짧게 내쉬고 바로 친다.'},
  si:{say:'스텝 인',name:'앞으로 한 발',tip:'앞발 먼저 미끄러지듯 한 뼘, 뒷발이 따라온다. 발을 모으지 말고 거리만 줄인다.'},
  so:{say:'스텝 백',name:'뒤로 한 발',tip:'뒷발 먼저, 앞발이 따라온다. 빠지는 동안 가드는 얼굴에 그대로.'},
- pv:{say:'피벗',name:'왼발 축으로 돌기',tip:'왼발 앞꿈치를 축으로 오른발을 크게 돌려 몸을 왼쪽으로 튼다. 돌고 나면 상대 옆이 보인다.'}
+ pv:{say:'피벗',name:'왼발 축으로 돌기',tip:'왼발 앞꿈치를 축으로 오른발을 크게 돌려 몸을 왼쪽으로 튼다. 돌고 나면 상대 옆이 보인다.'},
+ stl:{say:'왼쪽 사이드스텝',name:'옆으로 왼쪽',tip:'왼발 먼저 옆으로, 오른발이 따라온다. 발을 모으지 말고, 각도를 잡자마자 친다.'},
+ str:{say:'오른쪽 사이드스텝',name:'옆으로 오른쪽',tip:'오른발 먼저 옆으로, 왼발이 따라온다. 짧게 한 걸음. 가드는 얼굴에 그대로.'},
+ fj:{say:'잽 페인트',name:'잽 하는 척',tip:'왼손을 반만 빠르게 내밀었다가 바로 당긴다. 어깨만 살짝 움찔. 페인트는 짧게, 다음 펀치는 바로.'},
+ ff:{say:'발 페인트',name:'들어가는 척',tip:'앞무릎을 살짝 굽히며 앞발을 짧게 구른다. 들어가는 척만 하고 몸은 그대로. 상대가 반응한 순간 친다.'}
 };
 /* every set ends with a roll toward the hand that threw the last punch (odd = left hand, even = right hand, body shots too) */
 const ROLLS=new Set(['roll','rl','rr']);
@@ -593,8 +598,26 @@ const CB=[
  {g:'교본 콤보',name:'왼쪽, 오른쪽 롤 긴 콤보',sit:'주고받는 싸움. 피하면서 세 번 몰아쳐.',p:['1','2','3','rl','5','2','3','2','rr','6','3','2'],why:'왼쪽으로 숙인 뒤엔 왼손부터, 오른쪽으로 숙인 뒤엔 오른손부터. 숙인 쪽 손이 먼저 나간다.'},
  {g:'교본 콤보',name:'원투 훅 크로스, 오른쪽 롤, 어퍼 훅 크로스',sit:'크로스를 치고 나면 상대 훅이 온다. 오른쪽으로 숙여 빠지고 오른손 어퍼.',p:['1','2','3','2','rr','6','3','2'],why:'오른쪽으로 숙이면 체중이 오른발에 실려 오른손 어퍼에 힘이 붙는다.'},
  {g:'교본 콤보',name:'오른쪽, 왼쪽 롤 긴 콤보',sit:'상대도 계속 친다. 오른쪽, 왼쪽으로 숙이면서 끝까지.',p:['1','2','3','2','rr','6','3','rl','5','2','3','2'],why:'롤 두 번 사이에 펀치를 쉬지 않는다. 숙인 쪽 손이 먼저 나간다.'},
- {g:'교본 콤보',name:'핸드 드릴 콤보',sit:'매일 하는 연습 콤보. 열 번 치고 가드로 돌아왔다가 잽 두 번.',p:['1','2','3','6','3','2','5','4','3','2','1','1'],why:'여섯 펀치를 전부 쓴다. 칠 때마다 반대 손은 광대뼈에, 팔꿈치는 몸에 붙인다.'}
+ {g:'교본 콤보',name:'핸드 드릴 콤보',sit:'매일 하는 연습 콤보. 열 번 치고 가드로 돌아왔다가 잽 두 번.',p:['1','2','3','6','3','2','5','4','3','2','1','1'],why:'여섯 펀치를 전부 쓴다. 칠 때마다 반대 손은 광대뼈에, 팔꿈치는 몸에 붙인다.'},
+ {g:'페인트',name:'잽 페인트, 원투',sit:'상대가 내 잽을 계속 막는다. 잽 하는 척으로 반응을 보고 진짜 원투.',p:['fj','1','2'],why:'페인트에 상대 손이 움직이면 그 자리가 빈다. 페인트는 짧게, 다음 펀치는 바로.'},
+ {g:'페인트',name:'잽 페인트, 크로스 훅',sit:'상대가 잽에 맞춰 손을 내민다. 잽 하는 척하고 크로스부터.',p:['fj','2','3'],why:'잽을 막으려고 상대 손이 앞으로 나오면 크로스 길이 열린다. 크로스로 돈 허리가 훅이 된다.'},
+ {g:'페인트',name:'발 페인트, 원투',sit:'상대가 거리를 지키며 기다린다. 들어가는 척으로 움찔하게 만들고 원투.',p:['ff','1','2'],why:'앞발로 위협하면 상대가 뒤로 빠지거나 손을 낸다. 그 순간 리듬이 깨진다.'},
+ {g:'페인트',name:'발 페인트, 바디 크로스, 훅',sit:'상대 가드가 높다. 앞발로 위협하고 낮게 들어가 바디.',p:['ff','2b','3'],why:'들어가는 척에 상대가 가드를 올리면 몸통이 빈다. 바디로 내리고 머리로 올라간다.'},
+ {g:'페인트',name:'잽 페인트, 잽 바디, 크로스',sit:'상대가 얼굴만 막는다. 위를 보여주고 아래로.',p:['fj','1b','2'],why:'잽 페인트로 가드를 위에 묶어두면 바디 잽이 들어간다. 마지막 크로스는 다시 머리로.'},
+ {g:'페인트',name:'페인트 두 번, 원투 훅',sit:'상대가 단단히 기다린다. 손 페인트, 발 페인트로 흔들고 들어가.',p:['fj','ff','1','2','3'],why:'페인트를 섞으면 상대는 어느 게 진짜인지 모른다. 페인트 두 개는 빠르게, 마지막 세 펀치도 빠르게.'}
 ];
+/* opponent types (AIBA manual 2.7.1, 2.7.2): each round calls the tactic and combos that fit it */
+const OPP=[
+ {id:'jab',name:'잽 많이 쓰는 상대',tac:'몸을 낮게. 잽 밑으로 들어가 좌우로 위빙하고 바디.',cue:['낮게.','잽 밑으로 들어가.','좌우로 위빙.','바디 쳐.'],c:['sr 2b 3','rl 3b 2','sr si 3b 3','sl 2b 3b 3','rr 2b 3 2']},
+ {id:'tall',name:'키 큰 상대',tac:'양옆으로 계속 움직여. 잽을 끌어내고 안으로 들어가 훅과 어퍼.',cue:['옆으로 움직여.','잽 끌어내.','안으로 들어가.','붙으면 훅, 어퍼.'],c:['pb si 3 6 3','sr si 6 3','stl si 5 3 2','str si 3 4','pv si 3 6']},
+ {id:'short',name:'키 작은 상대',tac:'뒤로 일자로 빠지지 마. 옆으로 돌면서 스트레이트와 어퍼. 들어오면 빠졌다 카운터.',cue:['옆으로 돌아.','스트레이트로 거리 잡아.','들어오면 빠졌다 카운터.','어퍼 준비.'],c:['1 2 stl','so 2 5 2','1 6 3','str 1 2','so 2 3']},
+ {id:'heavy',name:'강펀처',tac:'계속 움직여. 주고받지 말고, 먼저 치고 바로 빠져.',cue:['계속 움직여.','주고받지 마.','치고 바로 빠져.','먼저 쳐.'],c:['si 1 2 so','stl 1 2','1 1 2 so','si 2 3 so str','pb 2 so']},
+ {id:'corner',name:'코너에 몰림',tac:'코너에 몰렸다. 막고, 페인트로 속이고, 옆으로 빠져나오면서 카운터.',cue:['옆으로 빠져.','자리 바꿔.','페인트로 속이고 나와.','코너에 서 있지 마.'],c:['bk 2 3 stl','fj stl 2 3','sr 2 3 pv','ff str 1 2','rl 3 2 pv 1 2']}
+];
+/* defense mistakes to call out now and then (AIBA manual 2.5.4) */
+const DCUE=['눈 뜨고 끝까지 봐.','턱 당기고, 눈썹 사이로 상대를 봐.','너무 일찍 피하지 마. 오는 걸 보고.','피하고 바로 자세로 돌아와.','피한 다음 펀치도 대비해. 가드 그대로.','작게 피해. 크게 움직이지 마.','몸 굳히지 마. 부드럽게.','입 다물어.'];
+let dq=[];const dcue=()=>{if(!dq.length){dq=[...DCUE];for(let i=dq.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[dq[i],dq[j]]=[dq[j],dq[i]]}}return dq.pop()};
+const dcOn=()=>S.dcue!==0;let dcT=-1e9;const dcNow=()=>{if(!dcOn()||performance.now()-dcT<25000)return false;dcT=performance.now();return true};
 /* old combo order (before 3.0), to move saved progress to the same combo */
 const CB_OLD=['원투 훅','더블 잽 크로스','원투 훅 크로스','바디 먼저','잽 바디, 잽 헤드','훅 바디, 훅 헤드','훅 크로스 훅','크로스 어퍼 훅 크로스','원투, 롤, 훅 크로스','위아래 흔들기','코너 몰아치기','원투 훅 크로스 훅'];
 /* themed programs: a different combo each round */
@@ -606,9 +629,12 @@ const PROG=[
  {id:'iv',name:'30초 인터벌',desc:'30초는 콤보 전력, 30초는 가볍게 움직이기. 숨이 차는 체력 라운드.',iv:1,c:['원투 훅','원투 훅 크로스','바디 먼저','원투 훅 훅','크로스 어퍼 훅 크로스','원투 훅 크로스 훅']},
  {id:'feet',name:'들어가고 빠지기',desc:'발로 거리를 만든다. 들어가서 치고, 빠지고, 돌아 나온다.',c:['잽, 빠졌다가 크로스','들어가서 원투, 빠지기','원투, 피벗, 원투','원투 훅, 피벗, 크로스','들어가서 바디 두 개','들어가서 전부, 빠지기']},
  {id:'hand',name:'핸드 드릴',desc:'콤보 하나를 천천히 5번, 보통 5번, 빠르게 10번, 보통 5번, 천천히 5번. 천천히는 크게 피벗까지, 보통은 오른손에만 피벗, 빠르게는 피벗 없이.',hd:1,c:['원투 훅 크로스','원투 훅, 어퍼, 훅 크로스','핸드 드릴 콤보']},
- {id:'up',name:'어퍼컷 섞기',desc:'가까운 거리에서 아래로 뚫는다. 어퍼 뒤엔 꼭 훅이나 크로스.',c:['잽, 오른손 어퍼, 훅','어퍼 두 개, 훅','원투, 왼손 어퍼, 크로스','크로스 어퍼 훅 크로스','원투, 바디 훅, 어퍼, 크로스','코너 몰아치기']}
+ {id:'up',name:'어퍼컷 섞기',desc:'가까운 거리에서 아래로 뚫는다. 어퍼 뒤엔 꼭 훅이나 크로스.',c:['잽, 오른손 어퍼, 훅','어퍼 두 개, 훅','원투, 왼손 어퍼, 크로스','크로스 어퍼 훅 크로스','원투, 바디 훅, 어퍼, 크로스','코너 몰아치기']},
+ {id:'opp',name:'상대 유형',desc:'라운드마다 다른 상대. 잽 많이 쓰는 상대, 키 큰 상대, 키 작은 상대, 강펀처, 코너에 몰렸을 때. 코치가 전술을 말해주고 그 상대에 맞는 콤보를 섞어 부른다.',op:1,c:['jab','tall','short','heavy','corner']},
+ {id:'tempo',name:'템포 신호',desc:'같은 콤보를 치다가 코치가 "빠르게", "천천히", "보통"을 부르면 바로 그 속도로 바꾼다. 신호에 맞춰 속도를 바꾸는 스피드 훈련.',tc:1,c:['원투 훅','원투 훅 크로스','크로스 훅 크로스','원투, 롤, 훅 크로스']},
+ {id:'feint',name:'페인트 섞기',desc:'잽 페인트와 발 페인트로 상대를 흔들고 진짜 펀치. 페인트는 짧고 빠르게, 다음 펀치는 바로.',c:['잽 페인트, 원투','잽 페인트, 크로스 훅','발 페인트, 원투','발 페인트, 바디 크로스, 훅','잽 페인트, 잽 바디, 크로스','페인트 두 번, 원투 훅']}
 ];
-for(const g of PROG)g.ix=g.c.map(n=>{const i=CB.findIndex(c=>c.name===n);if(i<0)throw new Error('combo '+n);return i});
+for(const g of PROG)g.ix=g.c.map(n=>{const i=g.op?OPP.findIndex(o=>o.id===n):CB.findIndex(c=>c.name===n);if(i<0)throw new Error('combo '+n);return i});
 const isMv=t=>!!MV[t],npunch=a=>a.filter(t=>tokP(t)).length;
 
 const FORM=['가드 유지.','치고 손 돌려놔.','폼 무너지지 마.','턱 당겨.','발로 밀어.','숨 내쉬면서.'];
@@ -805,11 +831,33 @@ async function drillLoop(tk,ep,round){
   try{await wait(1200,ok);await endRule(ok,T.r);while(true){
     if(run.left<=20&&S.len>40){await finisher(ok);break}
     const d=next();if(await drill(d,T,ok)==='again'){await wait(900,ok);await drill(d,T,ok)}
-    if(run.left>23&&Math.random()<.35){await wait(T.gap*.4,ok);const c=pick(CHAT);$('#post').textContent=c;await say(c,T.r+.05);if(!ok())throw 0;await wait(T.gap*.6,ok)}
+    if(run.left>23&&Math.random()<.4){await wait(T.gap*.4,ok);const c=Math.random()<.55&&dcNow()?dcue():pick(CHAT);$('#post').textContent=c;await say(c,T.r+.05);if(!ok())throw 0;await wait(T.gap*.6,ok)}
     else await wait(T.gap,ok);
   }}catch(e){}
 }
+async function oppLoop(tk,ep){
+  const ok=()=>alive(tk)&&run.ep===ep,O=OPP[X.op],T=TP[X.tp],ti=X.tp;
+  const sp=async(t,r)=>{await say(t,r);if(!ok())throw 0};
+  const show=(a,b)=>{if(a!=null)$('#call').textContent=a;$('#post').textContent=b||''};
+  try{
+    await wait(1000,ok);
+    show(O.name+' · '+O.tac);await sp(O.name+'. '+O.tac,T.r);
+    if(!run.ex)run.ex=new Set();
+    await endRule(ok,T.r);
+    let q=[],n=0,ci=0,last='',fin=false;const g0=[2400,1800,1300][ti];
+    while(true){
+      if(!fin&&run.left<=20){fin=true;show('마지막 20초 · '+O.cue[0]);await sp('마지막 20초! '+O.cue[0]+' 몰아쳐!',1.15)}
+      if(!q.length){q=shuffle(O.c);if(q[0]===last&&q.length>1)q.push(q.shift())}
+      const raw=q.shift();last=raw;const c=er(raw);
+      for(const t of [...new Set(c.split(' ').filter(isMv))]){if(run.ex.has(t))continue;run.ex.add(t);show(null,MV[t].say+' · '+MV[t].tip);await sp(MV[t].say+'. '+MV[t].tip,T.r)}
+      show(O.name,'');setCall(c);await sp(callOf(c),fin?1.3:T.r+.1);
+      await wait(fin?600:g0+c.split(' ').length*[300,240,180][ti],ok);
+      if(!fin&&++n%3===0&&run.left>24){const c2=dcOn()&&n%6===0?dcue():O.cue[ci++%O.cue.length];show(null,c2);await sp(c2,T.r+.05);await wait(600,ok)}
+    }
+  }catch(e){}
+}
 async function comboLoop(tk,ep){
+  if(X.op!=null)return oppLoop(tk,ep);
   const ok=()=>alive(tk)&&run.ep===ep,C=CB[X.cb],T=TP[X.tp],ti=X.tp;
   const sp=async(t,r)=>{await say(t,r);if(!ok())throw 0};
   const fr=()=>1-run.left/run.total,P=endRoll(C.p),full=k=>endRoll(C.p.slice(0,k)).join(' '),fast=()=>P.join(' ');
@@ -834,6 +882,18 @@ async function comboLoop(tk,ep){
       show('핸드 드릴 끝 · 가드 올리고 가볍게','');await sp('핸드 드릴 끝. 가드 올리고 가볍게 움직여.',T.r);
       while(true)await wait(5000,ok);
     }
+    if(X.tc){
+      const TM=[{n:'천천히',say:'천천히. 크고 정확하게.',g:[1900,1600,1400],r:.95,d:[14,20]},{n:'보통',say:'보통 속도.',g:[1100,900,750],r:1.1,d:[12,18]},{n:'빠르게',say:'빠르게! 손 최대한 빨리!',g:[450,350,250],r:1.35,d:[8,13]}];
+      show('템포 신호 · 코치가 부르는 속도로','');await sp('템포 신호. 같은 콤보를 내가 부르는 속도로 쳐. 빠르게, 천천히, 보통. 신호가 나오면 바로 바꿔.',T.r);
+      let cur=1,until=0,fin=false;
+      show('보통','');await sp('보통 속도로 시작.',T.r);until=(run.total-run.left)+12;
+      while(true){
+        const el=run.total-run.left;
+        if(!fin&&run.left<=20){fin=true;cur=2;show('마지막 20초 · 최대 속도','');await sp('마지막 20초! 빠르게! 최대 속도!',1.15)}
+        else if(!fin&&el>=until){let nx;do nx=Math.floor(Math.random()*3);while(nx===cur);cur=nx;const m=TM[cur];show(m.n,'');await sp(m.say,cur===2?1.15:T.r);until=(run.total-run.left)+m.d[0]+Math.random()*(m.d[1]-m.d[0])}
+        const m=TM[cur],c=fast();show(fin?'마지막 20초 · 최대 속도':m.n,'');setCall(c);await sp(callOf(c),fin?1.4:m.r);await wait(fin?250:m.g[ti],ok);
+      }
+    }
     if(X.iv){
       show('인터벌 · 30초 전력, 30초 가볍게');await sp('30초 인터벌. 30초는 이 콤보를 전력으로, 30초는 가볍게 잽 던지며 움직여.',T.r);
       setCall(fast());await sp(callOf(fast()),T.r);
@@ -846,9 +906,9 @@ async function comboLoop(tk,ep){
         else{await wait(1000,ok);if(++q%7===0){const c=pick(['잽.','발 움직여.','숨 쉬어.','가드 올려.','어깨 힘 빼.','다음 30초 준비.']);show(null,c);await sp(c,T.r)}}
       }
     }
-    const steps=[];for(let k=Math.min(2,C.p.length);k<=C.p.length;k++)steps.push(k);
+    const steps=[],fp=C.p.findIndex(t=>tokP(t));for(let k=Math.min(Math.max(2,fp+1),C.p.length);k<=C.p.length;k++)steps.push(k);
     const per=steps.length>3?4:6;let si=0,rep=0,miss=0,late=0;
-    show('쌓기 · '+C.sit);await sp('처음 두 개부터 쌓는다.',T.r);
+    show('쌓기 · '+C.sit);await sp('처음 '+(['','','두','세','네','다섯'][steps[0]]||'두')+' 개부터 쌓는다.',T.r);
     while(fr()<.4){
       const k=steps[si],c=full(k),t0=performance.now(),kp=npunch(C.p.slice(0,k));show(null,'');setCall(c);await sp(callOf(c),T.r);await wait(500+(k+1)*T.hit,ok);
       if(M.on&&kp){const n=hitsSince(t0).length;if(n===0){miss++;if(miss>=2){miss=0;show(null,'손 나가야지!');await sp('손 나가야지! 다시.',T.r)}}else if(n<kp&&Math.random()<.3){show(null,'끝까지 다 쳐');await sp('끝까지 다 쳐.',T.r)}else miss=0}
@@ -889,7 +949,7 @@ async function reactLoop(tk,ep){
     while(true){
       if(!fast&&run.left<=20){fast=true;$('#call').textContent='마지막 20초. 더 자주 온다.';await sp('마지막 20초. 더 자주 온다.',1.1)}
       $('#call').textContent='움직여. 언제 올지 몰라.';
-      if(n>0&&n%4===0&&Math.random()<.6){const c=pick(['발 움직여.','잽 던져.','가드 올려.','턱 당겨.','리듬 타.']);$('#post').textContent=c;await sp(c,T.r)}
+      if(n>0&&n%3===0&&Math.random()<.7){const c=Math.random()<.6&&dcNow()?dcue():pick(['발 움직여.','잽 던져.','가드 올려.','턱 당겨.','리듬 타.']);$('#post').textContent=c;await sp(c,T.r)}
       const [a,b]=fast?[700,2200]:[lo,hi];await wait(a+Math.random()*(b-a),ok);
       const id=wpick(R.ids),d=D[id];audio();const t=ac.currentTime+.02,t0=performance.now()+20;let ms=0;
       const vc=d.hits.map(h=>VW[h]).filter(Boolean).join(', ');
@@ -911,18 +971,20 @@ async function burstLoop(tk,ep){
   const sp=async(t,r)=>{await say(t,r);if(!ok())throw 0};
   const show=(a,b)=>{if(a!=null)$('#call').textContent=a;$('#post').textContent=b||''};
   try{
-    show('쉬지 말고 계속 쳐.','');await sp('연타. 쉬지 말고 계속 쳐. 파워 콜이 나오면 그 한 방은 전력으로.',T.r);
-    let fin=false;
+    show('쉬지 말고 계속 쳐.','');await sp('연타. 쉬지 말고 계속 쳐. 파워 콜이 나오면 그 한 방은 전력으로. 빠르게, 천천히를 부르면 그 속도로 바꿔.',T.r);
+    const BT=[['천천히','천천히. 크고 정확하게.'],['보통','보통 속도.'],['빠르게','빠르게! 손 최대한 빨리!']];
+    let fin=false,tm=1;
     while(true){
-      if(!fin&&run.left<=30){fin=true;show('마지막 30초. 전부 쏟아.','');await sp('마지막 30초! 전부 쏟아!',1.15)}
+      if(!fin&&run.left<=30){fin=true;tm=2;show('마지막 30초. 전부 쏟아.','');await sp('마지막 30초! 빠르게! 전부 쏟아!',1.15)}
       const w=fin?2500+Math.random()*2500:lo+Math.random()*(hi-lo);
       await wait(w*.5,ok);
-      if(!fin&&Math.random()<.55){const c=pick(['계속! 손 멈추지 마.','가볍게, 빠르게.','숨 쉬어. 계속.','발도 움직여.','가드 올리고 계속.','어깨 힘 빼고.']);show(null,c);await sp(c,T.r+.1)}
+      if(!fin&&run.left>36&&Math.random()<.7){tm=tm!==1?(Math.random()<.5?1:2-tm):(Math.random()<.65?2:0);show('템포 · '+BT[tm][0],'');await sp(BT[tm][1],tm===2?1.15:T.r)}
+      else if(!fin&&Math.random()<.45){const c=pick(['계속! 손 멈추지 마.','숨 쉬어. 계속.','발도 움직여.','가드 올리고 계속.','어깨 힘 빼고.']);show(null,c);await sp(c,T.r+.1)}
       await wait(w*.5,ok);
       audio();const t=ac.currentTime+.02;tn(t,2600,.07,.45);tn(t+.11,2600,.07,.45);
       const q=pick(PW);show(fin?'마지막 30초. 전부 쏟아.':'파워!','');setCall(q);await sp(callOf(q),1.2);
       await wait(900,ok);
-      if(!fin&&Math.random()<.5){show('다시 연타.','계속!');await sp('계속!',1.1)}else show('계속 쳐.','');
+      if(!fin&&Math.random()<.5){show('다시 연타 · '+BT[tm][0],'계속!');await sp('계속!',1.1)}else show('계속 쳐 · '+BT[tm][0],'');
     }
   }catch(e){}
 }
@@ -956,8 +1018,9 @@ function wpick(ids){const w=ids.map(id=>{const x=S.wk[id];return 1+(x&&x.n>=3?2*
 const mvName=id=>D[id].n.split(' →')[0];
 const resolve=p=>p.prog?{...p,tp:S.tps[1]}:p.weak?{t:0,weak:1,review:1,ids:p.ids||weakIds(),lv:S.lv,tp:S.tps[0]}:p.review?{...p}:ctxFor(p.t);
 const runMin=()=>SPEC&&SPEC.runMin||S.runMin;
-function labelOf(c){if(c.prog)return (c.iv?'인터벌 · ':c.hd?'핸드 드릴 · ':'')+CB[c.cb].name+', '+TP[c.tp].n;return c.weak?'약점 반복: '+c.ids.map(mvName).join(', ')+', '+TP[c.tp].n:c.t===3?'연타, '+TP[c.tp].n:c.t===4?'러닝 '+runMin()+'분':c.t===1?'콤보 '+(c.cb+1)+' '+CB[c.cb].name+', '+TP[c.tp].n:c.t===2?'리액션 '+(c.rx+1)+' '+RX[c.rx].name+', '+TP[c.tp].n:(c.review?'복습, ':'')+'레벨 '+(c.lv+1)+' '+LV[c.lv].name+', '+TP[c.tp].n}
-function shortLabel(c){if(c.prog)return (c.iv?'인터벌 · ':c.hd?'핸드 드릴 · ':'')+CB[c.cb].name;return c.weak?'약점 반복':c.t===3?'연타':c.t===4?'러닝':c.t===1?'콤보 '+(c.cb+1)+' · '+CB[c.cb].name:c.t===2?'리액션 '+(c.rx+1)+' · '+RX[c.rx].name:(c.review?'복습 · ':'')+'레벨 '+(c.lv+1)+' · '+LV[c.lv].name}
+const pgName=c=>c.op!=null?'상대 · '+OPP[c.op].name:(c.iv?'인터벌 · ':c.hd?'핸드 드릴 · ':c.tc?'템포 · ':'')+CB[c.cb].name;
+function labelOf(c){if(c.prog)return pgName(c)+', '+TP[c.tp].n;return c.weak?'약점 반복: '+c.ids.map(mvName).join(', ')+', '+TP[c.tp].n:c.t===3?'연타, '+TP[c.tp].n:c.t===4?'러닝 '+runMin()+'분':c.t===1?'콤보 '+(c.cb+1)+' '+CB[c.cb].name+', '+TP[c.tp].n:c.t===2?'리액션 '+(c.rx+1)+' '+RX[c.rx].name+', '+TP[c.tp].n:(c.review?'복습, ':'')+'레벨 '+(c.lv+1)+' '+LV[c.lv].name+', '+TP[c.tp].n}
+function shortLabel(c){if(c.prog)return pgName(c);return c.weak?'약점 반복':c.t===3?'연타':c.t===4?'러닝':c.t===1?'콤보 '+(c.cb+1)+' · '+CB[c.cb].name:c.t===2?'리액션 '+(c.rx+1)+' · '+RX[c.rx].name:(c.review?'복습 · ':'')+'레벨 '+(c.lv+1)+' · '+LV[c.lv].name}
 function rng(a){return()=>{a=(a*1103515245+12345)%2147483648;return a/2147483648}}
 function menuPlan(){
   const day=today()+'#'+(S.salt||0);let a=7;for(const ch of day)a=(a*31+ch.charCodeAt(0))%2147483647;const rnd=rng(a);
@@ -1014,7 +1077,7 @@ async function start(spec){
         $('#call').textContent='휴식. 숨 고르고 아래에서 하나 눌러주세요.';
         say('라운드 끝. '+(M.on&&RS.p?'펀치 '+RS.p+'개. ':'')+(x.t===2&&RS.rt.length?'평균 반응 '+avg(RS.rt)+'초. ':'')+'숨 고르고, 이번 라운드 어땠는지 눌러주세요.');
         let said=false;
-        await count(tk,S.rest,()=>{if(!said&&run.left<=10){said=true;const nr=resolve(plan[r]),nx=spec.announce?'':nr.prog?' '+CB[nr.cb].name+'. '+callOf(endRoll(CB[nr.cb].p).join(' ')):' '+labelOf(nr)+'.';$('#call').textContent='곧 라운드 '+(r+1)+'.'+nx;say('10초 뒤 라운드 '+(r+1)+'.'+nx)}});
+        await count(tk,S.rest,()=>{if(!said&&run.left<=10){said=true;const nr=resolve(plan[r]),nx=spec.announce?'':nr.prog?(nr.op!=null?' '+OPP[nr.op].name+'. '+OPP[nr.op].tac:' '+CB[nr.cb].name+'. '+callOf(endRoll(CB[nr.cb].p).join(' '))):' '+labelOf(nr)+'.';$('#call').textContent='곧 라운드 '+(r+1)+'.'+nx;say('10초 뒤 라운드 '+(r+1)+'.'+nx)}});
         if(!run.rated)autoRate();
       }
     }
@@ -1106,7 +1169,7 @@ const W_COOL=[
  {n:'햄스트링',s:30,cue:'다리를 펴고 상체를 숙인다. 반동 없이.'}];
 const SHADOW=['잽.','원투.','잽, 잽.','오른쪽 슬립.','왼쪽 슬립.','앞으로 스텝, 잽.','뒤로 빠져.','피벗.','숙여서 롤.','가드 올리고 움직여.'];
 const wMin=l=>Math.round(l.reduce((a,x)=>a+x.s,0)/60);
-if(S.warm==null)S.warm=1;if(S.cool==null)S.cool=1;if(S.vvol==null)S.vvol=1;if(S.rxHint==null)S.rxHint=1;if(S.cnum==null)S.cnum=1;if(S.chime==null)S.chime=1;
+if(S.warm==null)S.warm=1;if(S.cool==null)S.cool=1;if(S.vvol==null)S.vvol=1;if(S.rxHint==null)S.rxHint=1;if(S.cnum==null)S.cnum=1;if(S.chime==null)S.chime=1;if(S.dcue==null)S.dcue=1;
 let GS=null,gtok=0;
 async function guided(steps,title,kind){
   const tk=++gtok;GS={tk,steps,title,kind,i:0,left:steps[0].s,total:steps[0].s,next:false,skip:false,paused:false};
@@ -1414,17 +1477,19 @@ function renderTrain(){
 function renderCombo(){
   const c=CB[S.cb],mv=[...new Set(c.p.filter(isMv))];
   $('#drTitle').textContent='이번 콤보';$('#drDesc').textContent='한 라운드 내내 이 콤보 하나만';
-  $('#cards').innerHTML=`<article class="card dc" style="grid-column:1/-1"><div class="seq">${endRoll(c.p).map(w=>`<b${isMv(w)?' class="mv"':''}>${tokSay(w,cnum())}<small>${tokName(w).replace(/^\d+ /,'')}</small></b>`).join('<i>→</i>')}</div><div class="flow"><div><span class="tag2 op">상황</span><span>${c.sit}</span></div><div><span class="tag2 me">이유</span><span>${c.why}</span></div></div>${mv.length?`<div class="mvt">${mv.map(t=>`<p><b>${MV[t].say}</b> ${MV[t].tip}</p>`).join('')}</div>`:''}<button class="play" data-c="1">${PLAY}들어보기</button></article>`+`<article class="card dc"><h3>펀치 번호</h3><div class="nums">${[1,2,3,4,5,6].map(n=>`<span><b>${n}</b>${PN[n]}</span>`).join('')}</div><p class="tip">오소독스 기준. "원, 투, 쓰리"는 잽, 크로스, 왼손 훅이에요. 몸통은 앞에 "바디"를 붙여서 "바디 쓰리"처럼 불러요. 설정에서 이름으로 부르게 바꿀 수 있어요.</p></article>`+`<article class="card dc"><h3>콤보 속 방어와 발</h3><p class="tip">파란 칸은 피하거나 움직이는 동작이에요. 슬립, 롤, 풀백, 막고, 스텝 인, 스텝 백, 피벗. 처음 나올 때 코치가 어떻게 하는지 말로 알려줘요. 백을 치지 않는 틱도 하나로 세요.</p></article>`+PH.map(([t,d],i)=>`<article class="card dc"><div class="ch"><span class="no">${i+1}</span><h3>${t.replace(/^\d+\.\s*/,'')}</h3></div><p class="tip">${d}</p></article>`).join('');
+  $('#cards').innerHTML=`<article class="card dc" style="grid-column:1/-1"><div class="seq">${endRoll(c.p).map(w=>`<b${isMv(w)?' class="mv"':''}>${tokSay(w,cnum())}<small>${tokName(w).replace(/^\d+ /,'')}</small></b>`).join('<i>→</i>')}</div><div class="flow"><div><span class="tag2 op">상황</span><span>${c.sit}</span></div><div><span class="tag2 me">이유</span><span>${c.why}</span></div></div>${mv.length?`<div class="mvt">${mv.map(t=>`<p><b>${MV[t].say}</b> ${MV[t].tip}</p>`).join('')}</div>`:''}<button class="play" data-c="1">${PLAY}들어보기</button></article>`+`<article class="card dc"><h3>펀치 번호</h3><div class="nums">${[1,2,3,4,5,6].map(n=>`<span><b>${n}</b>${PN[n]}</span>`).join('')}</div><p class="tip">오소독스 기준. "원, 투, 쓰리"는 잽, 크로스, 왼손 훅이에요. 몸통은 앞에 "바디"를 붙여서 "바디 쓰리"처럼 불러요. 설정에서 이름으로 부르게 바꿀 수 있어요.</p></article>`+`<article class="card dc"><h3>콤보 속 방어와 발</h3><p class="tip">파란 칸은 피하거나 움직이는 동작이에요. 슬립, 롤, 풀백, 막고, 스텝 인, 스텝 백, 사이드스텝, 피벗, 그리고 펀치 전에 상대를 속이는 잽 페인트와 발 페인트. 페인트는 펀치가 아니라서 마지막 롤은 진짜 펀치 기준이에요. 처음 나올 때 코치가 어떻게 하는지 말로 알려줘요. 백을 치지 않는 틱도 하나로 세요.</p></article>`+PH.map(([t,d],i)=>`<article class="card dc"><div class="ch"><span class="no">${i+1}</span><h3>${t.replace(/^\d+\.\s*/,'')}</h3></div><p class="tip">${d}</p></article>`).join('');
   const mins=n=>Math.round((n*S.len+(n-1)*S.rest)/60);
-  $('#pgBox').innerHTML=`<div class="sec"><h2>프로그램</h2><span>라운드마다 다른 콤보</span></div><div class="cards">${PROG.map(g=>{const op=PGV===g.id,dn=S.pgDone&&S.pgDone[g.id];return`<article class="card dc"><div class="ch"><span class="no w">${g.ix.length}R</span><div><h3>${g.name}</h3><p class="small">약 ${mins(g.ix.length)}분${g.iv?' · 30초 인터벌':g.hd?' · 템포 드릴':''}${dn?' · 완주 '+dn.slice(5).replace('-','/'):''}</p></div></div><p class="tip">${g.desc}</p>${op?`<ol class="pgl">${g.ix.map((i,r)=>`<li><span>${r+1}</span><div>${CB[i].name}<small>${endRoll(CB[i].p).map(w=>tokSay(w,false)).join(', ')}</small></div></li>`).join('')}</ol>`:''}<div class="pgb"><button class="play" data-pgo="${g.id}">${PLAY}시작</button><button class="play" data-pgv="${g.id}">${op?'접기':'라운드 보기'}</button></div></article>`}).join('')}</div>`;
+  $('#pgBox').innerHTML=`<div class="sec"><h2>프로그램</h2><span>라운드마다 다른 콤보</span></div><div class="cards">${PROG.map(g=>{const op=PGV===g.id,dn=S.pgDone&&S.pgDone[g.id];return`<article class="card dc"><div class="ch"><span class="no w">${g.ix.length}R</span><div><h3>${g.name}</h3><p class="small">약 ${mins(g.ix.length)}분${g.iv?' · 30초 인터벌':g.hd?' · 템포 드릴':g.tc?' · 템포 신호':g.op?' · 라운드마다 상대가 바뀜':''}${dn?' · 완주 '+dn.slice(5).replace('-','/'):''}</p></div></div><p class="tip">${g.desc}</p>${op?`<ol class="pgl">${g.ix.map((i,r)=>g.op?`<li><span>${r+1}</span><div>${OPP[i].name}<small>${OPP[i].tac}</small></div></li>`:`<li><span>${r+1}</span><div>${CB[i].name}<small>${endRoll(CB[i].p).map(w=>tokSay(w,false)).join(', ')}</small></div></li>`).join('')}</ol>`:''}<div class="pgb"><button class="play" data-pgo="${g.id}">${PLAY}시작</button><button class="play" data-pgv="${g.id}">${op?'접기':'라운드 보기'}</button></div></article>`}).join('')}</div>`;
   $('#ladT').textContent='콤보 목록';$('#ladL').textContent='누르면 그 콤보로';
   const cg=c.g,gs=[...new Set(CB.map(l=>l.g))];
   $('#lad').innerHTML=gs.map(g=>{const ix=CB.map((l,i)=>l.g===g?i:-1).filter(i=>i>=0),open=g===cg||OPENG.has(g),dn=ix.every(i=>i<S.cb),cur=g===cg;
     return`<button class="lgh${cur?' cur':''}" data-g="${g}"><span>${g}</span><span class="lgm">${dn?'완료':cur?'진행 중':'콤보 '+(ix[0]+1)+'~'+(ix[ix.length-1]+1)}</span><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" style="transform:rotate(${open?180:0}deg)"><path d="M3 5l4 4 4-4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>`+(open?ix.map(i=>step(i,S.cb,CB[i].name,endRoll(CB[i].p).map(w=>tokSay(w,false)).join(', ')+' · '+CB[i].sit)).join(''):'')}).join('');
 }
 let PGV=null;
-function startProg(id){if(sessionActive())return showPlayer(true);const g=PROG.find(x=>x.id===id);if(!g)return;const f=CB[g.ix[0]];
-  start({warm:W_BOX_S,prog:g.id,plan:g.ix.map(cb=>({t:1,prog:1,cb,iv:g.iv?1:0,hd:g.hd?1:0})),title:g.name,intro:g.name+'. '+g.ix.length+'라운드. 라운드마다 콤보가 바뀌어요. 쉬는 시간에 다음 콤보를 알려줄게요. 첫 콤보, '+f.name+'. 준비.'})}
+function startProg(id){if(sessionActive())return showPlayer(true);const g=PROG.find(x=>x.id===id);if(!g)return;
+  if(g.op)return start({warm:W_BOX_S,prog:g.id,plan:g.ix.map(i=>({t:1,prog:1,cb:0,op:i})),title:g.name,intro:g.name+'. '+g.ix.length+'라운드. 라운드마다 상대가 바뀌어요. 쉬는 시간에 다음 상대를 알려줄게요. 첫 상대, '+OPP[g.ix[0]].name+'. 준비.'});
+  const f=CB[g.ix[0]];
+  start({warm:W_BOX_S,prog:g.id,plan:g.ix.map(cb=>({t:1,prog:1,cb,iv:g.iv?1:0,hd:g.hd?1:0,tc:g.tc?1:0})),title:g.name,intro:g.name+'. '+g.ix.length+'라운드. 라운드마다 콤보가 바뀌어요. 쉬는 시간에 다음 콤보를 알려줄게요. 첫 콤보, '+f.name+'. 준비.'})}
 function renderDef(){
   const L=LV[S.lv];$('#pgBox').innerHTML='';
   $('#drTitle').textContent='이번 레벨 동작';$('#drDesc').textContent=L.desc;
@@ -1465,7 +1530,7 @@ function renderSet(){
   $('#rate').value=S.rate;$('#rateV').textContent='×'+(+S.rate).toFixed(2);
   $('#pitch').value=S.pitch;$('#pitchV').textContent=S.pitch<.85?'낮게':S.pitch<1.05?'보통':'높게';
   $('#vol').value=S.vol;$('#volV').textContent=Math.round(S.vol*100)+'%';
-  $('#vvol').value=S.vvol;$('#vvolV').textContent=Math.round(S.vvol*100)+'%';sg('#sChime',[[1,'켜기'],[0,'끄기']],'chime');sg('#sHint',[[1,'켜기'],[0,'끄기']],'rxHint');sg('#sCnum',[[1,'번호 (원투쓰리)'],[0,'이름 (잽, 크로스)']],'cnum');
+  $('#vvol').value=S.vvol;$('#vvolV').textContent=Math.round(S.vvol*100)+'%';sg('#sChime',[[1,'켜기'],[0,'끄기']],'chime');sg('#sHint',[[1,'켜기'],[0,'끄기']],'rxHint');sg('#sCnum',[[1,'번호 (원투쓰리)'],[0,'이름 (잽, 크로스)']],'cnum');sg('#sDcue',[[1,'켜기'],[0,'끄기']],'dcue');
   if(!$('#bkMsg').dataset.busy)$('#bkMsg').textContent=S.bkAt?'마지막 백업: '+S.bkAt:'아직 백업한 적이 없어요.';
   try{$('#bkShare').hidden=!(navigator.canShare&&navigator.canShare({files:[new File(['{}'],'a.json',{type:'application/json'})]}))}catch(e){$('#bkShare').hidden=true}
 }
