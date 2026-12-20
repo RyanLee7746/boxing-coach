@@ -375,7 +375,7 @@ body.isfin .player .clock,body.isfin .player .meta,body.isfin .player .coach,bod
   <div class="help small" style="display:grid;gap:6px">
     <p>오소독스(왼발 앞) 기준이에요.</p>
     <p>코치 목소리가 안 나오면 폰 설정 → 텍스트 음성 변환에서 Google 한국어 음성을 설치해 주세요.</p>
-    <p>앱 버전 3.1 · 콤보 36개 · 프로그램 7개</p>
+    <p>앱 버전 3.2 · 콤보 48개 · 프로그램 8개</p>
   </div>
 </section>
 </main>
@@ -581,7 +581,19 @@ const CB=[
  {g:'긴 콤보',name:'원투, 바디 훅, 어퍼, 크로스',sit:'상대가 아래를 막으려고 팔꿈치를 내렸다. 왼손으로 아래, 그다음 가운데로.',p:['1','2','3b','5','2'],why:'바디 훅으로 팔꿈치가 내려오면 가운데가 빈다. 같은 손 어퍼로 턱을 세우고 크로스.'},
  {g:'긴 콤보',name:'원투 훅, 롤, 훅 크로스',sit:'원투 훅에 상대가 오른손 훅으로 받아친다. 숙여서 왼쪽으로 빠지고 다시.',p:['1','2','3','rl','3','2'],why:'왼쪽으로 올라오면 왼손이 장전된 자리다. 피하는 동작이 다음 훅의 준비 동작이 된다.'},
  {g:'긴 콤보',name:'잽 슬립 크로스, 풀백, 크로스 훅',sit:'상대도 손이 빠르다. 치고, 피하고, 다시 친다.',p:['1','sr','2','pb','2','3'],why:'오른쪽 슬립으로 실린 체중이 크로스가 되고, 풀백의 반동이 두 번째 크로스가 된다. 피하는 게 치는 준비다.'},
- {g:'긴 콤보',name:'들어가서 전부, 빠지기',sit:'마지막 콤보. 들어가서 위아래로 흔들고, 피하고, 빠져나와.',p:['si','1','2','sl','2','3b','3','so'],why:'배운 걸 한 번에. 발로 들어가고, 손으로 흔들고, 머리로 피하고, 발로 나온다.'}
+ {g:'긴 콤보',name:'들어가서 전부, 빠지기',sit:'마지막 콤보. 들어가서 위아래로 흔들고, 피하고, 빠져나와.',p:['si','1','2','sl','2','3b','3','so'],why:'배운 걸 한 번에. 발로 들어가고, 손으로 흔들고, 머리로 피하고, 발로 나온다.'},
+ {g:'교본 콤보',name:'원투',sit:'처음 마주 선 거리. 잽으로 재고 크로스.',p:['1','2'],why:'모든 콤보의 뼈대. 잽이 간 길을 크로스가 그대로 따라간다. 칠 때마다 반대 손은 광대뼈에.'},
+ {g:'교본 콤보',name:'원투 잽',sit:'크로스를 치고 나면 상대가 들어온다. 잽으로 다시 멈춰.',p:['1','2','1'],why:'크로스로 돈 몸이 돌아오는 힘으로 잽이 나간다. 마지막 잽이 거리를 다시 만든다.'},
+ {g:'교본 콤보',name:'더블 잽 크로스 잽',sit:'상대가 거리를 지킨다. 두 번 재고, 치고, 잽으로 닫아.',p:['1','1','2','1'],why:'잽 두 번으로 들어가고 크로스로 치고, 마지막 잽으로 상대 반격을 끊는다.'},
+ {g:'교본 콤보',name:'원투, 빠졌다 들어가 원투',sit:'원투를 막은 상대가 반격하려 한다. 한 발 빠졌다가 바로 들어가.',p:['1','2','so','si','1','2'],why:'빠지면 상대 반격이 허공을 친다. 상대가 따라 나오는 순간 다시 원투가 닿는다.'},
+ {g:'교본 콤보',name:'원투, 빠졌다 들어가 원투 훅 크로스',sit:'원투 뒤 빠졌다가, 들어갈 땐 더 길게.',p:['1','2','so','si','1','2','3','2'],why:'첫 원투는 반응을 보는 용도. 다시 들어갈 때 훅과 크로스까지 이어서 끝낸다.'},
+ {g:'교본 콤보',name:'원투 훅 크로스, 빠졌다 들어가 원투',sit:'네 번 치고 빠진다. 상대가 따라오면 원투로 맞받아.',p:['1','2','3','2','so','si','1','2'],why:'길게 치고 빠지면 상대가 쫓아온다. 쫓아오는 상대는 앞이 비어 있다.'},
+ {g:'교본 콤보',name:'원투 훅, 어퍼, 훅 크로스',sit:'붙은 거리에서 상대가 가드를 높이 들었다.',p:['1','2','3','6','3','2'],why:'왼손 훅으로 가드를 옆으로 끌고, 그 아래로 오른손 어퍼. 들린 턱 옆을 다시 훅으로.'},
+ {g:'교본 콤보',name:'원투 훅, 왼쪽 롤, 어퍼 크로스 훅 크로스',sit:'훅을 치면 상대가 크로스로 받아친다. 숙여서 왼쪽으로 빠지고 아래에서 다시 시작해.',p:['1','2','3','rl','5','2','3','2'],why:'왼쪽으로 숙이면 체중이 왼발에 실려 왼손 어퍼가 바로 나간다.'},
+ {g:'교본 콤보',name:'왼쪽, 오른쪽 롤 긴 콤보',sit:'주고받는 싸움. 피하면서 세 번 몰아쳐.',p:['1','2','3','rl','5','2','3','2','rr','6','3','2'],why:'왼쪽으로 숙인 뒤엔 왼손부터, 오른쪽으로 숙인 뒤엔 오른손부터. 숙인 쪽 손이 먼저 나간다.'},
+ {g:'교본 콤보',name:'원투 훅 크로스, 오른쪽 롤, 어퍼 훅 크로스',sit:'크로스를 치고 나면 상대 훅이 온다. 오른쪽으로 숙여 빠지고 오른손 어퍼.',p:['1','2','3','2','rr','6','3','2'],why:'오른쪽으로 숙이면 체중이 오른발에 실려 오른손 어퍼에 힘이 붙는다.'},
+ {g:'교본 콤보',name:'오른쪽, 왼쪽 롤 긴 콤보',sit:'상대도 계속 친다. 오른쪽, 왼쪽으로 숙이면서 끝까지.',p:['1','2','3','2','rr','6','3','rl','5','2','3','2'],why:'롤 두 번 사이에 펀치를 쉬지 않는다. 숙인 쪽 손이 먼저 나간다.'},
+ {g:'교본 콤보',name:'핸드 드릴 콤보',sit:'매일 하는 연습 콤보. 열 번 치고 가드로 돌아왔다가 잽 두 번.',p:['1','2','3','6','3','2','5','4','3','2','1','1'],why:'여섯 펀치를 전부 쓴다. 칠 때마다 반대 손은 광대뼈에, 팔꿈치는 몸에 붙인다.'}
 ];
 /* old combo order (before 3.0), to move saved progress to the same combo */
 const CB_OLD=['원투 훅','더블 잽 크로스','원투 훅 크로스','바디 먼저','잽 바디, 잽 헤드','훅 바디, 훅 헤드','훅 크로스 훅','크로스 어퍼 훅 크로스','원투, 롤, 훅 크로스','위아래 흔들기','코너 몰아치기','원투 훅 크로스 훅'];
@@ -593,6 +605,7 @@ const PROG=[
  {id:'pyr',name:'콤보 피라미드',desc:'펀치 수가 2, 3, 4, 5개로 늘었다가 다시 줄어든다.',c:['잽, 오른손 훅','원투 훅','원투 훅 크로스','원투 훅 크로스 훅','크로스 어퍼 훅 크로스','훅 크로스 훅','크로스 바디, 훅']},
  {id:'iv',name:'30초 인터벌',desc:'30초는 콤보 전력, 30초는 가볍게 움직이기. 숨이 차는 체력 라운드.',iv:1,c:['원투 훅','원투 훅 크로스','바디 먼저','원투 훅 훅','크로스 어퍼 훅 크로스','원투 훅 크로스 훅']},
  {id:'feet',name:'들어가고 빠지기',desc:'발로 거리를 만든다. 들어가서 치고, 빠지고, 돌아 나온다.',c:['잽, 빠졌다가 크로스','들어가서 원투, 빠지기','원투, 피벗, 원투','원투 훅, 피벗, 크로스','들어가서 바디 두 개','들어가서 전부, 빠지기']},
+ {id:'hand',name:'핸드 드릴',desc:'콤보 하나를 천천히 5번, 보통 5번, 빠르게 10번, 보통 5번, 천천히 5번. 천천히는 크게 피벗까지, 보통은 오른손에만 피벗, 빠르게는 피벗 없이.',hd:1,c:['원투 훅 크로스','원투 훅, 어퍼, 훅 크로스','핸드 드릴 콤보']},
  {id:'up',name:'어퍼컷 섞기',desc:'가까운 거리에서 아래로 뚫는다. 어퍼 뒤엔 꼭 훅이나 크로스.',c:['잽, 오른손 어퍼, 훅','어퍼 두 개, 훅','원투, 왼손 어퍼, 크로스','크로스 어퍼 훅 크로스','원투, 바디 훅, 어퍼, 크로스','코너 몰아치기']}
 ];
 for(const g of PROG)g.ix=g.c.map(n=>{const i=CB.findIndex(c=>c.name===n);if(i<0)throw new Error('combo '+n);return i});
@@ -808,6 +821,19 @@ async function comboLoop(tk,ep){
     if(!run.ex)run.ex=new Set();
     for(const t of [...new Set(C.p.filter(isMv))]){if(run.ex.has(t))continue;run.ex.add(t);show(MV[t].say+' · '+MV[t].tip);await sp(MV[t].say+'. '+MV[t].tip,T.r)}
     await endRule(ok,T.r);
+    if(X.hd){
+      const HP=[['천천히','크게, 펀치마다 피벗까지.',5,.62],['보통','조금 작게. 피벗은 오른손 펀치만.',5,.45],['빠르게','피벗 없이 최대한 빠르게. 폼은 그대로.',10,.3],['보통','다시 보통. 피벗은 오른손만.',5,.45],['천천히','다시 천천히. 크게, 피벗까지.',5,.62]];
+      const NUM=['하나','둘','셋','넷','다섯','여섯','일곱','여덟','아홉','열'],per=f=>P.length*f+1;
+      show('핸드 드릴 · 천천히 5, 보통 5, 빠르게 10, 보통 5, 천천히 5','');await sp('핸드 드릴. 이 콤보 하나로 천천히 다섯 번, 보통 다섯 번, 빠르게 열 번, 보통 다섯 번, 천천히 다섯 번.',T.r);
+      setCall(fast());await sp(callOf(fast()),T.r);
+      const base=HP.reduce((a,h)=>a+h[2]*per(h[3]),0),sc=Math.min(1.4,Math.max(.6,(run.left-8-HP.length*3.5)/base));
+      for(const [nm,tip,n,f] of HP){
+        show(nm+' '+n+'번 · '+tip,'');await sp(nm+' '+n+'번. '+tip,T.r);
+        for(let i=0;i<n;i++){const t0=performance.now();setCall(fast(),NUM[i]+'.');await sp(NUM[i],1.2);await wait(Math.max(300,per(f)*sc*1000-(performance.now()-t0)),ok)}
+      }
+      show('핸드 드릴 끝 · 가드 올리고 가볍게','');await sp('핸드 드릴 끝. 가드 올리고 가볍게 움직여.',T.r);
+      while(true)await wait(5000,ok);
+    }
     if(X.iv){
       show('인터벌 · 30초 전력, 30초 가볍게');await sp('30초 인터벌. 30초는 이 콤보를 전력으로, 30초는 가볍게 잽 던지며 움직여.',T.r);
       setCall(fast());await sp(callOf(fast()),T.r);
@@ -930,8 +956,8 @@ function wpick(ids){const w=ids.map(id=>{const x=S.wk[id];return 1+(x&&x.n>=3?2*
 const mvName=id=>D[id].n.split(' →')[0];
 const resolve=p=>p.prog?{...p,tp:S.tps[1]}:p.weak?{t:0,weak:1,review:1,ids:p.ids||weakIds(),lv:S.lv,tp:S.tps[0]}:p.review?{...p}:ctxFor(p.t);
 const runMin=()=>SPEC&&SPEC.runMin||S.runMin;
-function labelOf(c){if(c.prog)return (c.iv?'인터벌 · ':'')+CB[c.cb].name+', '+TP[c.tp].n;return c.weak?'약점 반복: '+c.ids.map(mvName).join(', ')+', '+TP[c.tp].n:c.t===3?'연타, '+TP[c.tp].n:c.t===4?'러닝 '+runMin()+'분':c.t===1?'콤보 '+(c.cb+1)+' '+CB[c.cb].name+', '+TP[c.tp].n:c.t===2?'리액션 '+(c.rx+1)+' '+RX[c.rx].name+', '+TP[c.tp].n:(c.review?'복습, ':'')+'레벨 '+(c.lv+1)+' '+LV[c.lv].name+', '+TP[c.tp].n}
-function shortLabel(c){if(c.prog)return (c.iv?'인터벌 · ':'')+CB[c.cb].name;return c.weak?'약점 반복':c.t===3?'연타':c.t===4?'러닝':c.t===1?'콤보 '+(c.cb+1)+' · '+CB[c.cb].name:c.t===2?'리액션 '+(c.rx+1)+' · '+RX[c.rx].name:(c.review?'복습 · ':'')+'레벨 '+(c.lv+1)+' · '+LV[c.lv].name}
+function labelOf(c){if(c.prog)return (c.iv?'인터벌 · ':c.hd?'핸드 드릴 · ':'')+CB[c.cb].name+', '+TP[c.tp].n;return c.weak?'약점 반복: '+c.ids.map(mvName).join(', ')+', '+TP[c.tp].n:c.t===3?'연타, '+TP[c.tp].n:c.t===4?'러닝 '+runMin()+'분':c.t===1?'콤보 '+(c.cb+1)+' '+CB[c.cb].name+', '+TP[c.tp].n:c.t===2?'리액션 '+(c.rx+1)+' '+RX[c.rx].name+', '+TP[c.tp].n:(c.review?'복습, ':'')+'레벨 '+(c.lv+1)+' '+LV[c.lv].name+', '+TP[c.tp].n}
+function shortLabel(c){if(c.prog)return (c.iv?'인터벌 · ':c.hd?'핸드 드릴 · ':'')+CB[c.cb].name;return c.weak?'약점 반복':c.t===3?'연타':c.t===4?'러닝':c.t===1?'콤보 '+(c.cb+1)+' · '+CB[c.cb].name:c.t===2?'리액션 '+(c.rx+1)+' · '+RX[c.rx].name:(c.review?'복습 · ':'')+'레벨 '+(c.lv+1)+' · '+LV[c.lv].name}
 function rng(a){return()=>{a=(a*1103515245+12345)%2147483648;return a/2147483648}}
 function menuPlan(){
   const day=today()+'#'+(S.salt||0);let a=7;for(const ch of day)a=(a*31+ch.charCodeAt(0))%2147483647;const rnd=rng(a);
@@ -1390,15 +1416,15 @@ function renderCombo(){
   $('#drTitle').textContent='이번 콤보';$('#drDesc').textContent='한 라운드 내내 이 콤보 하나만';
   $('#cards').innerHTML=`<article class="card dc" style="grid-column:1/-1"><div class="seq">${endRoll(c.p).map(w=>`<b${isMv(w)?' class="mv"':''}>${tokSay(w,cnum())}<small>${tokName(w).replace(/^\d+ /,'')}</small></b>`).join('<i>→</i>')}</div><div class="flow"><div><span class="tag2 op">상황</span><span>${c.sit}</span></div><div><span class="tag2 me">이유</span><span>${c.why}</span></div></div>${mv.length?`<div class="mvt">${mv.map(t=>`<p><b>${MV[t].say}</b> ${MV[t].tip}</p>`).join('')}</div>`:''}<button class="play" data-c="1">${PLAY}들어보기</button></article>`+`<article class="card dc"><h3>펀치 번호</h3><div class="nums">${[1,2,3,4,5,6].map(n=>`<span><b>${n}</b>${PN[n]}</span>`).join('')}</div><p class="tip">오소독스 기준. "원, 투, 쓰리"는 잽, 크로스, 왼손 훅이에요. 몸통은 앞에 "바디"를 붙여서 "바디 쓰리"처럼 불러요. 설정에서 이름으로 부르게 바꿀 수 있어요.</p></article>`+`<article class="card dc"><h3>콤보 속 방어와 발</h3><p class="tip">파란 칸은 피하거나 움직이는 동작이에요. 슬립, 롤, 풀백, 막고, 스텝 인, 스텝 백, 피벗. 처음 나올 때 코치가 어떻게 하는지 말로 알려줘요. 백을 치지 않는 틱도 하나로 세요.</p></article>`+PH.map(([t,d],i)=>`<article class="card dc"><div class="ch"><span class="no">${i+1}</span><h3>${t.replace(/^\d+\.\s*/,'')}</h3></div><p class="tip">${d}</p></article>`).join('');
   const mins=n=>Math.round((n*S.len+(n-1)*S.rest)/60);
-  $('#pgBox').innerHTML=`<div class="sec"><h2>프로그램</h2><span>라운드마다 다른 콤보</span></div><div class="cards">${PROG.map(g=>{const op=PGV===g.id,dn=S.pgDone&&S.pgDone[g.id];return`<article class="card dc"><div class="ch"><span class="no w">${g.ix.length}R</span><div><h3>${g.name}</h3><p class="small">약 ${mins(g.ix.length)}분${g.iv?' · 30초 인터벌':''}${dn?' · 완주 '+dn.slice(5).replace('-','/'):''}</p></div></div><p class="tip">${g.desc}</p>${op?`<ol class="pgl">${g.ix.map((i,r)=>`<li><span>${r+1}</span><div>${CB[i].name}<small>${CB[i].p.map(w=>tokSay(w,false)).join(', ')}</small></div></li>`).join('')}</ol>`:''}<div class="pgb"><button class="play" data-pgo="${g.id}">${PLAY}시작</button><button class="play" data-pgv="${g.id}">${op?'접기':'라운드 보기'}</button></div></article>`}).join('')}</div>`;
+  $('#pgBox').innerHTML=`<div class="sec"><h2>프로그램</h2><span>라운드마다 다른 콤보</span></div><div class="cards">${PROG.map(g=>{const op=PGV===g.id,dn=S.pgDone&&S.pgDone[g.id];return`<article class="card dc"><div class="ch"><span class="no w">${g.ix.length}R</span><div><h3>${g.name}</h3><p class="small">약 ${mins(g.ix.length)}분${g.iv?' · 30초 인터벌':g.hd?' · 템포 드릴':''}${dn?' · 완주 '+dn.slice(5).replace('-','/'):''}</p></div></div><p class="tip">${g.desc}</p>${op?`<ol class="pgl">${g.ix.map((i,r)=>`<li><span>${r+1}</span><div>${CB[i].name}<small>${endRoll(CB[i].p).map(w=>tokSay(w,false)).join(', ')}</small></div></li>`).join('')}</ol>`:''}<div class="pgb"><button class="play" data-pgo="${g.id}">${PLAY}시작</button><button class="play" data-pgv="${g.id}">${op?'접기':'라운드 보기'}</button></div></article>`}).join('')}</div>`;
   $('#ladT').textContent='콤보 목록';$('#ladL').textContent='누르면 그 콤보로';
   const cg=c.g,gs=[...new Set(CB.map(l=>l.g))];
   $('#lad').innerHTML=gs.map(g=>{const ix=CB.map((l,i)=>l.g===g?i:-1).filter(i=>i>=0),open=g===cg||OPENG.has(g),dn=ix.every(i=>i<S.cb),cur=g===cg;
-    return`<button class="lgh${cur?' cur':''}" data-g="${g}"><span>${g}</span><span class="lgm">${dn?'완료':cur?'진행 중':'콤보 '+(ix[0]+1)+'~'+(ix[ix.length-1]+1)}</span><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" style="transform:rotate(${open?180:0}deg)"><path d="M3 5l4 4 4-4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>`+(open?ix.map(i=>step(i,S.cb,CB[i].name,CB[i].p.map(w=>tokSay(w,false)).join(', ')+' · '+CB[i].sit)).join(''):'')}).join('');
+    return`<button class="lgh${cur?' cur':''}" data-g="${g}"><span>${g}</span><span class="lgm">${dn?'완료':cur?'진행 중':'콤보 '+(ix[0]+1)+'~'+(ix[ix.length-1]+1)}</span><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" style="transform:rotate(${open?180:0}deg)"><path d="M3 5l4 4 4-4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>`+(open?ix.map(i=>step(i,S.cb,CB[i].name,endRoll(CB[i].p).map(w=>tokSay(w,false)).join(', ')+' · '+CB[i].sit)).join(''):'')}).join('');
 }
 let PGV=null;
 function startProg(id){if(sessionActive())return showPlayer(true);const g=PROG.find(x=>x.id===id);if(!g)return;const f=CB[g.ix[0]];
-  start({warm:W_BOX_S,prog:g.id,plan:g.ix.map(cb=>({t:1,prog:1,cb,iv:g.iv?1:0})),title:g.name,intro:g.name+'. '+g.ix.length+'라운드. 라운드마다 콤보가 바뀌어요. 쉬는 시간에 다음 콤보를 알려줄게요. 첫 콤보, '+f.name+'. 준비.'})}
+  start({warm:W_BOX_S,prog:g.id,plan:g.ix.map(cb=>({t:1,prog:1,cb,iv:g.iv?1:0,hd:g.hd?1:0})),title:g.name,intro:g.name+'. '+g.ix.length+'라운드. 라운드마다 콤보가 바뀌어요. 쉬는 시간에 다음 콤보를 알려줄게요. 첫 콤보, '+f.name+'. 준비.'})}
 function renderDef(){
   const L=LV[S.lv];$('#pgBox').innerHTML='';
   $('#drTitle').textContent='이번 레벨 동작';$('#drDesc').textContent=L.desc;
