@@ -287,6 +287,20 @@ body[data-ph=round] .who i{background:var(--red);animation:pulse 1.4s ease-in-ou
 .fbb [data-k=easy]{background:var(--c-lift);color:#fff}.fbb [data-k=easy] span{color:rgba(255,255,255,.85)}
 .fbb [data-k=hard]{background:var(--red);color:#fff}.fbb [data-k=hard] span{color:rgba(255,255,255,.85)}
 .meter{font-size:14px;color:var(--mute);min-height:1.5em}
+/* learning steps, tests (3.7) */
+.goal{font-size:14px;color:var(--mute);line-height:1.5}.goal b{color:var(--ink);margin-right:6px}
+.lsteps{display:flex;flex-wrap:wrap;gap:6px}.lsteps span{font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;background:var(--sf2);color:var(--mute)}
+.lsteps .done{background:var(--ink);color:var(--bg)}.lsteps .cur{background:var(--red);color:#fff}.lsteps .lock{opacity:.6}
+.trt{display:grid;grid-template-columns:1fr 1fr;gap:8px}.btn:disabled{opacity:.45}
+.lvc .tip{font-size:13px;color:var(--mute);line-height:1.5}
+.lad .stg{display:grid;gap:2px;padding:14px 0 8px}.lad .stg:first-child{padding-top:0}.lad .stg b{font-size:12px;font-weight:900;color:var(--red);letter-spacing:.04em}.lad .stg span{font-size:13px;color:var(--mute);line-height:1.45}
+.lad .stg+.lgh{border-top:0}.lad .stg+button::before{top:28px}.lad button:has(+.stg)::before{bottom:calc(100% - 28px)}
+#tx>div{max-height:88vh;overflow-y:auto}#txB{display:grid;gap:10px;margin-top:8px}
+.tq{display:grid;gap:6px;padding:10px 0;border-top:1px solid var(--line)}.tq>span{font-weight:700;font-size:15px;line-height:1.4}.tq .seg button{min-height:40px}
+.tq .seg button.on.no{background:var(--red);color:#fff}
+.txm{display:flex;flex-wrap:wrap;gap:6px}.txm span{background:var(--sf2);border-radius:10px;padding:6px 10px;font-size:13px;font-weight:700}
+.txr{font-size:26px;font-weight:900;letter-spacing:-.02em}.txr.ok{color:var(--c-run)}.txr.no{color:var(--red)}
+#txB ul{margin:0;padding-left:18px;display:grid;gap:4px;font-size:14px}
 .stline{font-size:15px;font-weight:700;margin-top:6px}
 /* completion + achievements */
 body.isfin .player .clock,body.isfin .player .meta,body.isfin .player .coach,body.isfin .player .ctl,body.isfin .player .stat{display:none}
@@ -403,7 +417,7 @@ body.isfin .player .clock,body.isfin .player .meta,body.isfin .player .coach,bod
   <div class="help small" style="display:grid;gap:6px">
     <p>오소독스(왼발 앞) 기준이에요.</p>
     <p>코치 목소리가 안 나오면 폰 설정 → 텍스트 음성 변환에서 Google 한국어 음성을 설치해 주세요.</p>
-    <p>앱 버전 3.6 · 콤보 54개 · 프로그램 13개</p>
+    <p>앱 버전 3.7 · 콤보 54개 · 프로그램 13개</p>
   </div>
 </section>
 </main>
@@ -472,6 +486,12 @@ body.isfin .player .clock,body.isfin .player .meta,body.isfin .player .coach,bod
     <button data-k="hard"><b>힘들었다</b><span>더 반복</span></button>
   </div>
   <p class="meter" id="fbMsg"></p>
+</div></div>
+
+<div class="sheet" id="tx" hidden><div>
+  <div class="grab"></div>
+  <div class="shh"><h2 id="txT">시험 체크</h2><button class="xb" id="txX">닫기</button></div>
+  <div id="txB"></div>
 </div></div>
 
 <script>
@@ -694,6 +714,30 @@ const RXD={jabSlip:'오른쪽 슬립',crossSlip:'왼쪽 슬립',hookR:'왼쪽으
 const SDESC={jab:'오른쪽 귀에서 짧고 높은 "칙"',cross:'왼쪽 귀에서 낮고 묵직한 "후웅"',hookR:'오른쪽에서 가운데로 길게 휘는 "휘이익"',hookL:'왼쪽에서 가운데로 길게 휘는 "휘이익"',bodyR:'오른쪽 귀에 둔한 "둥"',bodyL:'왼쪽 귀에 둔한 "둥"',upper:'가운데서 위로 올라가는 "휘웅"',feint:'쿵 발소리만, 휙 소리 없음'};
 const VW={jab:'잽',cross:'크로스',hookR:'오른쪽 훅',hookL:'왼쪽 훅',bodyR:'바디 오른쪽',bodyL:'바디 왼쪽',upper:'어퍼'};
 const HINT={jabSlip:'잽!',crossSlip:'크로스!',hookR:'훅!',hookL:'훅!',body:'바디!',bodyL:'바디!',upper:'어퍼!',feint:''};
+/* learning order inside a level (AIBA manual 2.5.4: alone and standing -> moving -> on a signal -> defend, then counter) */
+const STP=[{n:'제자리',s:0,c:0},{n:'스텝하며',s:1,c:1},{n:'신호 듣고 반응',s:1,c:1},{n:'방어 후 카운터',s:1,c:2}];
+const STD=[
+ ['발은 그대로. 코치가 공격을 먼저 말해주면 피하는 동작만 정확하게.','발은 그대로. 콤보를 쌓고 박자에 맞춰 폼부터.','서서 가드 올리고, 일정한 간격으로 오는 공격을 피하기만.'],
+ ['피하고 나서 발로 자리를 바꾼다. 공격은 아직 미리 말해줘요.','콤보 앞에 스텝이나 사이드스텝. 치고 빠져서 돌기도.','발 움직이면서, 일정한 간격으로 오는 공격을 피하기만.'],
+ ['미리 말해주지 않아요. 소리만 듣고 바로 피한다. 정답은 뒤에.','언제 부를지 몰라요. 움직이다가 부르는 순간 바로.','언제 올지 몰라요. 소리 나는 순간 피하기만. 정답은 뒤에.'],
+ ['공격을 말해주면 피하고 바로 반격. 끝은 롤.','공격을 부르면 피하고 그 콤보로 반격. 끝은 롤.','피하고 바로 반격. 끝은 롤.']];
+/* big stages */
+const STN=['입문','기초','특화','실전'];
+const GOAL=[['잽 하나를 피하고 바로 돌려준다.','스트레이트와 훅을 머리와 가드로 막는다.','바디, 어퍼, 압박을 팔꿈치와 발로 푼다.','연속 공격을 버티고, 섞여 오는 공격에 반응한다.'],
+ ['기본 연결을 끊김 없이 친다.','치고 피하고, 높이를 바꾼다.','어퍼와 발로 각도를 만들고 길게 잇는다.','교본 콤보와 페인트로 실전처럼 친다.'],
+ ['잽과 크로스 소리에 바로 반응한다.','양쪽 훅을 숙여서 피한다.','바디와 페인트를 구별한다.','어떤 공격이 와도 바로 반응한다.']];
+const STGG={'잽':0,'스트레이트':1,'훅':1,'바디·어퍼':2,'발':2,'연속 공격':3,'실전':3,'기본 연결':0,'방어 섞기':1,'바디 공략':1,'어퍼컷':2,'발 움직임':2,'긴 콤보':2,'교본 콤보':3,'페인트':3};
+const stgOf=(t,i)=>t===0?STGG[LV[i].g]:t===1?STGG[CB[i].g]:[0,0,1,1,2,2,3][i];
+/* defense-only part of a drill; null = a go-first drill that needs the punches */
+const defOf=d=>d.id==='feint'?'가드 그대로':(p=>p.length>2?p[1]:null)(d.n.split(' → '));
+const STEPC=['스텝, 자리 바꿔.','옆으로 한 발.','뒤로 한 발, 다시 앞으로.','사이드스텝.'];
+/* incoming attack + defense before a counter combo */
+const CTR=[['잽','sr'],['크로스','sl'],['오른쪽 훅','rl'],['왼쪽 훅','rr'],['스트레이트','pb'],['훅','bk']];
+/* self-check after a test (AIBA manual 2.11: check form, defense, balance, not only numbers) */
+const TQ0=['소리만 듣고 놓친 공격 없이 다 피하고 반격했다','부른 콤보를 하나도 빠뜨리지 않고 다 쳤다','부른 공격에 하나도 늦지 않고 반응했다'];
+const TQ=['매번 가드로 돌아왔다','마지막 롤을 맞는 쪽으로 했다 (오른손 끝은 오른쪽, 왼손 끝은 왼쪽)','균형을 잃거나 휘청이지 않았다'];
+const TFOC=[['소리 나자마자 바로.','듣는 순간 움직여. 늦지 마.','하나도 놓치지 마.'],['치고 손 바로 가드로.','피하고 바로 가드.','가드 올려. 턱 당기고.'],['끝은 롤. 마지막 손 쪽으로.','오른손 끝이면 오른쪽, 왼손 끝이면 왼쪽.'],['작게 피해. 발은 어깨너비.','무릎 굽히고 중심 낮게.','휘청이지 마. 발 넓게.']];
+const TQN=['놓친 공격이나 콤보','가드로 돌아오기','마지막 롤 방향','균형'];
 const rxb=id=>id==='feint'?'페인트. 가드 그대로.':RXD[id]+', '+callOf(D[id].cs),rxa=id=>(HINT[id]||'')+' '+rxb(id);
 const WIN=[[3000,7000],[2000,5500],[1200,4000]];
 const TN=['디펜스','콤보 반복','리액션','연타','러닝'];
@@ -709,6 +753,12 @@ for(const a of [S.tps,S.ez,S.hd])while(a.length<5)a.push(0);
 if(!(S.cb>=0&&S.cb<CB.length))S.cb=0;if(!(S.rx>=0&&S.rx<RX.length))S.rx=0;
 if(!S.v30){S.v30=1;const mp=i=>{const j=CB.findIndex(c=>c.name===CB_OLD[i]);return j<0?0:j};if(S.cb<CB_OLD.length)S.cb=mp(S.cb);for(const k in S.hist||{}){const h=S.hist[k];if(h&&h.cb!=null&&h.cb<CB_OLD.length)h.cb=mp(h.cb)}}
 if(!S.v13){S.v13=1;S.mode=3}
+/* 3.7: learning steps replace slow/normal/fast as the in-level ladder; tempo stays */
+if(!Array.isArray(S.st)){S.st=[0,1,2].map(t=>[0,1,3][S.tps[t]]||0);S.ldays=[[],[],[]];
+  const H=S.hist||{};for(const d of Object.keys(H).sort()){const h=H[d];if(h.d&&h.lv===S.lv)S.ldays[0].push(d);if(h.cb===S.cb)S.ldays[1].push(d);if(h.rx===S.rx)S.ldays[2].push(d)}
+  for(const a of S.ldays)a.splice(0,Math.max(0,a.length-5))}
+if(!Array.isArray(S.rdy))S.rdy=[0,0,0];if(!Array.isArray(S.tfail))S.tfail=[null,null,null];if(!Array.isArray(S.ldays))S.ldays=[[],[],[]];
+for(let t=0;t<3;t++){if(!(S.st[t]>=0&&S.st[t]<4))S.st[t]=0;if(!Array.isArray(S.ldays[t]))S.ldays[t]=[]}
 const save=()=>{try{localStorage.setItem('soloSpar',JSON.stringify(S))}catch(e){}};
 
 /* ---------- sound ---------- */
@@ -863,18 +913,34 @@ async function drill(d,T,ok){
   if(Math.random()<.45){await wait(250,ok);const c=pick(RESET);$('#call').textContent=c;await say(c,T.r+.1);if(!ok())throw 0}
 }
 async function finisher(ok){
+  await endRule(ok,1.1);
   $('#call').textContent='마지막! 몰아쳐!';$('#post').textContent='';
   await say('마지막 20초! 몰아쳐! 끝까지!',1.15);if(!ok())throw 0;
   while(true){const q=er(pick(FIN));setCall(q);await say(callOf(q),1.25);if(!ok())throw 0;await wait(500,ok)}
 }
 async function endRule(ok,r){if(!run.ex)run.ex=new Set();if(run.ex.has('end'))return;run.ex.add('end');const c='끝은 항상 롤. 오른손으로 끝나면 오른쪽, 왼손으로 끝나면 왼쪽.';$('#post').textContent=c;await say(c,r);if(!ok())throw 0;await wait(400,ok)}
+/* step intro: full the first time per session, then just the step name */
+async function stepIntro(t,st,ok,r){if(!run.ex)run.ex=new Set();const k='st'+t+st,c=STP[st].n+'. '+STD[st][t];$('#post').textContent=c;await say(run.ex.has(k)?STP[st].n+'.':c,r);run.ex.add(k);if(!ok())throw 0;await wait(400,ok)}
+/* defense drill for steps 1-3: no counter punches yet */
+async function drillS(d,T,ok,st){
+  const df=defOf(d),sig=st===2;
+  $('#call').textContent=sig?'…':(d.pre||'…');$('#post').textContent='';
+  if(!sig&&d.pre){await say(d.pre,T.r);if(!ok())throw 0;await wait(250,ok)}else await wait(sig?700+Math.random()*2300:400+Math.random()*900,ok);
+  audio();const t=ac.currentTime+.05;let ms=0;
+  d.hits.forEach(h=>{SND[h](t+ms/1000);setTimeout(()=>lit(h),ms+50);ms+=HD[h]||T.hit});
+  await wait(ms+(sig?700:120),ok);
+  const c=sig?'정답. '+df+'.':st===1?pick(STEPC):pick(['가드.','좋아, 가드.','돌아와, 가드.']);
+  $('#post').textContent=df;await say(c,T.r+.1);if(!ok())throw 0;
+}
 async function drillLoop(tk,ep,round){
+  if(X.test)return testLoop(tk,ep);
   const ok=()=>alive(tk)&&run.ep===ep;
-  const L=X.weak?{drills:X.ids,mode:'block',reps:3}:LV[X.lv],T=TP[X.tp],next=queue(L,round);
-  try{await wait(1200,ok);await endRule(ok,T.r);while(true){
+  const L=X.weak?{drills:X.ids,mode:'block',reps:3}:LV[X.lv],T=TP[X.tp],st=X.weak||X.review||X.st==null?3:X.st,next=queue(st===2&&L.mode==='block'?{...L,mode:'mix',reps:Math.min(L.reps,3)}:L,round);
+  const cnt=L.drills.some(id=>!defOf(D[id]));
+  try{await wait(1200,ok);if(st<3)await stepIntro(0,st,ok,T.r);if(st===3||cnt)await endRule(ok,T.r);while(true){
     if(run.left<=20&&S.len>40){await finisher(ok);break}
-    const d=next();if(await drill(d,T,ok)==='again'){await wait(900,ok);await drill(d,T,ok)}
-    if(run.left>23&&Math.random()<.4){await wait(T.gap*.4,ok);const c=Math.random()<.55&&dcNow()?dcue():pick(CHAT);$('#post').textContent=c;await say(c,T.r+.05);if(!ok())throw 0;await wait(T.gap*.6,ok)}
+    const d=next();if(st<3&&defOf(d))await drillS(d,T,ok,st);else if(await drill(d,T,ok)==='again'){await wait(900,ok);await drill(d,T,ok)}
+    if(run.left>23&&Math.random()<.4){await wait(T.gap*.4,ok);const c=X.focus?pick(X.focus):Math.random()<.55&&dcNow()?dcue():pick(CHAT);$('#post').textContent=c;await say(c,T.r+.05);if(!ok())throw 0;await wait(T.gap*.6,ok)}
     else await wait(T.gap,ok);
   }}catch(e){}
 }
@@ -901,6 +967,7 @@ async function oppLoop(tk,ep){
 }
 async function comboLoop(tk,ep){
   if(X.op!=null)return oppLoop(tk,ep);
+  if(X.test)return testLoop(tk,ep);
   const ok=()=>alive(tk)&&run.ep===ep,C=CB[X.cb],T=TP[X.tp],ti=X.tp;
   const sp=async(t,r)=>{await say(t,r);if(!ok())throw 0};
   const fr=()=>1-run.left/run.total,P=endRoll(C.p),full=k=>endRoll(C.p.slice(0,k)).join(' '),fast=()=>P.join(' ');
@@ -914,6 +981,8 @@ async function comboLoop(tk,ep){
     const accTip=async()=>{if(run.ex.has('acc'))return;run.ex.add('acc');const c='세게, 라고 부르는 펀치만 전력. 나머지는 가볍고 빠르게.';show(null,c);await sp(c,T.r)};
     await tips(C.p);
     await endRule(ok,T.r);
+    const st=X.prog||X.review||X.st==null?-1:X.st;
+    if(st>=0)await stepIntro(1,st,ok,T.r);
     if(X.ac){
       const np=npunch(P);let n=0,g=[2000,1600,1300][ti],fin=false;
       show('강조 펀치 · "세게!"만 전력','');await sp(run.ex.has('acc')?'세게만 전력. 나머지는 가볍고 빠르게.':'강조 펀치. 세게, 라고 부르는 펀치만 전력으로. 나머지는 가볍고 빠르게. 세게 칠 자리가 매번 바뀐다.',T.r);run.ex.add('acc');
@@ -977,14 +1046,15 @@ async function comboLoop(tk,ep){
     const steps=[],fp=C.p.findIndex(t=>tokP(t));for(let k=Math.min(Math.max(2,fp+1),C.p.length);k<=C.p.length;k++)steps.push(k);
     const per=steps.length>3?4:6;let si=0,rep=0,miss=0,late=0;
     show('쌓기 · '+C.sit);await sp('처음 '+(['','','두','세','네','다섯'][steps[0]]||'두')+' 개부터 쌓는다.',T.r);
-    while(fr()<.4){
+    const fb=st<0?.4:[.4,.25,.2,.2][st],ft=st<0?.7:[.7,.5,.35,.35][st];
+    while(fr()<fb){
       const k=steps[si],c=full(k),t0=performance.now(),kp=npunch(C.p.slice(0,k));show(null,'');setCall(c);await sp(callOf(c),T.r);await wait(500+(k+1)*T.hit,ok);
       if(M.on&&kp){const n=hitsSince(t0).length;if(n===0){miss++;if(miss>=2){miss=0;show(null,'손 나가야지!');await sp('손 나가야지! 다시.',T.r)}}else if(n<kp&&Math.random()<.3){show(null,'끝까지 다 쳐');await sp('끝까지 다 쳐.',T.r)}else miss=0}
       if(++rep>=per&&si<steps.length-1){si++;rep=0;const w=C.p[steps[si]-1];show(null,tokName(w)+' 붙인다');await sp(tokSay(w,cnum())+' 붙인다.',T.r)}
     }
     const b0=[650,520,420][ti];let b=b0,n=0;
     show('박자 · 긴 삐-는 준비, 틱 한 번에 펀치 하나','');setCall(full(C.p.length));await sp(hasMv?'이제 박자. 틱 소리 한 번에 동작 하나. 피하는 것도 틱 하나. 마지막 펀치도 같은 속도.':'이제 박자. 틱 소리 한 번에 펀치 하나. 마지막 펀치도 같은 속도.',T.r);
-    while(fr()<.7){
+    while(fr()<ft){
       audio();const t=ac.currentTime+.08,f=ready(t,b);for(let i=0;i<P.length;i++)click(f+i*b/1000,true);
       const tw=performance.now()+80;
       await wait((P.length+3)*b+Math.max(0,(f-t)*1000-b),ok);
@@ -994,22 +1064,52 @@ async function comboLoop(tk,ep){
         else if(n%8===0){late=0;const tip=M.on?'좋아, 박자 일정해.':pick(TTIP);show(null,tip);await sp(tip,T.r)}}
     }
     let g=[1800,1400,1100][ti],r=T.r,m=0,sgk=0;const np=npunch(P),canSg=!C.p.some(t=>SPRING.has(t));
-    show('속도 · 폼은 그대로');await sp('속도 올린다. 폼은 그대로.',T.r);
+    const rg=st>=2;
+    if(st<2)show('속도 · 폼은 그대로');else show(st===2?'신호 · 움직이다가 부르면 바로':'카운터 · 피하고 그 콤보로','');
+    await sp(st<2?'속도 올린다. 폼은 그대로.':st===2?'이제 아무 때나 부른다. 움직이다가 부르면 바로.':'이제 공격을 부른다. 피하고 바로 이 콤보로 반격.',T.r);
     while(run.left>20){
-      let c=fast(),ex=0;
-      if(m%3===1){await accTip();c=accent(c,pickAcc(np))}
-      else if(m%3===2&&canSg){c=hitOut(C.p,sgk++);await tips(c.split(' '));ex=[1800,1500,1200][ti]}
-      show(null,'');setCall(c);await sp(callOf(c),r+.1);await wait(g+ex,ok);
+      let c=fast(),ex=0,pre='';
+      if(st===3){const [aw,dt]=pick(CTR);pre=aw+'!';c=dt+' '+(m%3===1?accent(c,pickAcc(np)):c);if(m%3===1)await accTip();await tips([dt])}
+      else if(m%3===1){await accTip();c=accent(c,pickAcc(np))}
+      else if(m%3===2&&canSg&&st!==0){c=hitOut(C.p,sgk++);await tips(c.split(' '));ex=[1800,1500,1200][ti]}
+      else if(st===1&&!isMv(C.p[0])){const s0=pick(['si','stl','str']);c=s0+' '+c;await tips([s0]);ex=600}
+      if(rg){show(null,'');await wait(400+Math.random()*2200,ok)}
+      show(null,'');setCall(c,pre||undefined);await sp((pre?pre+' ':'')+callOf(c),r+.1);await wait(g+ex,ok);
       if(++m%4===0){g=Math.max(450,g*.85);r=Math.min(1.5,r+.05)}
-      if(m%7===0){const tip=pick(FORM);show(null,tip);await sp(tip,r)}
+      if(m%7===0){const tip=X.focus?pick(X.focus):pick(FORM);show(null,tip);await sp(tip,r)}
       if(m%10===0){show(C.sit);await sp(C.sit,r)}
     }
     show('마지막 20초 · 최대 속도');await sp('마지막 20초! 같은 콤보, 최대 속도! 가드 유지!',1.15);
     while(true){const c=fast();show(null,'');setCall(c);await sp(callOf(c),1.4);await wait(250,ok)}
   }catch(e){}
 }
+/* reaction steps 1-3: no counter yet; steady rhythm first, then random timing */
+async function reactStep(tk,ep,st){
+  const ok=()=>alive(tk)&&run.ep===ep,R=X.ids?{ids:X.ids}:RX[X.rx],T=TP[X.tp],[lo,hi]=WIN[X.tp],beat=[5500,4500,3600][X.tp];
+  const sp=async(t,r)=>{await say(t,r);if(!ok())throw 0};
+  try{
+    await wait(800,ok);
+    $('#call').textContent=STP[st].n;$('#post').textContent='';
+    await stepIntro(2,st,ok,T.r);
+    let n=0,fast=false;const idle=['가드 올리고 기다려.','발 움직이면서 기다려.','움직여. 언제 올지 몰라.'][st];
+    while(true){
+      if(!fast&&run.left<=20){fast=true;$('#call').textContent='마지막 20초. 더 자주 온다.';await sp('마지막 20초. 더 자주 온다.',1.1)}
+      $('#call').textContent=idle;
+      if(n>0&&n%3===0&&Math.random()<.7){const c=X.focus?pick(X.focus):pick(st===0?['가드 올려.','턱 당겨.','어깨 힘 빼.']:['발 움직여.','가드 올려.','턱 당겨.','리듬 타.']);$('#post').textContent=c;await sp(c,T.r)}
+      if(st<2)await wait(beat*(fast?.6:1)*(.9+Math.random()*.2),ok);else{const [a,b]=fast?[700,2200]:[lo,hi];await wait(a+Math.random()*(b-a),ok)}
+      const id=wpick(R.ids),d=D[id];audio();const t=ac.currentTime+.02;let ms=0;
+      const vc=d.hits.map(h=>VW[h]).filter(Boolean).join(', ');
+      if(vc){$('#post').textContent=vc;d.hits.forEach(h=>{setTimeout(()=>lit(h),ms+20);ms+=T.hit});say(vc,1.35,1)}
+      else{$('#post').textContent='';d.hits.forEach(h=>{SND[h](t+ms/1000);setTimeout(()=>lit(h),ms+20);ms+=HD[h]||T.hit})}
+      await wait(Math.max(1300,ms+900),ok);const a=id==='feint'?'페인트. 가드 그대로.':RXD[id]+'.';$('#call').textContent='정답 · '+a;await sp('정답. '+a,T.r+.25);
+      n++;await wait(300,ok);
+    }
+  }catch(e){}
+}
 async function reactLoop(tk,ep){
-  const ok=()=>alive(tk)&&run.ep===ep,R=RX[X.rx],T=TP[X.tp],[lo,hi]=WIN[X.tp];
+  if(X.test)return testLoop(tk,ep);
+  const st0=X.review||X.st==null?3:X.st;if(st0<3)return reactStep(tk,ep,st0);
+  const ok=()=>alive(tk)&&run.ep===ep,R=X.ids?{ids:X.ids}:RX[X.rx],T=TP[X.tp],[lo,hi]=WIN[X.tp];
   const sp=async(t,r)=>{await say(t,r);if(!ok())throw 0};
   try{
     await wait(800,ok);
@@ -1020,7 +1120,7 @@ async function reactLoop(tk,ep){
     while(true){
       if(!fast&&run.left<=20){fast=true;$('#call').textContent='마지막 20초. 더 자주 온다.';await sp('마지막 20초. 더 자주 온다.',1.1)}
       $('#call').textContent='움직여. 언제 올지 몰라.';
-      if(n>0&&n%3===0&&Math.random()<.7){const c=Math.random()<.6&&dcNow()?dcue():pick(['발 움직여.','잽 던져.','가드 올려.','턱 당겨.','리듬 타.']);$('#post').textContent=c;await sp(c,T.r)}
+      if(n>0&&n%3===0&&Math.random()<.7){const c=X.focus?pick(X.focus):Math.random()<.6&&dcNow()?dcue():pick(['발 움직여.','잽 던져.','가드 올려.','턱 당겨.','리듬 타.']);$('#post').textContent=c;await sp(c,T.r)}
       const [a,b]=fast?[700,2200]:[lo,hi];await wait(a+Math.random()*(b-a),ok);
       const id=wpick(R.ids),d=D[id];audio();const t=ac.currentTime+.02,t0=performance.now()+20;let ms=0;
       const vc=d.hits.map(h=>VW[h]).filter(Boolean).join(', ');
@@ -1034,6 +1134,56 @@ async function reactLoop(tk,ep){
         else{const rt=hs[0]-t0,s=(rt/1000).toFixed(2)+'초';RS.rt.push(rt);wkAdd(id,rt);$('#post').textContent=s;
           if(rt<best&&RS.rt.length>2){best=rt;await sp(s+'. 최고 기록!',T.r+.1)}else{best=Math.min(best,rt);if(n%3===0)await sp(s,T.r+.1)}}}
       else await wait(300,ok);
+    }
+  }catch(e){}
+}
+/* promotion / mock test: 3 min, fast, current + earlier moves, random order, no preview or answers */
+async function testLoop(tk,ep){
+  const ok=()=>alive(tk)&&run.ep===ep,t=X.t,T=TP[2],by=TX.by;
+  const sp=async(s,r)=>{await say(s,r);if(!ok())throw 0};
+  const show=(a,b)=>{if(a!=null)$('#call').textContent=a;$('#post').textContent=b||''};
+  const rec=(k,t0)=>{TX.calls++;if(!M.on)return;const hs=hitsSince(t0),b=by[k]||(by[k]={n:0,m:0,s:0,c:0});b.n++;if(!hs.length){b.m++;RS.miss++;if(t!==1)wkAdd(k,0)}else{const rt=hs[0]-t0;b.s+=rt;b.c++;RS.rt.push(rt);if(t!==1)wkAdd(k,rt)}};
+  const nm=X.mock?'모의시험':'승급 시험';
+  try{
+    await wait(1000,ok);
+    show(nm+' · 3분, 힌트 없이','');
+    await sp(nm+'. '+['말 없이 소리만 나와. 피하고 반격, 끝은 롤. 정답은 안 알려줘.','콤보를 섞어서 아무 때나 부른다. 공격을 부르면 피하고 반격. 끝은 롤.','빠르게, 섞여서 온다. 피하고 반격, 끝은 롤. 정답은 안 알려줘.'][t],T.r);
+    let n=0,fin=false;
+    const last=async()=>{if(!fin&&run.left<=20){fin=true;show('마지막 20초','');await sp('마지막 20초.',1.1)}};
+    if(t===0){
+      const cur=LV[X.lv].mode==='random'?Object.keys(D):LV[X.lv].drills,prev=shuffle([...new Set(LV.slice(0,X.lv).flatMap(l=>l.drills))].filter(x=>!cur.includes(x))).slice(0,4);
+      let q=[];
+      while(true){
+        await last();
+        if(!q.length)q=shuffle([...cur,...cur,...prev]);
+        const d=D[q.shift()];n++;show(nm+' · '+n,'');
+        await wait((fin?500:900)+Math.random()*(fin?900:1800),ok);
+        audio();const t1=ac.currentTime+.05;let ms=0;d.hits.forEach(h=>{SND[h](t1+ms/1000);setTimeout(()=>lit(h),ms+50);ms+=HD[h]||T.hit});
+        const t0=performance.now()+ms;await wait(ms+900+npunch(d.cs.split(' '))*260,ok);rec(d.id,t0);
+      }
+    }
+    if(t===2){
+      const ids=RX[X.rx].ids,[lo,hi]=WIN[2];
+      while(true){
+        await last();show(nm+' · 움직여','');
+        const [a,b]=fin?[700,2200]:[lo,hi];await wait(a+Math.random()*(b-a),ok);
+        const id=pick(ids),d=D[id];n++;audio();const t1=ac.currentTime+.02,t0=performance.now()+20;let ms=0;
+        const vc=d.hits.map(h=>VW[h]).filter(Boolean).join(', ');
+        if(vc){d.hits.forEach(h=>{setTimeout(()=>lit(h),ms+20);ms+=T.hit});say(vc,1.35,1)}
+        else d.hits.forEach(h=>{SND[h](t1+ms/1000);setTimeout(()=>lit(h),ms+20);ms+=HD[h]||T.hit});
+        await wait(Math.max(1300,ms+900)+400,ok);
+        if(id==='feint'){TX.calls++;if(M.on&&hitsSince(t0+80).length)RS.fool++}else rec(id,t0);
+      }
+    }
+    const pool=[X.cb,X.cb,...shuffle([...Array(X.cb).keys()]).slice(0,3)];let q=[];
+    while(true){
+      await last();
+      if(!q.length)q=shuffle(pool);const C=CB[q.shift()],P=endRoll(C.p),np=npunch(P);
+      let c=P.join(' '),pre='';const k=n%3;n++;
+      if(k===1){const [aw,dt]=pick(CTR);pre=aw+'!';c=dt+' '+c}else if(k===2)c=accent(c,pickAcc(np));
+      show(nm+' · '+n,'');setCall(c,pre||undefined);const t0=performance.now();await sp((pre?pre+' ':'')+callOf(c),fin?1.35:1.25);
+      await wait(np*280+700,ok);rec(C.name,t0);
+      await wait(fin?300:1200+Math.random()*2000,ok);
     }
   }catch(e){}
 }
@@ -1077,21 +1227,23 @@ async function count(tk,secs,onTick){
   run.total=secs;run.left=secs;tick();let last=performance.now();
   while(run.left>0){await new Promise(r=>setTimeout(r,200));if(!alive(tk))throw 0;const now=performance.now();if(!run.paused)run.left=Math.max(0,run.left-(now-last)/1000);last=now;onTick&&onTick();tick()}
 }
-let X=null,SPEC=null,SK=null;
+let X=null,SPEC=null,SK=null,TX=null;
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const today=()=>ymd(new Date());
-const ctxFor=t=>({t,lv:S.lv,cb:S.cb,rx:S.rx,tp:S.tps[t]});
+const ctxFor=t=>({t,lv:S.lv,cb:S.cb,rx:S.rx,tp:S.tps[t],st:t<3?S.st[t]:undefined});
 S.wk=S.wk||{};
 function wkAdd(id,rt){if(!id)return;const w=S.wk[id]||(S.wk[id]={n:0,m:0,s:0,c:0});for(const k of ['n','m','s','c'])w[k]*=.97;w.n++;if(rt>0){w.s+=rt;w.c++}else w.m++}
 function weakList(){return Object.keys(S.wk).filter(id=>D[id]&&S.wk[id].n>=4).map(id=>{const w=S.wk[id],mr=w.m/w.n,a=w.c?w.s/w.c:2000;return{id,mr,a,sc:mr+a/4000}}).sort((x,y)=>y.sc-x.sc)}
 function weakIds(){return weakList().filter(x=>x.mr>=.1||x.a>900).slice(0,3).map(x=>x.id)}
 function wpick(ids){const w=ids.map(id=>{const x=S.wk[id];return 1+(x&&x.n>=3?2*x.m/x.n:0)}),t=w.reduce((a,b)=>a+b,0);let r=Math.random()*t;for(let i=0;i<ids.length;i++){r-=w[i];if(r<=0)return ids[i]}return ids[ids.length-1]}
 const mvName=id=>D[id].n.split(' →')[0];
-const resolve=p=>p.prog?{...p,tp:S.tps[1]}:p.weak?{t:0,weak:1,review:1,ids:p.ids||weakIds(),lv:S.lv,tp:S.tps[0]}:p.review?{...p}:ctxFor(p.t);
+const resolve=p=>p.test?{...p,lv:S.lv,cb:S.cb,rx:S.rx,tp:2}:p.prac?{...p}:p.prog?{...p,tp:S.tps[1]}:p.weak?{t:0,weak:1,review:1,ids:p.ids||weakIds(),lv:S.lv,tp:S.tps[0]}:p.review?{...p}:ctxFor(p.t);
 const runMin=()=>SPEC&&SPEC.runMin||S.runMin;
 const pgName=c=>c.op!=null?'상대 · '+OPP[c.op].name:(c.iv?'인터벌 · ':c.hd?'핸드 드릴 · ':c.tc?'템포 · ':c.ac?'강조 · ':c.sg?'치고 빠지기 · ':'')+CB[c.cb].name;
-function labelOf(c){if(c.prog)return pgName(c)+', '+TP[c.tp].n;return c.weak?'약점 반복: '+c.ids.map(mvName).join(', ')+', '+TP[c.tp].n:c.t===3?'연타, '+TP[c.tp].n:c.t===4?'러닝 '+runMin()+'분':c.t===1?'콤보 '+(c.cb+1)+' '+CB[c.cb].name+', '+TP[c.tp].n:c.t===2?'리액션 '+(c.rx+1)+' '+RX[c.rx].name+', '+TP[c.tp].n:(c.review?'복습, ':'')+'레벨 '+(c.lv+1)+' '+LV[c.lv].name+', '+TP[c.tp].n}
-function shortLabel(c){if(c.prog)return pgName(c);return c.weak?'약점 반복':c.t===3?'연타':c.t===4?'러닝':c.t===1?'콤보 '+(c.cb+1)+' · '+CB[c.cb].name:c.t===2?'리액션 '+(c.rx+1)+' · '+RX[c.rx].name:(c.review?'복습 · ':'')+'레벨 '+(c.lv+1)+' · '+LV[c.lv].name}
+const stTxt=c=>c.st!=null&&!c.review&&!c.weak&&!c.test&&!c.prog&&c.t<3?' · '+STP[c.st].n:'';
+const lvTxt=c=>c.t===1?'콤보 '+(c.cb+1)+' '+CB[c.cb].name:c.t===2?'리액션 '+(c.rx+1)+' '+RX[c.rx].name:'레벨 '+(c.lv+1)+' '+LV[c.lv].name;
+function labelOf(c){if(c.test)return (c.mock?'모의시험':'승급 시험')+' · '+lvTxt(c);if(c.prac)return '약점 연습: '+(c.t===1?'콤보 '+(c.cb+1)+' '+CB[c.cb].name:c.ids.map(mvName).join(', '))+', '+TP[c.tp].n;if(c.prog)return pgName(c)+', '+TP[c.tp].n;return c.weak?'약점 반복: '+c.ids.map(mvName).join(', ')+', '+TP[c.tp].n:c.t===3?'연타, '+TP[c.tp].n:c.t===4?'러닝 '+runMin()+'분':c.t===1?'콤보 '+(c.cb+1)+' '+CB[c.cb].name+stTxt(c)+', '+TP[c.tp].n:c.t===2?'리액션 '+(c.rx+1)+' '+RX[c.rx].name+stTxt(c)+', '+TP[c.tp].n:(c.review?'복습, ':'')+'레벨 '+(c.lv+1)+' '+LV[c.lv].name+stTxt(c)+', '+TP[c.tp].n}
+function shortLabel(c){if(c.test)return (c.mock?'모의시험':'승급 시험');if(c.prac)return '약점 연습';if(c.prog)return pgName(c);return c.weak?'약점 반복':c.t===3?'연타':c.t===4?'러닝':c.t===1?'콤보 '+(c.cb+1)+' · '+CB[c.cb].name:c.t===2?'리액션 '+(c.rx+1)+' · '+RX[c.rx].name:(c.review?'복습 · ':'')+'레벨 '+(c.lv+1)+' · '+LV[c.lv].name}
 function rng(a){return()=>{a=(a*1103515245+12345)%2147483648;return a/2147483648}}
 function menuPlan(){
   const day=today()+'#'+(S.salt||0);let a=7;for(const ch of day)a=(a*31+ch.charCodeAt(0))%2147483647;const rnd=rng(a);
@@ -1122,7 +1274,7 @@ async function start(spec){
   const tk=++tok;run={tk,ep:0,round:0,n:plan.length,phase:'intro',paused:false,left:S.len,total:S.len,rated:true};
   SESS={t0:Date.now(),title:spec.title,rounds:0,sets:0,p:0,rt:[],run:0};finHide();
   X=resolve(plan[0]);setTags(X);
-  $('#fb').hidden=true;ui();
+  $('#fb').hidden=true;$('#tx').hidden=true;ui();
   try{
     if(S.mic&&plan.some(x=>x.t!==4))await micStart();
     if(spec.warm&&S.warm){await guided(spec.warm,'웜업','warm');if(!alive(tk))throw 0;$('#pTitle').textContent=spec.title;setTags(X)}
@@ -1131,17 +1283,19 @@ async function start(spec){
     await wait(600,()=>alive(tk));
     for(let r=1;r<=plan.length;r++){
       X=resolve(plan[r-1]);setTags(X);
-      const secs=X.t===4?runMin()*60:S.len;run.round=r;run.phase='round';run.rated=true;run.left=secs;run.total=secs;RS={p:0,rt:[],miss:0,fool:0,late:0,tn:0};$('#pc').textContent=0;$('#fb').hidden=true;ui();
+      const secs=X.t===4?runMin()*60:X.test?180:S.len;if(X.test)TX={t:X.t,mock:!!X.mock,lv:[X.lv,X.cb,X.rx][X.t],by:{},calls:0,ans:[null,null,null,null]};run.round=r;run.phase='round';run.rated=true;run.left=secs;run.total=secs;RS={p:0,rt:[],miss:0,fool:0,late:0,tn:0};$('#pc').textContent=0;$('#fb').hidden=true;ui();
+      if(X.prac){const a='약점 연습. '+labelOf(X).replace(/^약점 연습: /,'')+'.'+(X.focus?' '+X.focus[0]:'');$('#call').textContent=a;$('#post').textContent='';await say(a);if(!alive(tk))throw 0}
       if(spec.announce&&plan.length>1){const a=X.t===3?'라운드 '+r+'. 연타.':'라운드 '+r+'. '+TN[X.t]+'. '+labelOf(X)+'.';$('#call').textContent=a;$('#post').textContent='';await say(a);if(!alive(tk))throw 0}
       run.ep++;bell(1);[drillLoop,comboLoop,reactLoop,burstLoop,runLoop][X.t](tk,run.ep,r);
       let warned=false;
       await count(tk,secs,()=>{if(!warned&&run.left<=10&&X.t!==4){warned=true;clap()}});
       run.ep++;speechSynthesis&&speechSynthesis.cancel();bell(3);if(X.t!==4){S.total++;SESS.rounds++}else{S.runTot=(S.runTot||0)+runMin();SESS.run=runMin()}S.pTot=(S.pTot||0)+RS.p;SESS.p+=RS.p;SESS.rt.push(...RS.rt);
-      const x=X;
-      logDay(h=>{if(x.t!==4)h.r++;h.p=(h.p||0)+RS.p;h.min=(h.min||0)+secs/60;
-        if(x.t===4)h.run=(h.run||0)+runMin();else if(x.t===3)h.burst=(h.burst||0)+1;else if(x.t===1){if(x.prog)h.pg=SPEC.title;else h.cb=x.cb}
+      const x=X;if(x.test)TX.rs={rt:[...RS.rt],miss:RS.miss,fool:RS.fool,p:RS.p,mic:M.on};
+      if(x.t<=2&&x.st!=null&&!x.review&&!x.weak&&!x.prog&&!x.test&&!x.prac&&[x.lv,x.cb,x.rx][x.t]===[S.lv,S.cb,S.rx][x.t]){const a=S.ldays[x.t],d=today();if(!a.includes(d)){a.push(d);if(a.length>5)a.shift()}}
+      logDay(h=>{if(x.test)h.test=(h.test||0)+1;if(x.t!==4)h.r++;h.p=(h.p||0)+RS.p;h.min=(h.min||0)+secs/60;
+        if(x.t===4)h.run=(h.run||0)+runMin();else if(x.t===3)h.burst=(h.burst||0)+1;else if(x.t===1){if(x.prog)h.pg=SPEC.title;else if(!x.test)h.cb=x.cb}
         else if(x.t===2){h.rx=x.rx;h.rtS=(h.rtS||0)+RS.rt.reduce((a,b)=>a+b,0);h.rtN=(h.rtN||0)+RS.rt.length}
-        else if(!x.review){h.d=(h.d||0)+1;if(x.lv*3+x.tp>=h.lv*3+h.tp){h.lv=x.lv;h.tp=x.tp}}});
+        else if(!x.review&&!x.test){h.d=(h.d||0)+1;if(x.lv*3+x.tp>=h.lv*3+h.tp){h.lv=x.lv;h.tp=x.tp}}});
       $('#post').textContent='';
       if(r<plan.length){
         run.phase='rest';run.rated=false;openFb('라운드 '+r+' 끝. 어땠어요?');ui();
@@ -1152,14 +1306,14 @@ async function start(spec){
         if(!run.rated)autoRate();
       }
     }
-    run.phase='done';run.rated=false;if(spec.day)markDone(spec.day);if(spec.prog){S.pgN=(S.pgN||0)+1;S.pgDone=S.pgDone||{};S.pgDone[spec.prog]=today();save()}ui();openFb('마지막 라운드 어땠어요?');
+    const tst=!!X.test;run.phase='done';run.rated=tst;if(spec.day)markDone(spec.day);if(spec.prog){S.pgN=(S.pgN||0)+1;S.pgDone=S.pgDone||{};S.pgDone[spec.prog]=today();save()}ui();if(tst)openTest();else openFb('마지막 라운드 어땠어요?');
     $('#call').textContent='수고했어요. 오늘 훈련 끝.';
     micStop();render();
-    const rtk=tk;setTimeout(()=>{if(run&&run.tk===rtk&&run.phase==='done'&&!run.rated)autoRate()},25000);
-    if(S.cool){await say('수고했어요. 마지막 라운드 어땠는지 누르고, 마무리 스트레칭 할게요.');await guided(W_COOL,'스트레칭','cool')}
-    else await say('수고했어요. 오늘 훈련 끝. 마지막 라운드 어땠는지 눌러주세요.');
+    const rtk=tk;if(!tst)setTimeout(()=>{if(run&&run.tk===rtk&&run.phase==='done'&&!run.rated)autoRate()},25000);
+    if(S.cool){await say(tst?'시험 끝. 체크리스트에 정직하게 답하고, 마무리 스트레칭 할게요.':'수고했어요. 마지막 라운드 어땠는지 누르고, 마무리 스트레칭 할게요.');await guided(W_COOL,'스트레칭','cool')}
+    else await say(tst?'시험 끝. 수고했어요. 마이크 숫자는 참고만 하고, 체크리스트에 정직하게 답해주세요.':'수고했어요. 오늘 훈련 끝. 마지막 라운드 어땠는지 눌러주세요.');
     if(run&&run.tk===rtk)showFin();
-    sleepOK();
+    if(!run||run.tk===rtk||run.phase==='done')sleepOK();
   }catch(e){}
 }
 function stop(){if(!run)return;tok++;const keep=run&&!run.rated&&(run.phase==='rest'||run.phase==='done');run=keep?{tk:-1,phase:'done',rated:false,paused:false,left:0,total:1,round:0,n:0}:null;speechSynthesis&&speechSynthesis.cancel();sleepOK();micStop();if(!keep)$('#fb').hidden=true;$('#call').textContent='멈췄어요. 다시 시작하면 처음부터.';$('#post').textContent='';ui();render()}
@@ -1183,7 +1337,18 @@ const KN={easy:'쉬웠다',ok:'딱 좋았다',hard:'힘들었다'};
 function autoRate(){const k=autoK();if(k&&run&&!run.rated)rate(k,true)}
 function openFb(t){$('#fbTitle').textContent=t;$('#fbStat').textContent=stats();$('#fb').hidden=false;fbMeter()}
 function fbMeter(m){const t=X?X.t:0,k=autoK();$('#fbMsg').textContent=m||(t===4?'러닝 끝.':X&&X.review?'복습 라운드예요. 단계는 그대로 가요.':X&&X.prog?'프로그램 라운드예요. 콤보 단계는 그대로 가요.':'지금 단계: '+labelOf(ctxFor(t))+' · 쉬웠다 '+S.ez[t]+'/2'+(k?' · 안 누르면 마이크 기록으로 "'+KN[k]+'" 처리해요.':''))}
-function up(t){if(S.tps[t]<2){S.tps[t]++;return}if(t>=3)return;const k=['lv','cb','rx'][t],mx=[LV.length,CB.length,RX.length][t]-1;if(S[k]<mx){S[k]++;S.tps[t]=0}}
+function up(t){if(t>=3){if(S.tps[t]<2)S.tps[t]++;return 'tp'}
+  const s=S.st[t];if(S.tps[t]<STP[s].c){S.tps[t]++;return 'tp'}
+  if(s<3){S.st[t]++;S.tps[t]=Math.max(S.tps[t],STP[s+1].s);return 'st'}
+  S.rdy[t]=1;return 'rdy'}
+/* promotion test opens after the last step, on a second practice day, not on the day of a failed test */
+function testState(t){const d=S.ldays[t].length;
+  if(!S.rdy[t])return {ok:0,msg:'배우는 순서 4단계를 마치면 승급 시험이 열려요.'};
+  if(d<2)return {ok:0,msg:'4단계를 다 마쳤어요. 다른 날 한 번 더 연습하면 승급 시험이 열려요. 연습한 날 '+d+'/2.'};
+  if(S.tfail[t]===today())return {ok:0,msg:'오늘 승급 시험을 봤어요. 내일 다시 볼 수 있어요. 모의시험은 지금도 돼요.'};
+  return {ok:1,msg:'승급 시험이 열렸어요. 합격하면 다음 레벨로 가요.'}}
+function promote(t){const k=['lv','cb','rx'][t],mx=[LV.length,CB.length,RX.length][t]-1;S.promo=(S.promo||0)+1;
+  if(S[k]<mx){S[k]++;S.st[t]=0;S.tps[t]=0;S.ez[t]=0;S.hd[t]=0;S.rdy[t]=0;S.ldays[t]=[];S.tfail[t]=null}else{S.top=S.top||{};S.top[t]=today()}}
 function rate(k,auto){
   if(!run||run.rated)return;run.rated=true;let m;logDay(h=>h[{easy:'e',ok:'o',hard:'h'}[k]]++);
   const t=X?X.t:0;
@@ -1191,12 +1356,44 @@ function rate(k,auto){
   else if(X&&X.weak)m='약점 라운드라 단계는 그대로예요.';
   else if(X&&X.review)m='복습 라운드라 단계는 그대로예요.';
   else if(X&&X.prog)m='프로그램 라운드라 콤보 단계는 그대로예요.'+(k==='hard'?' 속도는 위에서 낮출 수 있어요.':'');
-  else if(k==='easy'){S.ez[t]++;S.hd[t]=0;if(S.ez[t]>=2){S.ez[t]=0;up(t);m='좋아요. 다음 단계로 올라갑니다. '+labelOf(ctxFor(t))+'.'}else m='좋아요. 한 번 더 쉬우면 다음 단계로 올라갑니다.'}
+  else if(k==='easy'){S.ez[t]++;S.hd[t]=0;if(S.ez[t]>=2){S.ez[t]=0;const w=up(t);m=t>=3?'좋아요. 다음 단계로 올라갑니다. '+labelOf(ctxFor(t))+'.':w==='tp'?'좋아요. 속도를 올립니다. '+labelOf(ctxFor(t))+'.':w==='st'?'좋아요. 다음 단계, '+STP[S.st[t]].n+'. '+STD[S.st[t]][t]:'좋아요. '+testState(t).msg}else m=t<3&&S.rdy[t]?'좋아요. '+testState(t).msg:'좋아요. 한 번 더 쉬우면 다음 단계로 올라갑니다.'}
   else if(k==='ok'){S.hd[t]=0;m='좋아요. 이 단계 그대로 갑니다.'}
   else{S.ez[t]=0;S.hd[t]++;if(S.hd[t]>=2&&S.tps[t]>0){S.tps[t]--;S.hd[t]=0;m='속도를 한 단계 낮춥니다. '+labelOf(ctxFor(t))+'.'}else m='괜찮아요. 이 단계를 더 반복합니다.'}
   if(auto)m='마이크 기록으로 '+KN[k]+' 처리했어요. '+m;
   save();render();fbMeter(m);say(m);
 }
+/* test result sheet: mic numbers are reference only, the self-check decides */
+const tName=t=>t===1?'콤보 '+(S.cb+1)+' '+CB[S.cb].name:t===2?'리액션 '+(S.rx+1)+' '+RX[S.rx].name:'레벨 '+(S.lv+1)+' '+LV[S.lv].name;
+function testWeak(){if(!TX)return [];return Object.entries(TX.by).filter(([k,b])=>b.n>=2&&(b.m>0||b.c&&b.s/b.c>(TX.t===2?700:1000))).map(([k,b])=>({k,b,sc:b.m/b.n+(b.c?b.s/b.c/4000:.5)})).sort((x,y)=>y.sc-x.sc).slice(0,3)}
+const wkName=(t,k)=>t===1?k:D[k]?D[k].n:k;
+function openTest(){$('#fb').hidden=true;$('#tx').hidden=false;txRender()}
+function txRender(){if(!TX)return;const t=TX.t,r=TX.rs||{rt:[],miss:0,fool:0,mic:false},nm=TX.mock?'모의시험':'승급 시험';
+  const ref=r.mic?`<div class="txm">${t!==1&&r.rt.length?`<span>평균 반응 ${avg(r.rt)}초</span>`:''}<span>${t===1?'소리 안 잡힌 콤보':'놓침'} ${r.miss} / ${TX.calls}번</span>${r.fool?`<span>페인트에 속음 ${r.fool}번</span>`:''}</div>${testWeak().length?`<p class="meter">마이크로 본 약한 동작: ${testWeak().map(x=>wkName(t,x.k)+' (놓침 '+x.b.m+'/'+x.b.n+')').join(', ')}</p>`:''}`:'<p class="meter">마이크가 꺼져 있었어요. 기억대로 정직하게 답해주세요.</p>';
+  const qs=[TQ0[t],...TQ];
+  if(!TX.done){$('#txT').textContent=nm+' 체크';
+    $('#txB').innerHTML=`<p class="stline">마이크 참고 숫자</p>${ref}<p class="meter">숫자는 참고만 해요. 판정은 아래 네 가지로, 하나라도 아니오면 불합격이에요.</p>`+qs.map((q,i)=>`<div class="tq"><span>${q}</span><div class="seg"><button data-tq="${i}" data-v="1" class="${TX.ans[i]===1?'on':''}">예</button><button data-tq="${i}" data-v="0" class="${TX.ans[i]===0?'on no':''}">아니오</button></div></div>`).join('')+`<button class="btn red big" id="txGo" ${TX.ans.every(a=>a!=null)?'':'disabled'}>결과 보기</button>`;return}
+  const pass=TX.pass,wk=testWeak(),head=pass?(TX.mock?'모의시험 합격':'승급!'):(TX.mock?'모의시험 불합격':'불합격');
+  const body=pass?(TX.mock?testState(t).ok?'기준을 다 넘었어요. 승급 시험도 열려 있어요.':'기준을 다 넘었어요. 레벨은 그대로예요. '+testState(t).msg:TX.top?'마지막 단계까지 합격했어요.':'다음 단계로 올라갔어요. 이제 '+tName(t)+'.'):
+    (TX.mock?'레벨은 그대로예요. 아래를 연습하고 다시 봐요.':'이 단계에서 조금 더 연습해요. 승급 시험은 내일 다시 볼 수 있어요. 모의시험은 지금도 돼요.');
+  $('#txT').textContent=nm+' 결과';
+  $('#txB').innerHTML=`<p class="txr ${pass?'ok':'no'}">${head}</p><p class="meter">${body}</p>`+(TX.no.length?`<p class="stline">아니오라고 답한 것</p><ul>${TX.no.map(i=>`<li>${TQN[i]}</li>`).join('')}</ul>`:'')+(r.mic?`<p class="stline">마이크 참고 숫자</p>${ref}`:'')+
+    (!pass||wk.length?`<button class="btn red big" id="txPr">약점 연습하고 다시 모의시험</button><p class="meter">${TX.no.length?TX.no.map(i=>TFOC[i][0]).join(' '):''} 약점 한 라운드를 보통 속도로 하고, 바로 모의시험을 다시 봐요.</p>`:'')+
+    (pass&&TX.mock&&testState(t).ok?`<button class="btn red" id="txReal">승급 시험 보기</button>`:'')+`<button class="btn ghost" id="txC">닫기</button>`}
+function submitTest(){const t=TX.t,no=TX.ans.map((v,i)=>v?null:i).filter(x=>x!=null),pass=!no.length,cur=[S.lv,S.cb,S.rx][t]===TX.lv;
+  if(!TX.mock&&!cur)TX.mock=true;
+  TX.done=1;TX.pass=pass;TX.no=no;S.tests=S.tests||[];S.tests.push({d:today(),t,lv:TX.lv,m:TX.mock?1:0,p:pass?1:0,no});if(S.tests.length>60)S.tests.shift();
+  let m;
+  if(TX.mock)m=pass?'모의시험 합격. 기준을 다 넘었어요.':'모의시험 불합격. '+no.map(i=>TQN[i]).join(', ')+'. 약점 연습하고 다시 봐요.';
+  else if(pass){const mx=[LV.length,CB.length,RX.length][t]-1;TX.top=TX.lv>=mx;promote(t);m='승급! '+(TX.top?'마지막 단계 합격.':tName(t)+'.')}
+  else{S.tfail[t]=today();m='불합격. '+no.map(i=>TQN[i]).join(', ')+'. 조금 더 연습하고 내일 다시 봐요.'}
+  save();render();txRender();speechSynthesis&&speechSynthesis.cancel();say(m);achToast()}
+function practicePlan(){const t=TX.t,foc=(TX.no||[]).flatMap(i=>TFOC[i]),w=testWeak().map(x=>x.k);let p;
+  if(t===0){const ids=w.length?w:LV[S.lv].mode==='random'?shuffle(Object.keys(D)).slice(0,3):LV[S.lv].drills;p={t:0,prac:1,weak:1,review:1,ids,lv:S.lv,tp:1}}
+  else if(t===2)p={t:2,prac:1,review:1,rx:S.rx,ids:w.length?w:RX[S.rx].ids,tp:1};
+  else{const i=w.length?CB.findIndex(c=>c.name===w[0]):-1;p={t:1,prac:1,review:1,cb:i>=0?i:S.cb,tp:1}}
+  if(foc.length)p.focus=foc;return [p,{t,test:1,mock:1}]}
+function startTest(mock,t=S.trm){if(sessionActive())return showPlayer(true);if(!mock&&!testState(t).ok)return;const nm=mock?'모의시험':'승급 시험';
+  start({warm:W_BOX_S,plan:[{t,test:1,mock:mock?1:0}],title:nm,intro:nm+'. '+tName(t)+'. 3분, 빠르게, 섞여서, 힌트 없이. 끝나면 체크리스트에 정직하게 답해요. 준비.'})}
 function logDay(f){const k=today(),h=S.hist[k]||(S.hist[k]={r:0,d:0,lv:0,tp:0,e:0,o:0,h:0});f(h);const ks=Object.keys(S.hist).sort();while(ks.length>120)delete S.hist[ks.shift()];save()}
 const label=()=>labelOf(X||ctxFor(S.trm||0));
 function prevBegin(){if(sessionActive())return null;SK='box';audio();speechSynthesis&&speechSynthesis.cancel();const tk=++tok;run={tk,ep:0,paused:false,phase:'preview',rated:true,left:0,total:1};ui();return tk}
@@ -1458,6 +1655,8 @@ const ACH=[
  {id:'c12',n:'콤보 12개',d:'열두 번째 콤보에 도착했어요.',ic:'wave',c:'lv',p:()=>[Math.min(S.cb,11),11]},
  {id:'cAll',n:'마지막 콤보',d:CB.length+'번째, 마지막 콤보에 도착했어요.',ic:'wave',c:'lv',p:()=>[Math.min(S.cb,CB.length-1),CB.length-1]},
  {id:'pg1',n:'첫 프로그램',d:'콤보 프로그램을 끝까지 했어요.',ic:'wave',c:'lv',p:()=>[Math.min(S.pgN||0,1),1]},
+ {id:'up1',n:'첫 승급',d:'승급 시험에 처음 합격했어요.',ic:'star',c:'lv',p:()=>[Math.min(S.promo||0,1),1]},
+ {id:'up10',n:'승급 10번',d:'승급 시험에 열 번 합격했어요.',ic:'star',c:'lv',p:()=>[S.promo||0,10]},
  {id:'rxall',n:'리액션 전부',d:'리액션 마지막 단계에 도착했어요.',ic:'bolt',c:'lv',p:()=>[Math.min(S.rx,6),6]},
  {id:'l1',n:'첫 근력 데이',d:'근력 데이를 끝냈어요.',ic:'dumb',c:'lv',p:()=>[Math.min(S.liftN||0,1),1]},
  {id:'l10',n:'근력 10번',d:'근력 데이를 10번 끝냈어요.',ic:'dumb',c:'lv',p:()=>[S.liftN||0,10]},
@@ -1531,15 +1730,21 @@ function renderToday(){
   ${(()=>{const nx=nextAch(),n=ACH.filter(a=>S.ach[a.id]).length;return`<button class="achrow" id="goAch">${nx?badge(nx.a):''}<div><b>업적 ${n} / ${ACH.length}</b><span>${nx?'다음: '+nx.a.n+' · '+Math.round(nx.c).toLocaleString()+' / '+nx.g.toLocaleString():'전부 모았어요'}</span></div><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>`})()}`;
 }
 function streak(){let st=0;const dd=new Date();const has=k=>{const h=S.hist[k];return h&&(h.r||h.sets||h.run)};if(!has(ymd(dd)))dd.setDate(dd.getDate()-1);while(has(ymd(dd))){st++;dd.setDate(dd.getDate()-1)}return st}
+const stgH=(t,s)=>`<div class="stg"><b>${STN[s]}</b><span>${GOAL[t][s]}</span></div>`;
 function step(i,cur,name,desc){return`<button data-i="${i}" class="${i<cur?'done':i===cur?'cur':''}"><span class="n">${i+1}</span><span class="t">${name}${i===cur?'<em>지금</em>':''}</span><span class="d">${desc}</span></button>`}
 function renderTrain(){
   const m=S.trm,c=ctxFor(m);
   $('#trSeg').innerHTML=TN.slice(0,3).map((n,i)=>`<button data-v="${i}" class="${i===m?'on':''}">${['디펜스','콤보','리액션'][i]}</button>`).join('');
-  const tot=[LV.length,CB.length,RX.length][m]*3,pos=[S.lv,S.cb,S.rx][m]*3+S.tps[m];
-  $('#trCard').innerHTML=`<p class="small">${['디펜스 스파링','콤보 반복','리액션'][m]}</p><h3>${shortLabel(c)}</h3>
-   <div class="prog"><i><b style="width:${Math.round(pos/(tot-1)*100)}%"></b></i><span>진도 ${pos+1}/${tot} · 쉬웠다 ${S.ez[m]}/2</span></div>
+  const li=[S.lv,S.cb,S.rx][m],tot=[LV.length,CB.length,RX.length][m]*5,pos=li*5+(S.rdy[m]?4:S.st[m]),sg=stgOf(m,li),ts=testState(m),dd=S.ldays[m].length,lt=(S.tests||[]).filter(x=>x.t===m&&x.lv===li).pop();
+  $('#trCard').innerHTML=`<p class="small">${['디펜스 스파링','콤보 반복','리액션'][m]} · ${STN[sg]}</p><h3>${shortLabel(c)}</h3>
+   <p class="goal"><b>${STN[sg]} 목표</b>${GOAL[m][sg]}</p>
+   <div class="lsteps">${STP.map((x,i)=>`<span class="${S.rdy[m]||i<S.st[m]?'done':i===S.st[m]?'cur':''}">${x.n}</span>`).join('')}<span class="${ts.ok?'cur':'lock'}">승급 시험</span></div>
+   <p class="tip">${S.rdy[m]?ts.msg:'지금 '+STP[S.st[m]].n+' · '+STD[S.st[m]][m]}</p>
+   <div class="prog"><i><b style="width:${Math.round(pos/(tot-1)*100)}%"></b></i><span>쉬웠다 ${S.ez[m]}/2 · 연습한 날 ${Math.min(dd,2)}/2</span></div>
    <div class="seg" id="tpSeg">${TP.map((t,i)=>`<button data-v="${i}" class="${S.tps[m]===i?'on':''}">${t.n}</button>`).join('')}</div>
-   <button class="btn red big" id="trGo">${PLAY}${S.n}라운드 시작</button>`;
+   <button class="btn red big" id="trGo">${PLAY}${S.n}라운드 시작</button>
+   <div class="trt"><button class="btn ${ts.ok?'red':'ghost'}" id="tReal" ${ts.ok?'':'disabled'}>승급 시험</button><button class="btn ghost" id="tMock">모의시험</button></div>
+   <p class="tip">시험은 3분, 빠르게, 섞여서, 힌트 없이. 끝나면 네 가지 체크리스트에 예, 아니오로 답해서 스스로 판정해요. 모의시험은 언제든 볼 수 있고 레벨은 안 바뀌어요.${lt?' 지난 시험: '+lt.d.slice(5).replace('-','/')+' '+(lt.m?'모의시험 ':'승급 시험 ')+(lt.p?'합격':'불합격')+'.':''}</p>`;
   const wl=weakList().slice(0,4),wi=weakIds();
   $('#wkCard').hidden=!wl.length;
   $('#wkCard').innerHTML=`<p class="small">마이크 기록으로 찾은 약점</p><h3>약점 반복</h3>`+(wl.length?`<div>${wl.map(x=>`<div class="wkr"><b>${wi.includes(x.id)?'<i></i>':''}${D[x.id].n}</b><span>놓침 ${Math.round(x.mr*100)}% · ${x.a<2000?(x.a/1000).toFixed(2)+'초':'–'}</span></div>`).join('')}</div><p class="tip">${wi.length>=2?'빨간 점이 약점이에요. 복싱 데이 메뉴에 약점 라운드가 들어가요.':wi.length?'약점이 하나 보여요. 두 개 이상이면 복싱 데이 메뉴에도 들어가요.':'아직 뚜렷한 약점이 없어요. 계속 기록할게요.'}</p>${wi.length?`<button class="btn" id="wkGo">${PLAY}약점만 반복하기</button>`:''}`:'<p class="tip">마이크를 켜고 디펜스나 리액션을 하면, 반격을 자주 놓치거나 느린 동작을 찾아줘요. 찾으면 그 동작이 오늘 메뉴와 리액션에 더 자주 나와요.</p>');
@@ -1554,8 +1759,8 @@ function renderCombo(){
   $('#pgBox').innerHTML=`<div class="sec"><h2>프로그램</h2><span>라운드마다 다른 콤보</span></div><div class="exl pgs">${pl.map(g=>{const op=PGV===g.id,dn=S.pgDone&&S.pgDone[g.id];return`<div class="ex"><div class="pgr"><button class="pgh" data-pgv="${g.id}" aria-expanded="${op}"><span class="no w">${g.ix.length}R</span><span><b>${g.name}</b><small>${mins(g.ix.length)}분${g.iv?' · 30초 인터벌':g.hd?' · 템포 드릴':g.tc?' · 템포 신호':g.ac?' · 강조 펀치':g.sg?' · 치고 빠지기':g.op?' · 라운드마다 상대가 바뀜':''}${dn?' · 완주 '+dn.slice(5).replace('-','/'):''}</small></span></button><button class="pgp" data-pgo="${g.id}" aria-label="${g.name} 시작">${PLAY}</button></div>${op?`<div class="exe"><p class="tip">${g.desc}</p><ol class="pgl">${g.ix.map((i,r)=>g.op?`<li><span>${r+1}</span><div>${OPP[i].name}<small>${OPP[i].tac}</small></div></li>`:`<li><span>${r+1}</span><div>${CB[i].name}<small>${endRoll(CB[i].p).map(w=>tokSay(w,false)).join(', ')}</small></div></li>`).join('')}</ol><button class="btn red" data-pgo="${g.id}">${PLAY}${g.name} 시작</button></div>`:''}</div>`}).join('')}${PROG.length>4?`<button class="more" id="pgAll">${PGALL?'접기':'프로그램 '+PROG.length+'개 전부 보기'}</button>`:''}</div>`;
   $('#ladT').textContent='콤보 목록';$('#ladL').textContent='누르면 그 콤보로';
   const cg=c.g,gs=[...new Set(CB.map(l=>l.g))];
-  $('#lad').innerHTML=gs.map(g=>{const ix=CB.map((l,i)=>l.g===g?i:-1).filter(i=>i>=0),open=g===cg||OPENG.has(g),dn=ix.every(i=>i<S.cb),cur=g===cg;
-    return`<button class="lgh${cur?' cur':''}" data-g="${g}"><span>${g}</span><span class="lgm">${dn?'완료':cur?'진행 중':'콤보 '+(ix[0]+1)+'~'+(ix[ix.length-1]+1)}</span><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" style="transform:rotate(${open?180:0}deg)"><path d="M3 5l4 4 4-4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>`+(open?ix.map(i=>step(i,S.cb,CB[i].name,endRoll(CB[i].p).map(w=>tokSay(w,false)).join(', ')+' · '+CB[i].sit)).join(''):'')}).join('');
+  $('#lad').innerHTML=gs.map((g,gi)=>{const s0=STGG[g],sh=gi===0||STGG[gs[gi-1]]!==s0?stgH(1,s0):'',ix=CB.map((l,i)=>l.g===g?i:-1).filter(i=>i>=0),open=g===cg||OPENG.has(g),dn=ix.every(i=>i<S.cb),cur=g===cg;
+    return sh+`<button class="lgh${cur?' cur':''}" data-g="${g}"><span>${g}</span><span class="lgm">${dn?'완료':cur?'진행 중':'콤보 '+(ix[0]+1)+'~'+(ix[ix.length-1]+1)}</span><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" style="transform:rotate(${open?180:0}deg)"><path d="M3 5l4 4 4-4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>`+(open?ix.map(i=>step(i,S.cb,CB[i].name,endRoll(CB[i].p).map(w=>tokSay(w,false)).join(', ')+' · '+CB[i].sit)).join(''):'')}).join('');
 }
 let PGV=null,PICK=false,PGALL=false,HELP=false;
 function helpCard(title,body){return`<article class="card dc help" style="grid-column:1/-1"><button class="hlp" id="helpT" aria-expanded="${HELP}"><span>${title}</span><small>${HELP?'접기':'처음이면 읽어보기'}</small><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" style="transform:rotate(${HELP?180:0}deg)"><path d="M3 5l4 4 4-4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>${HELP?`<div class="hbody">${body}</div>`:''}</article>`}
@@ -1570,15 +1775,15 @@ function renderDef(){
   $('#cards').innerHTML=ids.map((id,i)=>{const d=D[id];return`<article class="card dc"><div class="ch"><span class="no">${i+1}</span><h3>${d.n}</h3></div><div class="flow"><div><span class="tag2 op">상대</span><span>${d.pre||'말 없이, 발 구르는 소리만'}</span></div><div><span class="tag2 me">나</span><span>${postOf(d)}<br><small class="muted">${namesOf(d.cs)}</small></span></div></div><p class="tip">${d.tip}</p><button class="play" data-id="${id}">${PLAY}들어보기</button></article>`}).join('')+(L.mode==='random'?'<article class="card dc"><h3>배운 동작 전부</h3><p class="tip">레벨 1~'+(LV.length-1)+'에서 배운 '+Object.keys(D).length+'가지 동작이 무작위로 섞여 나와요.</p></article>':'');
   $('#ladT').textContent='레벨';$('#ladL').textContent='누르면 그 레벨로';
   const cg=LV[S.lv].g,gs=[...new Set(LV.map(l=>l.g))];
-  $('#lad').innerHTML=gs.map(g=>{const ix=LV.map((l,i)=>l.g===g?i:-1).filter(i=>i>=0),open=g===cg||OPENG.has(g),dn=ix.every(i=>i<S.lv),cur=g===cg;
-    return`<button class="lgh${cur?' cur':''}" data-g="${g}"><span>${g}</span><span class="lgm">${dn?'완료':cur?'진행 중':'레벨 '+(ix[0]+1)+'~'+(ix[ix.length-1]+1)}</span><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" style="transform:rotate(${open?180:0}deg)"><path d="M3 5l4 4 4-4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>`+(open?ix.map(i=>step(i,S.lv,LV[i].name,LV[i].desc)).join(''):'')}).join('');
+  $('#lad').innerHTML=gs.map((g,gi)=>{const s0=STGG[g],sh=gi===0||STGG[gs[gi-1]]!==s0?stgH(0,s0):'',ix=LV.map((l,i)=>l.g===g?i:-1).filter(i=>i>=0),open=g===cg||OPENG.has(g),dn=ix.every(i=>i<S.lv),cur=g===cg;
+    return sh+`<button class="lgh${cur?' cur':''}" data-g="${g}"><span>${g}</span><span class="lgm">${dn?'완료':cur?'진행 중':'레벨 '+(ix[0]+1)+'~'+(ix[ix.length-1]+1)}</span><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" style="transform:rotate(${open?180:0}deg)"><path d="M3 5l4 4 4-4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>`+(open?ix.map(i=>step(i,S.lv,LV[i].name,LV[i].desc)).join(''):'')}).join('');
 }
 function renderReact(){
   const R=RX[S.rx];$('#pgBox').innerHTML='';
   $('#drTitle').textContent='나오는 동작';$('#drDesc').textContent='언제 올지 몰라요. 소리 방향으로 판단';
   $('#cards').innerHTML=`<article class="card dc" style="grid-column:1/-1"><h3>소리 익히기</h3><p class="tip">코치가 "잽", "크로스", "오른쪽 훅", "바디 왼쪽"처럼 공격을 말로 불러줘요. 듣는 순간 바로 방어하고 반격하세요. 페인트만 말 없이 발소리로 나와요.</p><div class="chips"><button class="play" id="rxAll">${PLAY}효과음 들어보기</button></div></article>`+R.ids.map((id,i)=>`<article class="card dc"><div class="ch"><span class="no">${i+1}</span><h3>${D[id].n}</h3></div><div class="flow"><div><span class="tag2 op">소리</span><span>${SDESC[D[id].hits[0]]}</span></div><div><span class="tag2 me">나</span><span>${rxa(id)}</span></div></div><button class="play" data-r="${id}">${PLAY}들어보기</button></article>`).join('');
   $('#ladT').textContent='리액션 단계';$('#ladL').textContent='동작이 하나씩 늘어요';
-  $('#lad').innerHTML=RX.map((l,i)=>step(i,S.rx,l.name,l.ids.map(x=>D[x].n.split(' →')[0]).join(', '))).join('');
+  $('#lad').innerHTML=RX.map((l,i)=>(i===0||stgOf(2,i)!==stgOf(2,i-1)?stgH(2,stgOf(2,i)):'')+step(i,S.rx,l.name,l.ids.map(x=>D[x].n.split(' →')[0]).join(', '))).join('');
 }
 let OPEN=null;const OPENG=new Set();
 function spark(id){const h=(S.lh[id]||[]).slice(-8);if(h.length<2)return'';const e=E(id),v=h.map(x=>e.bw?x.r:x.w),mn=Math.min(...v),mx=Math.max(...v),sp=mx-mn||1;
@@ -1672,6 +1877,12 @@ $('#test2').onclick=()=>test();
 $('#lift').onclick=e=>{const b=e.target.closest('button');if(!b||!SS)return;const d=+b.dataset.d;if(b.dataset.k==='w')SS.w=Math.max(0,Math.round((SS.w+d)*10)/10);else SS.r=Math.max(0,SS.r+d);strUI()};
 $('#fb').onclick=e=>{const b=e.target.closest('.fbb button');if(b)rate(b.dataset.k)};
 $('#fbX').onclick=()=>{if(run&&!run.rated)autoRate();$('#fb').hidden=true};
+$('#tx').onclick=e=>{const b=e.target.closest('button');if(!b||!TX)return;
+  if(b.dataset.tq!=null){TX.ans[+b.dataset.tq]=+b.dataset.v;return txRender()}
+  if(b.id==='txGo')return submitTest();
+  if(b.id==='txX'||b.id==='txC'){$('#tx').hidden=true;return}
+  if(b.id==='txPr'){$('#tx').hidden=true;finHide();if(GS){GS.skip=true;GS=null}run=null;const pl=practicePlan();return start({plan:pl,title:'약점 연습 + 모의시험',intro:'약점 연습 한 라운드, 그다음 모의시험. 준비.'})}
+  if(b.id==='txReal'){$('#tx').hidden=true;finHide();if(GS){GS.skip=true;GS=null}run=null;return startTest(false,TX.t)}};
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||b.disabled)return;
   const pg=b.closest('main');if(!pg)return;
@@ -1685,6 +1896,8 @@ document.addEventListener('click',e=>{
   if(b.dataset.today){S.plan[today()]=b.dataset.today;PICK=false;save();return render()}
   if(b.dataset.run){S.runMin=+b.dataset.run;save();return render()}
   if(b.id==='trGo')return startTrain();
+  if(b.id==='tReal')return startTest(false);
+  if(b.id==='tMock')return startTest(true);
   if(b.dataset.pgo)return startProg(b.dataset.pgo);
   if(b.dataset.pgv){PGV=PGV===b.dataset.pgv?null:b.dataset.pgv;return render()}
   if(b.id==='pgAll'){PGALL=!PGALL;if(!PGALL&&PGV&&PROG.findIndex(g=>g.id===PGV)>=4)PGV=null;return render()}
@@ -1693,7 +1906,7 @@ document.addEventListener('click',e=>{
   if(b.closest('#trSeg')){S.trm=+b.dataset.v;save();return render()}
   if(b.closest('#tpSeg')){const m=S.trm;S.tps[m]=+b.dataset.v;S.ez[m]=0;S.hd[m]=0;save();return render()}
   if(b.dataset.g){const g=b.dataset.g;OPENG.has(g)?OPENG.delete(g):OPENG.add(g);return render()}
-  if(b.closest('#lad')&&b.dataset.i!=null){const i=+b.dataset.i,m=S.trm;if(m===0)S.lv=i;else if(m===1)S.cb=i;else S.rx=i;S.tps[m]=0;S.ez[m]=0;S.hd[m]=0;save();render();return window.scrollTo({top:0,behavior:'smooth'})}
+  if(b.closest('#lad')&&b.dataset.i!=null){const i=+b.dataset.i,m=S.trm;if(i===[S.lv,S.cb,S.rx][m])return;if(m===0)S.lv=i;else if(m===1)S.cb=i;else S.rx=i;S.tps[m]=0;S.ez[m]=0;S.hd[m]=0;S.st[m]=0;S.rdy[m]=0;S.ldays[m]=[];S.tfail[m]=null;save();render();return window.scrollTo({top:0,behavior:'smooth'})}
   if(b.id==='rxHint'){S.rxHint=S.rxHint?0:1;save();return render()}
   if(b.id==='rxAll')return previewAll(RX[S.rx].ids);
   if(b.dataset.c)return previewCombo();if(b.dataset.r)return previewReact(b.dataset.r);if(b.dataset.id)return preview(b.dataset.id);
